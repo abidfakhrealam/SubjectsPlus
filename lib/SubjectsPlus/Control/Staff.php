@@ -1311,7 +1311,7 @@ class Staff {
 		if ( $r == 0 && $error[0] === '00000' ) {
 			return 2;
 		} else if ( $r ) {
-			$updateChangeTable = changeMe( "staff", "update", $this->_staff_id, "password update", $_SESSION['staff_id'] );
+			$updateChangeTable = changeMe( "staff", "update", $this->_staff_id, "password update", $_SESSION['staff_id'] ?? $this->_staff_id ); // the staff member themselves when reset by email
 
 			return true;
 		}
