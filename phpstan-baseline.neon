@@ -2083,12 +2083,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/LinkChecker.php
 
 		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Mailer\:\:\$_msg\.$#'
-			identifier: property.notFound
-			count: 9
-			path: lib/SubjectsPlus/Control/Mailer.php
-
-		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\PGFeed\:\:\$authorElements\.$#'
 			identifier: property.notFound
 			count: 3

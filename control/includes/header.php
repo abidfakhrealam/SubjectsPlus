@@ -166,7 +166,7 @@ if( !isset($sessionCheck) || $sessionCheck != 'no' )
 		if ( isset( $header ) && $header == "noshow" ) {
 			sp_deny( 403, 'You do not have permission to do that.' ); // AJAX helpers (…_bits.php)
 		}
-		header("location:$CpanelPath");
+		header( 'location:' . ( $CpanelPath ?? '' ) );
 		exit;
 	}
 
