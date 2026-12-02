@@ -1,0 +1,39 @@
+# Dependency audit: known vulnerabilities in the PHP libraries (composer.lock) and the JavaScript
+# test tooling (package-lock.json). Runs on every push and pull request and once a week, so a new
+# advisory for an unchanged dependency is reported too. It only reports: it never opens pull requests
+# or changes files (Dependabot is not used in this repository).
+name: audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'   # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  composer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - name: composer audit (PHP libraries shipped in lib/vendor)
+        run: composer audit --locked --no-dev --format=plain
+
+  npm:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: npm audit (test tooling; not shipped in the release package)
+        run: npm audit --audit-level=moderate
