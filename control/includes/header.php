@@ -184,6 +184,14 @@ if( !isset($sessionCheck) || $sessionCheck != 'no' )
 	// refuse cross-site form posts to staff pages (CSRF); same-origin pages are unaffected
 	sp_require_same_origin();
 
+	// and require the session's CSRF token on every request that changes data (4.8.2). The staff pages add
+	// it automatically (assets/js/admin/sp-csrf.js: forms, jQuery/XHR, fetch). $sp_csrf_tokens = FALSE in
+	// config.php falls back to the origin checks above alone.
+	if ( ( $sp_csrf_tokens ?? true ) && sp_is_state_changing_request() && ! sp_csrf_valid() ) {
+		error_log( 'SubjectsPlus: request without a valid CSRF token refused for ' . ( $_SERVER['REQUEST_URI'] ?? '' ) );
+		sp_deny( 403, 'Your session token is missing or out of date. Reload the page and try again.' );
+	}
+
 	// audit trail: every form sent to an Admin page (field names only, never values) (4.7.1)
 	if ( $subcat == "admin" && ( $_SERVER['REQUEST_METHOD'] ?? '' ) === 'POST' ) {
 		\SubjectsPlus\Control\AuditLog::add( 'admin.form', 'page', basename( (string) ( $_SERVER['SCRIPT_NAME'] ?? '' ) ),
@@ -217,6 +225,8 @@ mb_internal_encoding('UTF-8');
     <title><?php print sp_h( html_entity_decode( strip_tags( (string) ( $page_title ?? '' ) ), ENT_QUOTES, 'UTF-8' ) ); ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="sp-csrf" content="<?php echo sp_h( sp_csrf_token() ); ?>">
+    <script src="<?php echo sp_h( $AssetPath . 'js/admin/sp-csrf.js' ); ?><?php echo sp_asset_v(); ?>"></script>
     <link rel="stylesheet" href="<?php echo getControlURL(); ?>includes/css.php<?php echo sp_asset_v(); ?>" type="text/css" media="all" />
     <script src="<?php echo getControlURL(); ?>includes/js_vendor.php<?php echo sp_asset_v(); ?>" type="text/javascript"></script>
     

@@ -509,6 +509,9 @@ $stats_record_usage = TRUE;
 // Staff sessions: sign out after this many minutes without activity (0 = never)
 $sp_session_idle_minutes = 60;
 
+// Staff pages require the session's CSRF token on every request that changes data (FALSE: Origin/Referer checks only)
+$sp_csrf_tokens = TRUE;
+
 // Scheduled link checker (tools/link-check.php): seconds per request, links checked per run, days between checks
 $link_check_timeout = 10;
 $link_check_batch = 300;
