@@ -144,7 +144,7 @@ if( (!empty($this->flashMessage)) ) {
         </div>
     </form>
 
-    <script>
+    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
         if (jQuery.isFunction(primoSearchBox)) {
             var primoSearchBox = primoSearchBox();
             primoSearchBox.init();

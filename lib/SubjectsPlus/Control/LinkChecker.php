@@ -145,7 +145,7 @@ class LinkChecker {
 		$this->setShortForm( $lintSubjectID );
 
 		?>
-		<script>
+		<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 		// Hide loading message/image when page is fully loaded.
 		$(document).ready(function() {
 			$('#loading').html('<?php echo $this->getMailOptions();?>');
@@ -268,7 +268,7 @@ class LinkChecker {
 			</div>
 		</div>
 		</div></div> <!-- close pure-u, close pure-g -->
-		<script type="text/javascript">
+		<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 		$(function (){
 
 			$(document).on('click', "input[name*=send_report2]", function(event) {
@@ -320,7 +320,7 @@ class LinkChecker {
 		$db = new Querier();
 
 		?>
-		<script>
+		<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 		// Hide loading message/image when page is fully loaded.
 		$(document).ready(function() {
 			$('#loading').html('<?php echo $this->getMailOptions(TRUE);?>');
@@ -378,7 +378,7 @@ class LinkChecker {
 			<?php endif; ?>
 			</div>
 		</div>
-		<script type="text/javascript">
+		<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 		$(function (){
 
 			$(document).on('click', "input[name*=send_report2]", function(event) {

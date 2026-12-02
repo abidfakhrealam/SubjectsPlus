@@ -22,13 +22,16 @@
 <!--Load Jekyll-built site scripts (Site Header Scripts, Mega Menus Scripts, Component Scripts)-->
 <?php include("themes/splux/site-scripts.php"); ?>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $( function(){
 
         //Print scripts
+        // print buttons in the dialog (were onclick="window.print();", blocked by the strict CSP)
+        $(document).on("click", "[data-sp-print]", function (e) { e.preventDefault(); window.print(); });
+
         function showPrintDialog() {
             $(".printer_tabs").colorbox({
-                html: "<h3>Print Selection</h3><ul class=\"list-unstyled\"><li><a onclick=\"window.print();\" class=\"btn btn-default\" href=\"#\">Print Current Tab</a></li><li><a id=\"all-tabs\" class=\"btn btn-default\" href=\"#\">Print All Tabs</a></li></ul>",
+                html: "<h3>Print Selection</h3><ul class=\"list-unstyled\"><li><a data-sp-print=\"1\" class=\"btn btn-default\" href=\"#\">Print Current Tab</a></li><li><a id=\"all-tabs\" class=\"btn btn-default\" href=\"#\">Print All Tabs</a></li></ul>",
                 innerWidth:280,
                 innerHeight:300,
                 onComplete:function() {

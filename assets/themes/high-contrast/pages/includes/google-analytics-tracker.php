@@ -10,7 +10,7 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 ?>
 
 <!--GA Tracker Code-->
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
    var _gaq = _gaq || [];
     _gaq.push(['_setAccount', '<?php print $google_analytics_ua; ?>']);
     _gaq.push(['_trackPageview']);

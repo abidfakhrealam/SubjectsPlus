@@ -353,7 +353,7 @@ foreach ($collections_result as $myrow1) {
     </div>
 </section>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $(function () {
         var pxShow = 400;//height on which the button will show
         var fadeInTime = 1000;//how slow/fast you want the button to show

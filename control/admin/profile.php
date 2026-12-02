@@ -86,7 +86,7 @@ $record->outputSelfEditForm();
 include("../includes/footer.php");
 ?>
 
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 
     var headshot_location = "<?php print $record->getHeadshotLoc(); ?>";
 

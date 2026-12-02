@@ -163,7 +163,7 @@ function sp_access_form( $p, $domains, $presets, $csrf ) {
 	<label><input type="checkbox" name="is_default" value="1"' . $checkedDefault . '> ' . _( "Default for all other restricted databases" ) . '</label>
 	<label><input type="checkbox" name="active" value="1"' . $checkedActive . '> ' . _( "Active" ) . '</label>
 	<button type="submit" class="pure-button pure-button-primary">' . ( $isNew ? _( "Add provider" ) : _( "Save" ) ) . '</button>
-	</form>' . ( $isNew ? '' : '<form method="post" action="access.php" onsubmit="return confirm(\'' . _( "Delete this provider?" ) . '\');" style="margin-top:.5em">
+	</form>' . ( $isNew ? '' : '<form method="post" action="access.php" data-sp-confirm="' . sp_h( _( "Delete this provider?" ) ) . '" style="margin-top:.5em">
 	<input type="hidden" name="csrf" value="' . sp_access_h( $csrf ) . '"><input type="hidden" name="action" value="delete"><input type="hidden" name="provider_id" value="' . $id . '">
 	<button type="submit" class="pure-button sp-access-secondary">' . _( "Delete" ) . '</button></form>' );
 }
@@ -211,7 +211,7 @@ foreach ( $providers as $p ) {
 print '</div></div>';
 ?>
 <style>.sp-access-secondary{background:#fff;color:#333;border:1px solid #888}.sp-access-secondary:hover{background:#eee}</style>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 // Fill in the template and note from the chosen type when adding a provider
 document.querySelectorAll('.sp-access-kind').forEach(function (sel) {
 	sel.addEventListener('change', function () {

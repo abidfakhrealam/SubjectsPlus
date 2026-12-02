@@ -479,7 +479,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'all_tbtags' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
 						break;
 					}
 
@@ -537,7 +537,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'BaseURL' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
 						break;
 					}
 
@@ -1182,7 +1182,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'all_tbtags' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
 						break;
 					}
 
@@ -1222,7 +1222,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'BaseURL' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
 						break;
 					}
 

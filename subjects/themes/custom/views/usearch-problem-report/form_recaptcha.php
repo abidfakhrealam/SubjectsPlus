@@ -59,7 +59,7 @@ if ( $siteKey === '' ): ?>
 	</form>
 
 	<script src="https://www.google.com/recaptcha/api.js?render=<?php echo $siteKey; ?>"></script>
-	<script>
+	<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 
         $( document ).ready(function() {
             console.log( "ready!" );

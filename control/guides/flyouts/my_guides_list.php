@@ -17,7 +17,7 @@
     </div>
     <a class="pure-button pure-button-primary myguide-button" href="./metadata.php">Create New Guide</a>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 
     $("#show_my_guides").on('click', function() {
         get_user_guides();

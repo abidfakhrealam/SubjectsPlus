@@ -220,7 +220,7 @@ if (isset($_GET["searchterm"]) && strlen(trim($_GET["searchterm"])) > 0) {
 		// sortby dropdown
 		$sortby_dropdown = new Dropdown("sortby_dropdown", $sortby_categories, $_GET["sortby"], "", "", true);
 		$sortby_dropdown_js = "
-		<script type=\"text/javascript\">
+		<script nonce=\"{$GLOBALS['sp_csp_nonce']}\" type=\"text/javascript\">
 		jQuery(document).ready(function() {
     
 			$(\"#sortby_dropdown select\").bind(\"change\", function() {

@@ -142,7 +142,7 @@ if ((isset($_POST['action']) ? $_POST['action'] : (isset($_GET['action']) ? $_GE
 
       // everything was fine ! Close the modal window and reload page to show changes
       ?>
-      <script type="text/javascript" language="javascript"> 
+      <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript"> 
       $(document).ready(function(){ 
         parent.$.colorbox.close();
       }); 
@@ -179,7 +179,7 @@ print "</div></div>";
 
 ?>
 
-<script type="text/javascript" language="javascript"> 
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript"> 
   $(document).ready(function(){ 
       $(".setStaffPhotoWarning").insertBefore(".bw_head");
       $(".setStaffPhotoWarning").css("width","92%");

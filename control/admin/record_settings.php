@@ -287,7 +287,7 @@ $sel  = function ( $name, array $opts, $cur ) {
 	return $h . '</select>';
 };
 $delBtn = function ( $id ) {
-	return '<button type="submit" name="delete" value="' . (int) $id . '" class="pure-button rs-del" onclick="return confirm(\'' . _( "Delete this?" ) . '\')">' . _( "Delete" ) . '</button>';
+	return '<button type="submit" name="delete" value="' . (int) $id . '" class="pure-button rs-del" data-sp-confirm="' . sp_h( _( "Delete this?" ) ) . '">' . _( "Delete" ) . '</button>';
 };
 
 if ( $tab === 'formats' ) {

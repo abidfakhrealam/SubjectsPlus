@@ -8,7 +8,7 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 ?>
 
 <!-- Google Analytics Tracker Script Code-->
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     document.addEventListener('DOMContentLoaded', function () {
         (function (i, s, o, g, r, a, m) {
             i['GoogleAnalyticsObject'] = r;
@@ -27,12 +27,12 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
     });
 </script>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     dataLayer = [];
 </script>
 
 <!-- Google Analytics Tag Manager Script Code-->
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     document.addEventListener('DOMContentLoaded', function () {
         (function (w, d, s, l, i) {
             w[l] = w[l] || [];

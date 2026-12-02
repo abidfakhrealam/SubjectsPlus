@@ -126,7 +126,7 @@ $top        = $per_guide ? max( 1, (int) $per_guide[0]['num'] ) : 1;
 
 <script src="<?php echo sp_h( $AssetPath ); ?>jquery/datatables-1.13.11/jquery.dataTables.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?php echo sp_h( $AssetPath ); ?>jquery/datatables-1.13.11/jquery.dataTables.min.css">
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
   $(function () {
     $('.stats-table').each(function () {
       if ($(this).find('tbody tr').length > 10) { $(this).DataTable({ order: [] }); }

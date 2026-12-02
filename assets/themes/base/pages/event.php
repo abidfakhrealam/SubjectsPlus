@@ -75,5 +75,5 @@ if ( $ev['ends_at'] ) {
 if ( $ev['location_name'] !== '' ) {
 	$ld['location'] = array( '@type' => 'Place', 'name' => $ev['location_name'], 'address' => $ev['location_address'] );
 }
-echo '<script type="application/ld+json">' . json_encode( $ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '</script>';
+echo '<script nonce="' . ( $GLOBALS['sp_csp_nonce'] ?? '' ) . '" type="application/ld+json">' . json_encode( $ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '</script>';
 include( theme_file( "includes/footer.php", $subjects_theme ) );

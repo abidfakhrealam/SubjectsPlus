@@ -175,7 +175,7 @@ print "
     }
   </style>
 
-  <script id='markers-container'>
+  <script nonce=\"{$GLOBALS['sp_csp_nonce']}\" id='markers-container'>
     let markers = [];
 ";
 
@@ -253,9 +253,9 @@ print "
         <hr style='width: 50%;'/>
         <h3><i class='fa fa-map-marker' aria-hidden='true'></i>&nbsp;&nbsp;Marker Type</h3>
         <div class='switch-field'>
-          <input onclick='toggleMarker()' type='radio' id='radio-one' name='marker_select' value='pulsing' checked/>
+          <input type='radio' id='radio-one' name='marker_select' value='pulsing' checked/>
           <label for='radio-one'>Pulsing</label>
-          <input onclick='toggleMarker()' type='radio' id='radio-two' name='marker_select' value='static' />
+          <input type='radio' id='radio-two' name='marker_select' value='static' />
           <label for='radio-two'>Static</label>
         </div>
       ";
@@ -266,7 +266,7 @@ print "
 
 <!-- ===== START OF MAPBOX JS SCRIPT TO DRAW MAP =============================================================== -->
 
-<script id="map-drawing">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" id="map-drawing">
 
   <?php
     global $mapbox_access_token;
@@ -366,6 +366,8 @@ print "
     selectedMarker = markerMappings[selectedMarkerString];
     map.setLayoutProperty('staff', 'icon-image', selectedMarkerString);
   };
+  // was onclick='toggleMarker()' on the radios (inline handlers are blocked by the strict CSP)
+  $("input[name='marker_select']").on('change', toggleMarker);
 
   const formatPhoneNumber = (phoneNumberString)=> {
     let cleaned = ('' + phoneNumberString).replace(/\D/g, '')

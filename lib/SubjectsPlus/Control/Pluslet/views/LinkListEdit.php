@@ -183,7 +183,7 @@ if( (isset($this->_linkText)) && (!empty($this->_linkText)) ) {
 </div>
 
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 
 
     $( document ).ready(function() {

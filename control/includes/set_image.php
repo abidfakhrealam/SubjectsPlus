@@ -107,7 +107,7 @@ if ((isset($_POST['action']) ? $_POST['action'] : (isset($_GET['action']) ? $_GE
         if ($handle->processed) {
             // everything was fine ! Close the modal window
 ?>
-            <script type="text/javascript" language="javascript"> $(document).ready(function(){ parent.$.colorbox.close(); }); </script>
+            <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript"> $(document).ready(function(){ parent.$.colorbox.close(); }); </script>
 <?php
 
         } else {

@@ -142,7 +142,7 @@ if( (isset($google_analytics_ua)) && (( !empty($google_analytics_ua))) ) {
                     <div class="megasearchzone">
                     <p>Looking for books? Start with the catalog:</p>
 
-                    <form action="<?php print $primoSearch; ?>" method="get" name="searchForm3" id="simple3" enctype="application/x-www-form-urlencoded; charset=utf-8" onsubmit="searchPrimo3()">
+                    <form action="<?php print $primoSearch; ?>" method="get" name="searchForm3" id="simple3" enctype="application/x-www-form-urlencoded; charset=utf-8" data-um-primo="3">
                       
                       <!-- Customizable Parameters -->
                       <input type="hidden" name="institution" value="01UOML">
@@ -175,10 +175,10 @@ if( (isset($google_analytics_ua)) && (( !empty($google_analytics_ua))) ) {
                       </select>
 
                       <input maxlength="75" type="text" id="primoQueryTemp3" value="" size="20" class="primoQueryInput">
-                      <input id="goSearch" title="Search" onclick="searchPrimo3()" type="submit" value="Search" alt="Search">
+                      <input id="goSearch" title="Search" type="submit" value="Search" alt="Search">
                     </form>
 
-                    <script type="text/javascript">                                        
+                    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">                                        
                         function searchPrimo3() {
                           var searchfield = document.getElementById("searchfield3").value;
                           document.getElementById("primoQuery3").value = searchfield + ",contains," + document.getElementById("primoQueryTemp3").value.replace(/[,]/g, " ");
@@ -206,7 +206,7 @@ if( (isset($google_analytics_ua)) && (( !empty($google_analytics_ua))) ) {
                       <div class="megasearchzone">
                       <p>Search for Articles across many databases:</p>
 
-                      <form id="simple4" name="searchForm4" method="GET" target="_self" action="<?php print $primoSearch; ?>" enctype="application/x-www-form-urlencoded; charset=utf-8" onsubmit="searchPrimo4()">
+                      <form id="simple4" name="searchForm4" method="GET" target="_self" action="<?php print $primoSearch; ?>" enctype="application/x-www-form-urlencoded; charset=utf-8" data-um-primo="4">
 
                       <!-- Customizable Parameters -->
                       <input type="hidden" name="institution" value="01UOML">
@@ -230,10 +230,10 @@ if( (isset($google_analytics_ua)) && (( !empty($google_analytics_ua))) ) {
                       <input type="hidden" value="show_only" name="rfnGrp">
 
                       <input type="text" id="primoQueryTemp4" value="" size="35" class="primoQueryInput">
-                      <input id="go4" title="Search" onclick="searchPrimo4()" type="submit" value="Search" alt="Search">
+                      <input id="go4" title="Search" type="submit" value="Search" alt="Search">
                   </form>
 
-                  <script type="text/javascript">                                        
+                  <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">                                        
                         function searchPrimo4() {
                           document.getElementById("primoQuery4").value = "any,contains," + document.getElementById("primoQueryTemp4").value.replace(/[,]/g, " ");
                         document.forms["searchForm4"].submit();
@@ -260,7 +260,7 @@ if( (isset($google_analytics_ua)) && (( !empty($google_analytics_ua))) ) {
                     <div class="megasearchzone">
                     <p>Looking for Music or Movies? Use the Catalog:</p>
                       
-                      <form action="<?php print $primoSearch; ?>" method="get" name="searchForm5" id="simple5" enctype="application/x-www-form-urlencoded; charset=utf-8" onsubmit="searchPrimo5()">
+                      <form action="<?php print $primoSearch; ?>" method="get" name="searchForm5" id="simple5" enctype="application/x-www-form-urlencoded; charset=utf-8" data-um-primo="5">
 
                         <!-- Customizable Parameters -->
                         <input type="hidden" name="institution" value="01UOML">
@@ -296,11 +296,11 @@ if( (isset($google_analytics_ua)) && (( !empty($google_analytics_ua))) ) {
                           <option value="facet_rtype,exact,video" id="mediaType_video1">Video</option>                    
                         </select>
 
-                        <input id="goSearch5" title="Search" onclick="searchPrimo5()" type="submit" value="Search" alt="Search" />
+                        <input id="goSearch5" title="Search" type="submit" value="Search" alt="Search" />
                       </p> 
                     </form>
 
-                    <script type="text/javascript">                                        
+                    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">                                        
                         function searchPrimo5() {
                           var searchfield = document.getElementById("searchfield5").value;
                           document.getElementById("primoQuery5").value =  searchfield + ",contains," + document.getElementById("primoQueryTemp5").value.replace(/[,]/g, " ");
@@ -496,3 +496,13 @@ if( (isset($google_analytics_ua)) && (( !empty($google_analytics_ua))) ) {
         <div class="pure-u-1">
 
         <div id="body_inner_wrap">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
+// Primo search forms (were onsubmit/onclick="searchPrimoN()", blocked by the strict CSP)
+document.addEventListener('submit', function (e) {
+  var f = e.target;
+  if (f && f.getAttribute && f.getAttribute('data-um-primo')) {
+    var fn = window['searchPrimo' + f.getAttribute('data-um-primo')];
+    if (typeof fn === 'function') { e.preventDefault(); fn(); }
+  }
+});
+</script>

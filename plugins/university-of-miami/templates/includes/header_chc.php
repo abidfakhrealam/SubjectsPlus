@@ -51,7 +51,7 @@ if (!isset ($noheadersearch)) {
 $v2styles = TRUE;
 ?>
 
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 
   var _gaq = _gaq || [];
   _gaq.push(['_setAccount', 'UA-15217512-1']);

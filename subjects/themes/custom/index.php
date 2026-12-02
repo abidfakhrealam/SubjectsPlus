@@ -357,7 +357,7 @@ include("includes/footer_custom.php");
 
 ?>
 
-<script type="text/javascript" language="javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript">
     $(document).ready(function(){
 
         // add rowstriping

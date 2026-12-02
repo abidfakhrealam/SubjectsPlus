@@ -127,7 +127,7 @@ $owners_combined = $libguides_importer->OutputGuides ( $_GET ["email"] );
 
 				<ul class="previously-imported"></ul>
 
-				<script>
+				<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 console.log(previously_imported);
   
  if (previously_imported) { 

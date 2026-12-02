@@ -41,7 +41,7 @@ class Pluslet_GuideSearch extends Pluslet {
 		</div>';
     
     
-    $this->_body .=  "<script type=\"text/javascript\">
+    $this->_body .=  "<script nonce=\"{$GLOBALS['sp_csp_nonce']}\" type=\"text/javascript\">
 
 jQuery(document).ready(function() {
 

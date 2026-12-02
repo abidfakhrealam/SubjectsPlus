@@ -417,7 +417,7 @@ $legend = "";
         </div>
     </section>
 
-    <script>
+    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
         $(function () {
             // Toggle details for all guides in a category list
             $('.guide-list-expand').click(function () {

@@ -312,7 +312,7 @@ class Guide
             $instructor_option_boxes 
             </select> 
              
-            <script> 
+            <script nonce=\"{$GLOBALS['sp_csp_nonce']}\"> 
             $(document).ready(function() { 
         $('#instructor').select2(); 
  
@@ -629,7 +629,7 @@ class Guide
 		// - Filetype validation
 		// - File size validation
 		$thumbnail_box .= "
-		<script>
+		<script nonce=\"{$GLOBALS['sp_csp_nonce']}\">
 			const guideThumbnailInput = document.getElementById('guide-thumbnail-file');
 			const guideThumbnailPreview = document.querySelector('.guide-thumbnail-preview');
 			const deleteThumbnailInput = document.getElementById('delete-thumbnail-input');

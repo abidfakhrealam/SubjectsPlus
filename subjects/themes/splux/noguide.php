@@ -50,7 +50,7 @@ include( "includes/header_splux.php" );
     </div>
 </section>
 
-    <script>
+    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
         $(function () {
             //add class to ui-autocomplete dropdown
             $('.ui-autocomplete-input').addClass("index-search-dd");

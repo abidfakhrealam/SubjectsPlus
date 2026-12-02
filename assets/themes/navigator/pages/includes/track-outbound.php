@@ -6,7 +6,7 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 global $PublicPath;
 $sp_track_url = ( isset( $PublicPath ) && $PublicPath !== '' ? $PublicPath : '' ) . 'track.php';
 ?>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 (function () {
 	document.addEventListener('click', function (e) {
 		if (window.track && window.track.trackLinks) { return; }

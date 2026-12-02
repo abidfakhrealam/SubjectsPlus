@@ -175,7 +175,7 @@ include( "includes/header_splux.php" );
 // Load footer file
 include( "includes/footer_splux.php" ); ?>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $( function(){
 
         // show db details

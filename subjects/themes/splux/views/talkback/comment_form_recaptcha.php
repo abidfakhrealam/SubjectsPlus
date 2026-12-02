@@ -30,7 +30,7 @@ if ( $siteKey === '' ): ?>
     </form>
 
     <script src="https://www.google.com/recaptcha/api.js?render=<?php echo $siteKey; ?>"></script>
-    <script>
+    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
         grecaptcha.ready(function () {
             grecaptcha.execute('<?php echo $siteKey; ?>', { action: 'talkback' }).then(function (token) {
                 var recaptchaResponse = document.getElementById('recaptchaResponse');

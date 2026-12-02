@@ -30,7 +30,7 @@
     <div class="notify"></div>
 </form>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $('#create-record-from').on('submit', function (e) {
         if (!this.checkValidity()) {
             console.log(this.checkValidity());

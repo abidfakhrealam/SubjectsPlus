@@ -264,6 +264,7 @@ mb_internal_encoding('UTF-8');
 	        $b_box->displayNav();
 	        ?>
 	        <script src="<?php echo sp_h( $AssetPath . 'js/admin/staff-nav.js' ); ?><?php echo sp_asset_v(); ?>" defer></script>
+	        <script src="<?php echo sp_h( $AssetPath . 'js/admin/sp-actions.js' ); ?><?php echo sp_asset_v(); ?>" defer></script>
 	    		
 			</div>
 		</div>

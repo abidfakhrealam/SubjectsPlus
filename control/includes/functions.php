@@ -47,6 +47,7 @@ function sp_version() {
 $GLOBALS['sp_version'] = sp_version(); // 4.7.1: was never set, so pages and the installer lock showed no version
 
 // Content-Security-Policy ($sp_csp in config.php; 4.7.1)
+$GLOBALS['sp_csp_nonce'] = sp_csp_nonce(); // printed in the application's inline <script> tags
 sp_send_csp();
 // workflow permission for publishing records; added here so older config.php files get it too
 if ( isset( $all_ptags ) && is_array( $all_ptags ) && ! in_array( 'approver', $all_ptags, true ) ) {

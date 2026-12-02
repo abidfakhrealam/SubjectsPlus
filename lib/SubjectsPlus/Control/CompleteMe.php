@@ -99,7 +99,7 @@ class CompleteMe {
    </div>";
 
    // Script Tag for the Autocomplete
-    $js_autocomplete_html = "<script type=\"text/javascript\">
+    $js_autocomplete_html = "<script nonce=\"{$GLOBALS['sp_csp_nonce']}\" type=\"text/javascript\">
 
     jQuery(document).ready(function() {
     

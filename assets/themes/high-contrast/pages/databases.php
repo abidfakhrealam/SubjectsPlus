@@ -286,7 +286,7 @@ if (isset ($v2styles) && $v2styles == 1) {
 include(theme_file("includes/footer.php", $subjects_theme));
 ?>
 
-<script type="text/javascript" language="javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript">
 
   $(document).ready(function(){
   

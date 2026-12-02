@@ -193,7 +193,7 @@ print "</div>"; // close #maincontent
 ?>
 
 
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 
     $(function (){
         $('#select_subject').select2();

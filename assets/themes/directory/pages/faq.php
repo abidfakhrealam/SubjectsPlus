@@ -386,7 +386,7 @@ print $results; ?>
 include(theme_file("includes/footer.php", $subjects_theme));
 
 ?>
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 
     $(document).ready(function(){
 

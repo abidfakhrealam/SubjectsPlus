@@ -212,7 +212,7 @@ $sp_current_bg = (string) ( $_SESSION['css'] ?? '' );
 if ( isset( $_SESSION['firstInstall'] ) && $_SESSION['firstInstall'] == 1 ) {
 	?>
     <a id="add" style="display:none;"></a>
-    <script type="text/javascript">
+    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
         jQuery(document).ready(function ($) {
             $('#add').colorbox(
                 {
@@ -231,7 +231,7 @@ if ( isset( $_SESSION['firstInstall'] ) && $_SESSION['firstInstall'] == 1 ) {
 if ( isset( $_SESSION['firstUpdate'] ) && $_SESSION['firstUpdate'] == 1 ) {
 	?>
     <a id="add"></a>
-    <script type="text/javascript">
+    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
         jQuery(document).ready(function ($) {
             $('#add').colorbox(
                 {
@@ -251,7 +251,7 @@ include( "includes/footer.php" );
 ?>
 
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     // page background: saved for this person and applied straight away
     $(function () {
         var form = document.getElementById('sp-bg-form');
@@ -280,7 +280,7 @@ include( "includes/footer.php" );
 
 <script src="<?php print $AssetPath; ?>jquery/datatables-1.13.11/jquery.dataTables.min.js"></script>
 <link rel="stylesheet" type="text/css" href="<?php print $AssetPath; ?>jquery/datatables-1.13.11/jquery.dataTables.min.css">
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $(document).ready(function () {
         if ($('.stats-table tbody tr').length > 10) { $('.stats-table').DataTable(); }
     });
