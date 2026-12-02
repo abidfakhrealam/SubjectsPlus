@@ -2,52 +2,75 @@
 
 ## 4.8.1 — 2026-12-02
 
-Security release. Fixes the findings of an independent review of 4.8.0 (SPA-01 … SPA-11; SPA-10, the
-published default salt, was already reported by *Admin → System Health*) and two found while re-scanning. No database changes: copy the
-files over 4.8.0.
+Security release for 4.8.0. It fixes the findings of a security review of 4.8.0 (#27–#30, #32–#36,
+#38, #39) and two bugs found while testing the upgrade (#31, #37). There are no database changes.
+
+### Upgrading
+- **From 4.8.0:** back up, copy the 4.8.1 files over the old ones (keep `control/includes/config.php`,
+  `assets/users/`, `assets/records/`), empty `assets/cache/` and sign in. No database updates.
+- **From 4.7.x or older:** follow `docs/UPGRADE.md`, then apply the database updates
+  (`php tools/migrate.php` or *Admin → Database Updates*). Tested from a populated 4.7.1 site.
+- **Custom themes:** TalkBack and the search problem report changed in every built-in theme. For a theme you
+  made yourself, run `php tools/theme-pages.php status` and merge `pages/talkback.php` and
+  `pages/usearch-problem-report.php` from `assets/themes/base/`.
+- **Delete `subjects/includes/pgcache/`** if it exists: the old RSS cache, which could hold files from any web
+  address.
+- **Staff permissions:** staff now need the `faq`, `talkback` or `videos` permission (*Admin → Users*) to use
+  those modules. Check that the right people have them.
+- **TalkBack email** is only sent when `$talkback_use_email = TRUE;` is set in `config.php`. It now comes
+  from `$administrator_email`, with the visitor's address as Reply-To.
+- **Video importer:** `assets/images/video_thumbs/` must be writable by the web server.
 
 ### Security
-- **Video thumbnails (SSRF / local file read, #27):** `control/videos/video_bits.php` fetched the posted thumbnail
-  URLs with any curl protocol (`file://`, `gopher://`, internal hosts) and saved the response in the public
-  `assets/images/video_thumbs/` folder. Thumbnails now come only from YouTube/Vimeo image hosts through
-  `sp_http_get()` and must be real images. `curl_get()` now goes through `sp_http_get()` (http/https only, public addresses, TLS verified).
-- **Module permissions (#28):** the FAQ, TalkBack and Videos permissions only hid menu entries; any signed-in staff
-  member could use those modules (FAQ answers are published as HTML). `control/includes/header.php` now
-  enforces the `faq`, `talkback` and `videos` permissions (administrators always pass).
-- **RSS proxy cache (#29):** `subjects/includes/feedme.php` stored the raw response of any posted URL in
-  `subjects/includes/pgcache/<sha1>.xml`, served from the site's own origin where that folder was writable.
-  The cache is now `assets/cache/pgcache/` (deny-all), stores only well-formed RSS/Atom, and the proxy is
-  limited to 30 requests a minute per address. `.xml`, `.xsl` and `.feed` are denied in `assets/cache/`
+- **Video thumbnails, SSRF and local file read (#27):** `control/videos/video_bits.php` fetched the posted
+  thumbnail URLs with any curl protocol (`file://`, `gopher://`, internal hosts) and saved the response in
+  the public `assets/images/video_thumbs/` folder. Thumbnails now come only from the YouTube and Vimeo image
+  hosts through `sp_http_get()` and must be real images. `curl_get()` now goes through `sp_http_get()`
+  (http/https only, public addresses only, TLS verified).
+- **Module permissions (#28):** the FAQ, TalkBack and Videos permissions only hid menu entries, so any
+  signed-in staff member could use those modules (FAQ answers are published as HTML).
+  `control/includes/header.php` now enforces them (administrators always pass).
+- **RSS proxy cache (#29):** `subjects/includes/feedme.php` stored the raw response of any posted URL as
+  `subjects/includes/pgcache/<sha1>.xml`, served from the site's own origin where that folder was
+  writable. The cache is now `assets/cache/pgcache/` (deny-all) and holds only well-formed RSS/Atom. The proxy
+  allows 30 requests a minute per address. `.xml`, `.xsl` and `.feed` are denied in `assets/cache/`
   (Apache and Nginx).
-- **OAI-PMH (#30):** `GetRecord` returned inactive and hidden guides; it now answers for published guides only.
-  `oai.php` no longer forces `display_errors` on (server paths were shown). The record list is rebuilt at
-  most every 15 minutes instead of on every request.
+- **OAI-PMH disclosure (#30):** `GetRecord` answered for inactive and hidden guides; it now answers for
+  published guides only. `oai.php` no longer forces `display_errors` on (server paths were shown). The record
+  list is rebuilt at most every 15 minutes instead of on every request.
 - **Link checker (#32):** the interactive check (`LinkChecker::checkUrl`) now refuses private, loopback and
-  metadata addresses, re-checks every redirect and verifies TLS, like the scheduled check (and no longer
-  warns about an undefined `$cookie_file`).
-- **Public forms (#33, #34):** TalkBack and the search problem report (every theme's copy) are sent from `$administrator_email` with the
-  visitor's address as Reply-To (they were sent with the visitor's address as From). `subjects/track.php`
-  is limited to 120 requests a minute per address.
-- **LibGuides importer (#35):** images in an imported export were fetched with any curl protocol and saved under a
-  name taken from the URL (e.g. `.html`); they now go through `sp_http_get()`, must be real images and get
-  a safe name with the image's own extension. The JSON import endpoints need the guides (`records`)
-  permission like the importer page (any signed-in staff before).
-- **Records (#36):** `control/records/record_bits.php` printed posted ids and names unescaped (self-XSS).
-- **Removed `control/forgotpassword.php`** (#38) (disabled since 4.6; its form changed passwords without checking
-  the reset link).
-- **`control/update.php`** (#39, no sign-in) now needs a one-time code before it changes the database:
-  `php tools/install-code.php --update`.
+  metadata addresses, re-checks every redirect and verifies TLS, like the scheduled check.
+- **Public form email (#33):** TalkBack and the search problem report (every theme) were sent with the
+  visitor's address as From; they are now sent from `$administrator_email`, with the visitor in Reply-To.
+- **Tracking beacon (#34):** `subjects/track.php` accepts at most 120 requests a minute per address.
+- **LibGuides importer (#35):** images in an imported export were fetched with any curl protocol and saved
+  under a name taken from the URL (e.g. `.html`). They now go through `sp_http_get()`, must be real images
+  and get a safe name with the image's own extension. The JSON import endpoints need the guides (`records`)
+  permission, like the importer page.
+- **Records (#36):** `control/records/record_bits.php` printed posted ids and names unescaped.
+- **Removed `control/forgotpassword.php` (#38):** disabled since 4.6; the code under it changed passwords
+  without checking the reset link.
+- **`control/update.php` (#39):** it needs no sign-in, so it now asks for a one-time code before it changes the
+  database. Create the code with `php tools/install-code.php --update`.
 
 ### Fixed
-- **OAI-PMH (#31):** `ListRecords` (and `GetRecord` for that guide) stopped with a fatal error when a published guide had
-  no description, owner or date (`XSLTProcessor::setParameter()` refuses null), so harvesting failed on most
-  sites; every value is now passed as text.
-- **Records (#37):** the "There is already a record with this title" notice linked to `record_id=Array`; it now
-  links to the existing record.
+- **OAI-PMH (#31):** `ListRecords` (and `GetRecord` for that guide) stopped with a fatal error when a
+  published guide had no description, owner or date, so harvesting failed on most sites. Every value is now
+  passed as text.
+- **Records (#37):** the "There is already a record with this title" notice linked to `record_id=Array`; it
+  now links to the existing record.
+- **Link checker:** no more "undefined variable `$cookie_file`" warning for every link checked.
 
 ### Development
-- CI passes on 4.8: PHPStan configuration and baseline for 4.8.0, browser suite updated for the Quill
-  editor and the section dialog, Playwright 1.65.1 (#40).
+- **CI passes on 4.8 (#40):** PHPStan configuration and baseline for 4.8.0, `Mailer` and
+  `Pluslet_LinkList` declare their properties, `events-ics.php` includes by `__DIR__`. The browser suite is
+  updated for the Quill editor and the section "Move" dialog. Playwright 1.65.1.
+- **Release workflow:** it packages with the 4.8 script (`SubjectsPlus-<version>.zip` / `.tar.gz`,
+  `sbom.cdx.json`, `SHA256SUMS.txt`). It adds the signed archives to a draft release that was just
+  published instead of failing, and reads release notes from both changelog heading styles.
+  `build/build-assets.php` checks the 4.8 file locations.
+- **Dependabot configuration removed:** dependency updates are made by hand. PHPMailer stays at 6.12.0, the
+  version 4.8.0 ships (no known advisories).
 
 ## 4.8.0 — 2026-11-14
 
