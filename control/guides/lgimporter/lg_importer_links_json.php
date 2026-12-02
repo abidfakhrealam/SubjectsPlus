@@ -12,6 +12,7 @@ include('../../includes/autoloader.php');
 include('../../includes/config.php');
 include('../../includes/functions.php');
 require_once( __DIR__ . "/../../includes/staff_only.php" ); // staff only
+sp_require_role( 'records' ); // same permission as the importer page (subcat "guides"); was any signed-in staff
 
 
 use SubjectsPlus\Control\Querier;

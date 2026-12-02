@@ -81,6 +81,12 @@ class Mailer {
 		//Set who the message is to be sent from
 		$this->_mailer->setFrom( $this->_msg->getFromAddress(), $this->_msg->getFromLabel() );
 
+		// Reply-To (e.g. the visitor who filled in a public form; the From address stays the site's own)
+		$reply_to = (string) $this->_msg->getReplyToAddress();
+		if ( $reply_to !== '' && filter_var( $reply_to, FILTER_VALIDATE_EMAIL ) ) {
+			$this->_mailer->addReplyTo( $reply_to, (string) $this->_msg->getReplyToLabel() );
+		}
+
 		//Set who the message is to be sent to
 		$this->_mailer->addAddress( $this->_msg->getToAddress(), $this->_msg->getToAddressLabel() );
 

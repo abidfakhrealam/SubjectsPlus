@@ -37,14 +37,14 @@ switch ($_POST["type"]) {
         break;
     case "add_subject":
 
-        $subject_name = Truncate($_POST["our_sub_text"], 25, '');
-        $source_name = Truncate($_POST["our_source_text"], 15, '');
+        $subject_name = sp_h(Truncate($_POST["our_sub_text"] ?? '', 25, ''));
+        $source_name = sp_h(Truncate($_POST["our_source_text"] ?? '', 15, ''));
 
-        echo "<div class=\"selected_item_wrapper\"><div class=\"selected_item\" id=\"root-" . $_POST["our_source_id"] . "\"><input type=\"hidden\" name=\"rank[]\" value=\"0\" /><input name=\"dbbysub_active[]\" value=\"1\" type=\"hidden\"/><input type=\"hidden\" name=\"subject[]\" value=\"" . $_POST["our_sub_id"] . "\" /><input type=\"hidden\" id=\"hidden_source-" . $_POST["our_sub_id"] . "-" . $_POST["our_source_id"] . "\" name=\"source[]\" value=\"" . $_POST["our_source_id"] . "\" />" . $subject_name . "<span class=\"small_extra\"> " . $source_name . " </span><br />
+        echo "<div class=\"selected_item_wrapper\"><div class=\"selected_item\" id=\"root-" . (int) ($_POST["our_source_id"] ?? 0) . "\"><input type=\"hidden\" name=\"rank[]\" value=\"0\" /><input name=\"dbbysub_active[]\" value=\"1\" type=\"hidden\"/><input type=\"hidden\" name=\"subject[]\" value=\"" . (int) ($_POST["our_sub_id"] ?? 0) . "\" /><input type=\"hidden\" id=\"hidden_source-" . (int) ($_POST["our_sub_id"] ?? 0) . "-" . (int) ($_POST["our_source_id"] ?? 0) . "\" name=\"source[]\" value=\"" . (int) ($_POST["our_source_id"] ?? 0) . "\" />" . $subject_name . "<span class=\"small_extra\"> " . $source_name . " </span><br />
         <textarea class=\"desc_override desc-area\" name=\"description_override[]\" rows=\"4\" cols=\"35\"></textarea></div>
         <div class=\"selected_item_options\"><i class=\"fa fa-lg fa-trash delete_sub clickable\" alt=\"" . _("remove subject") . "\" title=\"" . _("remove subject") . "\"></i>
         <i class=\"fa fa-book fa-lg\"></i>
-        <i class=\"fa fa-lg fa-file-text-o source_override clickable\" id=\"source_override-" . $_POST["our_sub_id"] . "-" . $_POST["our_source_id"] . "\"></i> </div></div>";
+        <i class=\"fa fa-lg fa-file-text-o source_override clickable\" id=\"source_override-" . (int) ($_POST["our_sub_id"] ?? 0) . "-" . (int) ($_POST["our_source_id"] ?? 0) . "\"></i> </div></div>";
 
         break;
     case "source_override":
@@ -57,8 +57,8 @@ switch ($_POST["type"]) {
         $sourceMe = new Dropdown("source_override[]", $defsourceArray, $_POST["our_source_id"]);
         $source_string = $sourceMe->display();
 
-        echo "<span class=\"record-source-override\">" . _("Source Override") . "<br />$source_string <img src=\"$IconPath/list-add.png\" class=\"add_source\" id=\"add_source_id-" . $_POST["our_subject_id"] . "-" . $_POST["our_source_id"] . "\" alt=\"" . _("add source override") . "\" title=\"" . _("add source override") . "\" border=\"0\">
-        <i class=\"fa fa-times clickable cancel_add_source\" id=\"cancel_add_source_id-" . $_POST["our_subject_id"] . "-" . $_POST["our_source_id"] . "\" alt=\"" . _("never mind") . "\" title=\"" . _("never mind") . "\" border=\"0\"></i></span>";
+        echo "<span class=\"record-source-override\">" . _("Source Override") . "<br />$source_string <img src=\"$IconPath/list-add.png\" class=\"add_source\" id=\"add_source_id-" . (int) ($_POST["our_subject_id"] ?? 0) . "-" . (int) ($_POST["our_source_id"] ?? 0) . "\" alt=\"" . _("add source override") . "\" title=\"" . _("add source override") . "\" border=\"0\">
+        <i class=\"fa fa-times clickable cancel_add_source\" id=\"cancel_add_source_id-" . (int) ($_POST["our_subject_id"] ?? 0) . "-" . (int) ($_POST["our_source_id"] ?? 0) . "\" alt=\"" . _("never mind") . "\" title=\"" . _("never mind") . "\" border=\"0\"></i></span>";
 
         break;
     case "new_record_label":
@@ -99,7 +99,7 @@ switch ($_POST["type"]) {
 
         break;
     case "recommend_delete":
-        $del_record = $CpanelPath . "records/record.php?record_id=" . $_POST["our_id"];
+        $del_record = $CpanelPath . "records/record.php?record_id=" . (int) ($_POST["our_id"] ?? 0);
         $message_body = "<p>" . _("The following record is recommended for delete") . ":</p>
             <p><a href=\"$del_record\">$del_record</a></p>";
         $sp_mail_ok = sp_send_mail($_SESSION['email'], $administrator_email, _("SubjectsPlus: AZRecord Delete Recommendation"), $message_body);

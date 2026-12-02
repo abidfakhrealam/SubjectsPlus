@@ -6,8 +6,8 @@
  * Time: 11:25 AM
  */
 
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// errors are no longer forced on screen here: they printed server paths to anyone (SPA-04);
+// the site-wide error policy in config.php applies.
 
 
 use SubjectsPlus\Control\BaseUrl;
@@ -46,39 +46,41 @@ $setup = array('repositoryName'   => $resource_name,
 
 $repo = new Repo(new XSLTProcessor(),$setup);
 
-if ($_GET['verb'] == 'Identify') {
+$verb = isset($_GET['verb']) && is_string($_GET['verb']) ? $_GET['verb'] : '';
+
+if ($verb === 'Identify') {
     $request = new Request('Identify',$_SERVER['QUERY_STRING']);
     echo $repo->processRequest($request);
 }
 
-if (empty($_GET['verb'])) {
+if ($verb === '') {
     $request = new Request('badVerb',$_SERVER['QUERY_STRING']);
     echo $repo->processRequest($request);
 }
 
-if ($_GET['verb'] == 'ListSets') {
+if ($verb === 'ListSets') {
     $request = new Request('ListSets', $_SERVER['QUERY_STRING']);
     echo $repo->processRequest($request);
 }
 
-if ($_GET['verb'] == 'ListMetadataFormats') {
+if ($verb === 'ListMetadataFormats') {
     $request = new Request('ListMetadataFormats',$_SERVER['QUERY_STRING']);
     echo $repo->processRequest($request);
 
 }
 
-if ($_GET['verb'] == 'GetRecord') {
+if ($verb === 'GetRecord') {
     $request = new Request('GetRecord',$_SERVER['QUERY_STRING']);
-    $request->identifier = $_GET['Identifier'];
+    $request->identifier = (int) ($_GET['Identifier'] ?? ($_GET['identifier'] ?? 0));
     echo $repo->getRecord($request);
 }
 
-if ($_GET['verb'] == 'ListRecords') {
+if ($verb === 'ListRecords') {
     $request = new Request('ListRecords',$_SERVER['QUERY_STRING']);
     echo $repo->listRecords();
 }
 
-if ($_GET['verb'] == 'records') {
+if ($verb === 'records') {
     echo $repo->allRecordsXml();
 
 }

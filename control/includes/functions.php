@@ -521,19 +521,15 @@ function noPermission( $text ) {
 /// cURL helper function
 // used by video ingest module
 
+/**
+ * GET a public http(s) URL. Kept for old callers and plugins; it now goes through sp_http_get()
+ * (http/https only, private and loopback addresses refused, redirects re-checked, TLS verified).
+ * It used to accept any curl protocol (file://, gopher://, dict://) with TLS verification off.
+ *
+ * @return string|false
+ */
 function curl_get( $url ) {
-	$curl = curl_init( $url );
-	curl_setopt( $curl, CURLOPT_RETURNTRANSFER, 1 );
-	curl_setopt( $curl, CURLOPT_TIMEOUT, 30 );
-	curl_setopt( $curl, CURLOPT_SSL_VERIFYPEER, false );
-
-	//added @ symbol to not display if curlopt_followlocation option cannot be set.
-	//This function still works without it.
-	@curl_setopt( $curl, CURLOPT_FOLLOWLOCATION, 1 );
-	$return = curl_exec( $curl );
-	curl_close( $curl );
-
-	return $return;
+	return sp_http_get( (string) $url, 8388608, 30 );
 }
 
 ///////////////

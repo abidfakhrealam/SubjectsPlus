@@ -72,7 +72,9 @@ class Repo
     public function getRecord(Request $request)
     {
         $record = new Record(new Querier());
-        $record->getRecord($request->identifier);
+        if (!$record->getRecord((int) $request->identifier)) {
+            return $this->processRequest(new Request('badArgument', ''));
+        }
         $xsl = new DOMDocument();
         $xsl->load('./xsl/GetRecord.xsl');
         $this->xslt->importStylesheet($xsl);
@@ -82,14 +84,34 @@ class Repo
         return $this->xslt->transformToXml($xsl);
     }
 
+    /** Path of the cached record list (also read by xsl/ListRecords.xsl). */
+    private function recordListPath() {
+        return '../assets/cache/recordlist.xml';
+    }
+
+    /**
+     * Rebuild the record list at most every 15 minutes. It was rebuilt (one query and one XSLT run per
+     * guide, then a file write) on every anonymous ListRecords request (SPA-07).
+     */
+    private function freshRecordList() {
+        $path = $this->recordListPath();
+        if (is_file($path) && filemtime($path) > time() - 900) {
+            return false;
+        }
+        $this->getRecords();
+        return true;
+    }
+
     public function allRecordsXml() {
-      return $this->getRecords()->saveXML();
+      $this->freshRecordList();
+      $cached = @file_get_contents($this->recordListPath());
+      return $cached !== false ? $cached : $this->getRecords()->saveXML();
     }
 
     public function listRecords()
     {
-        //write the xml file first
-        $this->getRecords();
+        //write the xml file first (when it is missing or older than 15 minutes)
+        $this->freshRecordList();
 
         $xsl = new DOMDocument();
         $xsl->load('./xsl/ListRecords.xsl');

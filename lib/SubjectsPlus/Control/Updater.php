@@ -449,7 +449,7 @@ ADD COLUMN `in_pluslet` VARCHAR(200) NULL COMMENT '' AFTER `in_tab`");
 						<br />
 						<em style="font-style: italic; font-size: smaller;"><?php echo _( "The updater will examine and update your data in order to work with 4. Also if error occurs, you may need to revert back to older database." ); ?></em>
 					</li>
-					<li><?php echo _( "After <a href=\"?step=1\">Run Updater</a>" ); ?>
+					<li><?php echo _( "Then enter the install code below and choose <strong>Run Updater</strong>" ); ?>
 						<br />
 						<em style="font-style: italic; font-size: smaller;"><?php echo _( "This may take a while. Be patient." ); ?></em>
 					</li>

@@ -268,8 +268,12 @@ if ( isset($_POST['problem_report_form']) && $_SERVER['REQUEST_METHOD'] === 'POS
 	 * @var $mailMessege
 	 */
 	$mailMessege = new MailMessage();
-	$mailMessege->setFromAddress( $user_email );
-	$mailMessege->setFromLabel( $user_name );
+	// sent from the site's own address; the visitor's address goes in Reply-To. Using it as From let
+	// anyone send mail to staff that appeared to come from any address (SPA-08).
+	$mailMessege->setFromAddress( $administrator_email );
+	$mailMessege->setFromLabel( 'SubjectsPlus problem report' );
+	$mailMessege->setReplyToAddress( $user_email );
+	$mailMessege->setReplyToLabel( $user_name );
 	$mailMessege->setToAddress( $administrator_email );
 	if ( isset($problem_report_email_recipients) && !empty($problem_report_email_recipients)) {
 		$mailMessege->setToCcAddresses($problem_report_email_recipients);

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7f426019b77d20e0f1d417a85bef2a38",
+    "content-hash": "cd39692e92b643f67d22b9158a8f7bb2",
     "packages": [
         {
             "name": "ezyang/htmlpurifier",

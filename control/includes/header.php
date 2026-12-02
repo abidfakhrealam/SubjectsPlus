@@ -169,6 +169,18 @@ if( !isset($sessionCheck) || $sessionCheck != 'no' )
 		exit; // the page used to keep running (and processing POSTs) after the redirect
 	}
 
+	// Module permissions (SPA-03): the faq / talkback / videos tags only hid menu entries, so any
+	// signed-in staff member could write FAQs (published as HTML), answer TalkBack or ingest videos.
+	// Administrators always pass.
+	$sp_module_perm = array( 'faq' => 'faq', 'talkback' => 'talkback', 'video' => 'videos', 'videos' => 'videos' );
+	if ( isset( $sp_module_perm[ $subcat ] ) && ! sp_has_role( $sp_module_perm[ $subcat ] ) ) {
+		if ( isset( $header ) && $header == "noshow" ) {
+			sp_deny( 403, 'You do not have permission to do that.' ); // AJAX helpers (…_bits.php)
+		}
+		header("location:$CpanelPath");
+		exit;
+	}
+
 	// refuse cross-site form posts to staff pages (CSRF); same-origin pages are unaffected
 	sp_require_same_origin();
 

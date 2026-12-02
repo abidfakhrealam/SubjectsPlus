@@ -412,8 +412,12 @@ if ( isset( $_POST['the_suggestion'] ) && $_SERVER['REQUEST_METHOD'] === 'POST' 
 	 * @var $mailMessege
 	 */
 	$mailMessege = new MailMessage();
-	$mailMessege->setFromAddress( $this_name );
-	$mailMessege->setFromLabel( $this_name );
+	// sent from the site's own address; the visitor's address goes in Reply-To (SPA-08)
+	$mailMessege->setFromAddress( $administrator_email );
+	$mailMessege->setFromLabel( 'SubjectsPlus TalkBack' );
+	if ( $this_name !== $administrator_email ) {
+		$mailMessege->setReplyToAddress( $this_name );
+	}
 	$mailMessege->setToAddress( $administrator_email );
 	$mailMessege->setToAddressLabel( $talkback_to_address_label );
 	$mailMessege->setSubject( $talkback_subject_line );
