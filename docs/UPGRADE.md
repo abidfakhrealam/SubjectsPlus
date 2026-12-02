@@ -31,6 +31,13 @@ upstream 4.0–4.5), `2026_11_20_platform_core` (settings, plugin registry), `20
 `2026_11_22_neutral_defaults`, `2026_11_23_recycle_snapshots`, `2026_11_24_guide_versions` (new table
 `sp_guide_version`). None deletes data. A run that stops half-way can simply be repeated.
 
+**4.8.2 adds** `2026_12_10_password_reset` (new table `sp_password_reset`) and `2026_12_20_utf8mb4`, which
+converts every table that is not yet `utf8mb4_unicode_ci` (most tables from before 4.7 are `utf8`/`utf8mb3`)
+so emoji and all other characters can be stored. It rebuilds each table: allow about a minute per
+100 MB of data, and take the backup first. MySQL widens some `TEXT` columns to `MEDIUMTEXT` so they still
+hold the same number of characters; the old multi-column search indexes on `subject` and `title` get
+shorter prefixes. Text that was already garbled before the update stays as it was.
+
 **Error 1171 "All parts of a PRIMARY KEY must be NOT NULL":** 4.8 refuses such a statement before
 running anything and tells you which table/column it is. If you see it from your *own* SQL, add
 `NOT NULL` to the column definition (fix NULL rows first).

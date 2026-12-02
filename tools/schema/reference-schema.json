@@ -14,35 +14,35 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "kind": {
                     "type": "varchar(30)",
                     "nullable": false,
                     "default": "custom",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "link_template": {
                     "type": "varchar(1000)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "portal_url": {
                     "type": "varchar(1000)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "note": {
                     "type": "varchar(500)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "is_default": {
                     "type": "tinyint",
@@ -92,7 +92,7 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -333,7 +333,7 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "record_id": {
                     "type": "int",
@@ -347,14 +347,14 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "message": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "date_added": {
                     "type": "timestamp",
@@ -379,25 +379,25 @@
                     "charset": null
                 },
                 "title": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "shortform": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "primary": [
@@ -455,7 +455,7 @@
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "department_sort": {
                     "type": "int",
@@ -469,21 +469,21 @@
                     "nullable": false,
                     "default": "0",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "email": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "url": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -507,7 +507,7 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "sort": {
                     "type": "int",
@@ -538,21 +538,21 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "answer": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "keywords": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "primary": [
@@ -638,14 +638,14 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "primary": [
@@ -667,7 +667,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "sort_order": {
                     "type": "int",
@@ -739,14 +739,14 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "applied_at": {
                     "type": "datetime",
@@ -902,14 +902,14 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "location": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "access_restrictions": {
                     "type": "int",
@@ -923,42 +923,42 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "display_note": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "helpguide": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "citation_guide": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "ctags": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "record_status": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "trial_start": {
                     "type": "date",
@@ -979,7 +979,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -1030,14 +1030,14 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "ip": {
                     "type": "varchar(45)",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "success": {
                     "type": "tinyint",
@@ -1076,21 +1076,21 @@
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "body": {
                     "type": "longtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "local_file": {
                     "type": "varchar(100)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "clone": {
                     "type": "int",
@@ -1104,14 +1104,14 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "extra": {
-                    "type": "mediumtext",
+                    "type": "longtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "hide_titlebar": {
                     "type": "int",
@@ -1132,7 +1132,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "favorite_box": {
                     "type": "int",
@@ -1290,11 +1290,11 @@
                     "charset": null
                 },
                 "description_override": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "dbbysub_active": {
                     "type": "tinyint",
@@ -1357,28 +1357,28 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "type": {
                     "type": "varchar(20)",
                     "nullable": false,
                     "default": "text",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "options": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "help": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "required": {
                     "type": "tinyint",
@@ -1399,7 +1399,7 @@
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "sort_order": {
                     "type": "int",
@@ -1438,11 +1438,11 @@
                     "charset": null
                 },
                 "value": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -1467,14 +1467,14 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "stage": {
                     "type": "varchar(20)",
                     "nullable": false,
                     "default": "active",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "is_public": {
                     "type": "tinyint",
@@ -1495,14 +1495,14 @@
                     "nullable": false,
                     "default": "#777777",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "sort_order": {
                     "type": "int",
@@ -1547,28 +1547,28 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "email": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "department": {
                     "type": "varchar(150)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "justification": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "created_at": {
                     "type": "datetime",
@@ -1595,18 +1595,18 @@
                     "charset": null
                 },
                 "restrictions": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "behaviour": {
                     "type": "varchar(20)",
                     "nullable": false,
                     "default": "proxy",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "sort_order": {
                     "type": "int",
@@ -1649,7 +1649,7 @@
                     "nullable": false,
                     "default": "4-4-4",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "tab_id": {
                     "type": "bigint",
@@ -1680,7 +1680,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "rs": {
                     "type": "int",
@@ -1993,6 +1993,59 @@
                 "version_id"
             ]
         },
+        "sp_password_reset": {
+            "columns": {
+                "reset_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "token_hash": {
+                    "type": "char(64)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "expires_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "ip": {
+                    "type": "varchar(45)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                }
+            },
+            "indexes": {
+                "key:staff_id": true,
+                "unique:token_hash": true
+            },
+            "primary": [
+                "reset_id"
+            ]
+        },
         "sp_plugin": {
             "columns": {
                 "slug": {
@@ -2203,28 +2256,28 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "fname": {
                     "type": "varchar(765)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "title": {
                     "type": "varchar(765)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "tel": {
                     "type": "varchar(45)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "department_id": {
                     "type": "int",
@@ -2245,14 +2298,14 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "ip": {
                     "type": "varchar(300)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "access_level": {
                     "type": "int",
@@ -2273,7 +2326,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "active": {
                     "type": "int",
@@ -2287,14 +2340,14 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "extra": {
                     "type": "varchar(765)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "bio": {
                     "type": "blob",
@@ -2308,21 +2361,21 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "job_classification": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "room_number": {
                     "type": "varchar(60)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "supervisor_id": {
                     "type": "int",
@@ -2336,91 +2389,91 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "emergency_contact_relation": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "emergency_contact_phone": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "street_address": {
                     "type": "varchar(512)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "city": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "state": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "zip": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "home_phone": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "cell_phone": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "fax": {
                     "type": "varchar(60)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "intercom": {
                     "type": "varchar(30)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "lat_long": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "social_media": {
-                    "type": "mediumtext",
+                    "type": "longtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -2502,28 +2555,28 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "query_string": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "remote_address": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "guide_page": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "date": {
                     "type": "int",
@@ -2537,63 +2590,63 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "user_agent": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "subject_short_form": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "event_type": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "tab_name": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "link_url": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "link_title": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "in_tab": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "in_pluslet": {
                     "type": "varchar(200)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "title_id": {
                     "type": "bigint",
@@ -2625,7 +2678,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "active": {
                     "type": "int",
@@ -2639,42 +2692,42 @@
                     "nullable": false,
                     "default": "0",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "redirect_url": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "header": {
                     "type": "varchar(45)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "keywords": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "type": {
                     "type": "varchar(20)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "last_modified": {
                     "type": "timestamp",
@@ -2688,28 +2741,28 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "extra": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "course_code": {
                     "type": "varchar(45)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "instructor": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -2805,7 +2858,7 @@
                     "nullable": false,
                     "default": "main",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "tab_index": {
                     "type": "int",
@@ -2819,7 +2872,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "visibility": {
                     "type": "int",
@@ -2833,21 +2886,21 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "children": {
                     "type": "varchar(500)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "extra": {
                     "type": "varchar(500)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -2867,18 +2920,18 @@
                     "charset": null
                 },
                 "question": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "q_from": {
                     "type": "varchar(100)",
                     "nullable": true,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "date_submitted": {
                     "type": "datetime",
@@ -2888,11 +2941,11 @@
                     "charset": null
                 },
                 "answer": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "a_from": {
                     "type": "int",
@@ -2906,28 +2959,28 @@
                     "nullable": false,
                     "default": "no",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "last_revised_by": {
                     "type": "varchar(100)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "tbtags": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": "main",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "cattags": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -2952,42 +3005,42 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "alternate_title": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
-                    "type": "text",
-                    "nullable": true,
-                    "default": null,
-                    "auto": false,
-                    "charset": "utf8mb3"
-                },
-                "internal_notes": {
                     "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
+                },
+                "internal_notes": {
+                    "type": "longtext",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
                 },
                 "pre": {
                     "type": "varchar(255)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "last_modified_by": {
                     "type": "varchar(50)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "last_modified": {
                     "type": "timestamp",
@@ -3001,7 +3054,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -3026,14 +3079,14 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "public_directory": {
                     "type": "tinyint",
@@ -3069,35 +3122,35 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "description": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "source": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "foreign_id": {
                     "type": "varchar(255)",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "duration": {
                     "type": "varchar(50)",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "date": {
                     "type": "date",
@@ -3118,7 +3171,7 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 }
             },
             "indexes": {
@@ -3149,14 +3202,14 @@
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "to_status": {
                     "type": "varchar(100)",
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "staff_id": {
                     "type": "int",
@@ -3170,14 +3223,14 @@
                     "nullable": false,
                     "default": "staff",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "comment": {
-                    "type": "text",
+                    "type": "mediumtext",
                     "nullable": true,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "created_at": {
                     "type": "datetime",
@@ -3208,7 +3261,7 @@
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "status_id": {
                     "type": "int unsigned",
@@ -3222,7 +3275,7 @@
                     "nullable": false,
                     "default": null,
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "offset_days": {
                     "type": "int",
@@ -3250,7 +3303,7 @@
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "active": {
                     "type": "tinyint",
@@ -3334,14 +3387,14 @@
                     "nullable": false,
                     "default": "",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "role": {
                     "type": "varchar(30)",
                     "nullable": false,
                     "default": "records",
                     "auto": false,
-                    "charset": "utf8mb3"
+                    "charset": "utf8mb4"
                 },
                 "require_comment": {
                     "type": "tinyint",
