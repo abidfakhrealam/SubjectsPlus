@@ -2,7 +2,7 @@
 
 Supported starting points (verified on MySQL 8.0 and MariaDB 10.11): upstream SubjectsPlus **4.0.1 – 4.6**
 and **4.7.x** including the 4.7.2-jgu builds. Older 1.x–3.x sites: upgrade to upstream 4.x first.
-PHP 8.2 or newer is required (8.3 tested).
+PHP 8.3 or newer is required (8.3 and 8.4 tested). PHP 8.1 and 8.2 no longer receive security fixes; upgrade PHP before upgrading SubjectsPlus.
 
 ## 1. Before you start
 1. Copy the site to a staging server with the same database server version. Never upgrade production first.

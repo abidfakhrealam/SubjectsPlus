@@ -15,7 +15,7 @@ Contents: [Requirements](#1-requirements) · [New installation](#2-new-installat
 
 | | Supported and tested |
 |---|---|
-| PHP | 8.2+ (8.3 tested in 4.8) — extensions `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json`; optional `intl`, `gettext` |
+| PHP | 8.3+ (8.3 and 8.4 tested) — extensions `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json`; optional `intl`, `gettext` |
 | Database | MariaDB 10.11, MySQL 8.0 (both tested in 4.8; 11.x / 8.4 expected to work) — strict SQL modes are fine |
 | Web server | Apache 2.4 with `mod_rewrite` + `mod_headers` (PHP-FPM or mod_php), or Nginx + PHP-FPM |
 

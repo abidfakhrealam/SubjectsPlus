@@ -8,7 +8,7 @@ many years at the University of Miami Libraries; it is released under the GNU GP
 Version **4.8** is a general-purpose distribution for any academic, public, school or special library or
 research organisation: nothing in the core is specific to one institution. Your identity, logo, colours,
 navigation and footer are set in *Admin → Institution Settings* and *Admin → Themes*; institution-specific
-code belongs in plugins / institution packs (`plugins/`). It runs on PHP 8.2+ with MySQL 8.0 or MariaDB 10.11.
+code belongs in plugins / institution packs (`plugins/`). It runs on PHP 8.3+ with MySQL 8.0 or MariaDB 10.11.
 
 **What changed in 4.8:** [CHANGELOG.md](CHANGELOG.md) · audits: [docs/audit/](docs/audit/) ·
 what is not done yet: [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md) · acceptance: [docs/PRODUCTION-ACCEPTANCE.md](docs/PRODUCTION-ACCEPTANCE.md) ·

@@ -7,7 +7,7 @@ namespace SubjectsPlus\Control\Install;
  */
 class Requirements {
 
-	const PHP_MIN = '8.1.0';
+	const PHP_MIN = '8.3.0'; // 8.1 and 8.2 no longer get security fixes (8.2: until 31 Dec 2026)
 
 	/** @return array list of checks */
 	public static function run( $baseUrl = '' ) {
@@ -15,7 +15,7 @@ class Requirements {
 
 		// ---- PHP
 		$ok  = version_compare( PHP_VERSION, self::PHP_MIN, '>=' );
-		$c[] = array( 'PHP', 'PHP version', $ok ? 'ok' : 'fail', PHP_VERSION, $ok ? '' : 'Install PHP 8.1, 8.2, 8.3 or 8.4.' );
+		$c[] = array( 'PHP', 'PHP version', $ok ? 'ok' : 'fail', PHP_VERSION, $ok ? '' : 'Install PHP 8.3, 8.4 or 8.5.' );
 
 		$required = array( 'pdo_mysql' => 'database access', 'mbstring' => 'multi-byte text', 'openssl' => 'encryption', 'json' => 'data exchange',
 		                   'curl' => 'outbound requests (feeds, book covers, sign-in)', 'gd' => 'image resizing', 'dom' => 'HTML cleaning', 'simplexml' => 'feeds and imports',
