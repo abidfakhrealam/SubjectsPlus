@@ -343,7 +343,7 @@ function sp_access_url( $url, $restriction ) {
 
 function checkSession() {
 
-	global $salt;
+	global $salt, $sp_session_idle_minutes;
 
 	if ( isset( $_SESSION['checkit'] ) ) {
 
@@ -354,6 +354,20 @@ function checkSession() {
 		}
 	} else {
 		$result = "failure";
+	}
+
+	// Idle timeout: a staff session that has not been used for $sp_session_idle_minutes (config.php,
+	// default 60, 0 = off) is signed out. Checked here so every staff page, AJAX helper and download
+	// is covered.
+	if ( $result === "ok" ) {
+		$idle = isset( $sp_session_idle_minutes ) ? (int) $sp_session_idle_minutes : 60;
+		$last = (int) ( $_SESSION['sp_last_activity'] ?? 0 );
+		if ( $idle > 0 && $last > 0 && time() - $last > $idle * 60 ) {
+			$_SESSION = array();
+			$_SESSION['sp_auth_error'] = sp_h( sprintf( _( "You were signed out after %d minutes without activity. Please sign in again." ), $idle ) );
+			return "failure";
+		}
+		$_SESSION['sp_last_activity'] = time();
 	}
 
 	return $result;
