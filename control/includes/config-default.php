@@ -502,6 +502,9 @@ $sp_audit_retention_days = 730;
 // Usage statistics: store visitor IP addresses shortened (last part removed) and skip known bots
 $stats_anonymise_ip = TRUE;
 $stats_skip_bots = TRUE;
+// Record page views and link clicks at all (subjects/track.php). FALSE: nothing is stored, and Admin ->
+// Usage Statistics and the guide analytics show no new data. Independent of $stats_enabled (guide stats menu).
+$stats_record_usage = TRUE;
 
 // Scheduled link checker (tools/link-check.php): seconds per request, links checked per run, days between checks
 $link_check_timeout = 10;
