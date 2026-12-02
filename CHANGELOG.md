@@ -1,5 +1,58 @@
 # Changelog
 
+## 4.8.2 — 2026-12-03
+
+Hardening release. Requires **PHP 8.3 or newer** and adds two database updates.
+
+### Upgrading
+- Upgrade PHP to 8.3, 8.4 or 8.5 first (8.1 and 8.2 no longer get security fixes).
+- Back up, copy the files over the old ones (keep `control/includes/config.php`, `assets/users/`,
+  `assets/records/`), then apply the database updates (`php tools/migrate.php` or *Admin → Database
+  Updates*): `2026_12_10_password_reset` and `2026_12_20_utf8mb4`. The second one rebuilds every table that
+  is not yet `utf8mb4_unicode_ci`; on a large site it takes a few minutes. Run `--verify` afterwards.
+- New settings (add them to `config.php` to change the defaults): `$sp_session_idle_minutes` (60),
+  `$sp_csrf_tokens` (TRUE), `$sp_password_reset` (TRUE), `$stats_record_usage` (TRUE),
+  `$sp_sanitize_staff_html` (FALSE). `$sp_csp = 'strict';` now really blocks inline scripts.
+- Custom themes and plugins: inline `<script>` blocks need
+  `nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>"` to run under the strict policy, and `onclick=`
+  style attributes must move into script files (or use `data-sp-confirm` / `data-sp-navigate`). Run `php tools/theme-pages.php status` and `update` for your themes.
+- Custom staff pages that post with their own JavaScript: `assets/js/admin/sp-csrf.js` adds the token to
+  forms, `fetch()` and jQuery/XHR requests on the same site. Code that builds requests some other way must
+  send the `sp_csrf` field or the `X-CSRF-Token` header (`sp_csrf_token()`).
+
+### Security
+- **Strict Content-Security-Policy:** with `$sp_csp = 'strict'`, `script-src` no longer contains
+  `'unsafe-inline'`; every script the application writes carries a per-session nonce and inline event
+  handlers were replaced (`assets/js/admin/sp-actions.js`).
+- **CSRF tokens on every staff request that changes data** (forms, AJAX helpers, uploads), on top of the
+  Origin/Referer check. Requests without the session's token get HTTP 403.
+- **Idle sign-out:** staff sessions end after `$sp_session_idle_minutes` minutes without activity.
+- **Self-service password reset** (`control/password-reset.php`): single-use links valid for 30 minutes,
+  only a SHA-256 of each link stored, the same answer for every address, rate limited, audit-logged.
+  Hidden when local sign-in or mail is not configured.
+- **RSS proxy:** anonymous visitors can only fetch feeds that are used in a guide box; staff can preview any
+  public feed.
+- **Optional cleaning of staff HTML:** with `$sp_sanitize_staff_html = TRUE`, HTML saved by staff who are not
+  administrators (guide boxes, FAQ answers, record descriptions and notes, TalkBack answers, bios, video
+  descriptions) goes through HTMLPurifier; video and map iframes from known hosts are kept.
+- **Usage recording switch:** `$stats_record_usage = FALSE` stops `subjects/track.php` storing anything.
+
+### Database
+- All tables and text columns are `utf8mb4_unicode_ci` (emoji and other four-byte characters can be saved
+  everywhere); the application connects with `utf8mb4`. Old search indexes that would be too long get
+  shorter prefixes. `tools/schema/reference-schema.json` is regenerated.
+
+### Requirements and CI
+- PHP 8.3 is the minimum (`composer.json`, installer and System Health checks, PHPStan, CI lint on 8.3–8.5).
+- New workflow `audit.yml`: `composer audit` and `npm audit` on every change and every Monday.
+- New `tests/security/sp-security.cjs` (42 checks) runs after the browser suite in both end-to-end jobs.
+
+### Fixed
+- TalkBack list helper failed with "Class Querier not found".
+- Blackboard course page: PHP 8 TypeError (`count()` on a string).
+- Password change by email: warning about a missing staff id in the change log.
+- Image review pilot: HTTP 500 (call to the undefined `sp_getenv()`) instead of 404 when it is switched off.
+
 ## 4.8.1 — 2026-12-02
 
 Security release for 4.8.0. It fixes the findings of a security review of 4.8.0 (#27–#30, #32–#36,
