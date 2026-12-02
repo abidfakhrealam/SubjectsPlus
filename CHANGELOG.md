@@ -7,47 +7,47 @@ published default salt, was already reported by *Admin → System Health*) and t
 files over 4.8.0.
 
 ### Security
-- **Video thumbnails (SSRF / local file read, #12):** `control/videos/video_bits.php` fetched the posted thumbnail
+- **Video thumbnails (SSRF / local file read, #27):** `control/videos/video_bits.php` fetched the posted thumbnail
   URLs with any curl protocol (`file://`, `gopher://`, internal hosts) and saved the response in the public
   `assets/images/video_thumbs/` folder. Thumbnails now come only from YouTube/Vimeo image hosts through
   `sp_http_get()` and must be real images. `curl_get()` now goes through `sp_http_get()` (http/https only, public addresses, TLS verified).
-- **Module permissions (#13):** the FAQ, TalkBack and Videos permissions only hid menu entries; any signed-in staff
+- **Module permissions (#28):** the FAQ, TalkBack and Videos permissions only hid menu entries; any signed-in staff
   member could use those modules (FAQ answers are published as HTML). `control/includes/header.php` now
   enforces the `faq`, `talkback` and `videos` permissions (administrators always pass).
-- **RSS proxy cache (#14):** `subjects/includes/feedme.php` stored the raw response of any posted URL in
+- **RSS proxy cache (#29):** `subjects/includes/feedme.php` stored the raw response of any posted URL in
   `subjects/includes/pgcache/<sha1>.xml`, served from the site's own origin where that folder was writable.
   The cache is now `assets/cache/pgcache/` (deny-all), stores only well-formed RSS/Atom, and the proxy is
   limited to 30 requests a minute per address. `.xml`, `.xsl` and `.feed` are denied in `assets/cache/`
   (Apache and Nginx).
-- **OAI-PMH (#15):** `GetRecord` returned inactive and hidden guides; it now answers for published guides only.
+- **OAI-PMH (#30):** `GetRecord` returned inactive and hidden guides; it now answers for published guides only.
   `oai.php` no longer forces `display_errors` on (server paths were shown). The record list is rebuilt at
   most every 15 minutes instead of on every request.
-- **Link checker (#17):** the interactive check (`LinkChecker::checkUrl`) now refuses private, loopback and
+- **Link checker (#32):** the interactive check (`LinkChecker::checkUrl`) now refuses private, loopback and
   metadata addresses, re-checks every redirect and verifies TLS, like the scheduled check (and no longer
   warns about an undefined `$cookie_file`).
-- **Public forms (#18, #19):** TalkBack and the search problem report (every theme's copy) are sent from `$administrator_email` with the
+- **Public forms (#33, #34):** TalkBack and the search problem report (every theme's copy) are sent from `$administrator_email` with the
   visitor's address as Reply-To (they were sent with the visitor's address as From). `subjects/track.php`
   is limited to 120 requests a minute per address.
-- **LibGuides importer (#20):** images in an imported export were fetched with any curl protocol and saved under a
+- **LibGuides importer (#35):** images in an imported export were fetched with any curl protocol and saved under a
   name taken from the URL (e.g. `.html`); they now go through `sp_http_get()`, must be real images and get
   a safe name with the image's own extension. The JSON import endpoints need the guides (`records`)
   permission like the importer page (any signed-in staff before).
-- **Records (#21):** `control/records/record_bits.php` printed posted ids and names unescaped (self-XSS).
-- **Removed `control/forgotpassword.php`** (#23) (disabled since 4.6; its form changed passwords without checking
+- **Records (#36):** `control/records/record_bits.php` printed posted ids and names unescaped (self-XSS).
+- **Removed `control/forgotpassword.php`** (#38) (disabled since 4.6; its form changed passwords without checking
   the reset link).
-- **`control/update.php`** (#24, no sign-in) now needs a one-time code before it changes the database:
+- **`control/update.php`** (#39, no sign-in) now needs a one-time code before it changes the database:
   `php tools/install-code.php --update`.
 
 ### Fixed
-- **OAI-PMH (#16):** `ListRecords` (and `GetRecord` for that guide) stopped with a fatal error when a published guide had
+- **OAI-PMH (#31):** `ListRecords` (and `GetRecord` for that guide) stopped with a fatal error when a published guide had
   no description, owner or date (`XSLTProcessor::setParameter()` refuses null), so harvesting failed on most
   sites; every value is now passed as text.
-- **Records (#22):** the "There is already a record with this title" notice linked to `record_id=Array`; it now
+- **Records (#37):** the "There is already a record with this title" notice linked to `record_id=Array`; it now
   links to the existing record.
 
 ### Development
 - CI passes on 4.8: PHPStan configuration and baseline for 4.8.0, browser suite updated for the Quill
-  editor and the section dialog, Playwright 1.65.1 (#25).
+  editor and the section dialog, Playwright 1.65.1 (#40).
 
 ## 4.8.0 — 2026-11-14
 
