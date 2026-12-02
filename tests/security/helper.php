@@ -1,0 +1,100 @@
+<?php
+/**
+ * Server-side helper for tests/security/sp-security.cjs. Run it as the web server user, from any
+ * folder, against an installed copy of SubjectsPlus:
+ *
+ *   sudo -u www-data php tests/security/helper.php <site root> <command> [arguments]
+ *
+ * Commands
+ *   sql "<query>"              run a query with the site's own database settings; rows as TSV
+ *   config <name> <json> ...   set variables in config.php (the first call keeps a copy of the file)
+ *   config-restore             put the copied config.php back
+ *   age-session <id> <seconds> move the session's last activity back (idle sign-out test)
+ *   sanitize <admin 0|1>       read HTML on stdin, print it as saved by staff with the setting on
+ *   charset                    text columns that are not utf8mb4_unicode_ci, then an emoji round trip
+ *
+ * For test installations only: it changes config.php and the database.
+ */
+if ( PHP_SAPI !== 'cli' ) {
+	exit( 1 );
+}
+[ , $root, $cmd ] = array_pad( $argv, 3, '' );
+$includes = rtrim( $root, '/' ) . '/control/includes';
+$config   = $includes . '/config.php';
+if ( ! is_file( $config ) ) {
+	fwrite( STDERR, "No config.php under $includes\n" );
+	exit( 2 );
+}
+
+if ( $cmd === 'config' ) {
+	if ( ! is_file( $config . '.security-test' ) ) {
+		copy( $config, $config . '.security-test' );
+	}
+	$src = rtrim( preg_replace( '/\?>\s*$/', '', rtrim( file_get_contents( $config ) ) ) );
+	for ( $i = 3; $i + 1 < $argc; $i += 2 ) { // name json [name json ...]
+		$name = $argv[ $i ];
+		if ( ! preg_match( '/^[a-z_][a-z0-9_]*$/i', $name ) ) {
+			fwrite( STDERR, "bad name $name\n" );
+			exit( 2 );
+		}
+		$src  = rtrim( preg_replace( '/^\$' . $name . ' = .*; \/\/ security test$/m', '', $src ) );
+		$src .= "\n" . '$' . $name . ' = ' . var_export( json_decode( $argv[ $i + 1 ], true ), true ) . '; // security test';
+	}
+	file_put_contents( $config, $src . "\n" );
+	exit( 0 );
+}
+if ( $cmd === 'config-restore' ) {
+	if ( is_file( $config . '.security-test' ) ) {
+		rename( $config . '.security-test', $config );
+	}
+	exit( 0 );
+}
+
+chdir( $includes );
+require 'functions.php';
+require 'autoloader.php';
+$db = ( new \SubjectsPlus\Control\Querier() )->getConnection();
+
+switch ( $cmd ) {
+	case 'sql':
+		$st = $db->query( (string) ( $argv[3] ?? '' ) );
+		if ( $st && $st->columnCount() ) {
+			foreach ( $st->fetchAll( PDO::FETCH_NUM ) as $row ) {
+				echo implode( "\t", array_map( 'strval', $row ) ), "\n";
+			}
+		}
+		break;
+
+	case 'age-session':
+		$id = (string) ( $argv[3] ?? '' );
+		if ( ! preg_match( '/^[A-Za-z0-9,-]{16,128}$/', $id ) ) {
+			exit( 2 );
+		}
+		session_id( $id );
+		session_start();
+		$_SESSION['sp_last_activity'] = time() - (int) ( $argv[4] ?? 0 );
+		session_write_close();
+		echo "ok\n";
+		break;
+
+	case 'sanitize':
+		$GLOBALS['sp_sanitize_staff_html'] = true;
+		$_SESSION                          = array( 'admin' => (int) ( $argv[3] ?? 0 ) );
+		echo scrubData( stream_get_contents( STDIN ), 'richtext' );
+		break;
+
+	case 'charset':
+		echo (int) $db->query( "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+			AND collation_name IS NOT NULL AND collation_name <> 'utf8mb4_unicode_ci'" )->fetchColumn(), "\n";
+		$q = 'Security test ' . bin2hex( random_bytes( 4 ) ) . ' 📚 café';
+		$db->prepare( 'INSERT INTO faq (question, answer, keywords) VALUES (?, ?, ?)' )->execute( array( $q, '🎓', 'x' ) );
+		$st = $db->prepare( 'SELECT answer FROM faq WHERE question = ?' );
+		$st->execute( array( $q ) );
+		echo $st->fetchColumn() === '🎓' ? "emoji ok\n" : "emoji lost\n";
+		$db->prepare( 'DELETE FROM faq WHERE question = ?' )->execute( array( $q ) );
+		break;
+
+	default:
+		fwrite( STDERR, "unknown command\n" );
+		exit( 2 );
+}

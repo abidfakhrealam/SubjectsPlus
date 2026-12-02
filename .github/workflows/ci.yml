@@ -88,6 +88,11 @@ jobs:
           SP_DB_PASS: sp-ci-pass
           SP_DB_NAME: sp
         run: node tests/e2e/sp-e2e.cjs --install --label ci-apache-php8.3-mariadb10.11
+      - name: Security regression tests (permissions, CSRF, CSP, SSRF, feeds, OAI, mail, idle sign-out, password reset, utf8mb4)
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/security/sp-security.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -144,6 +149,11 @@ jobs:
           SP_DB_ADMIN_USER: spadmin
           SP_DB_ADMIN_PASS: spadmin-ci-pass
         run: node tests/e2e/sp-e2e.cjs --install --label ci-nginx-php8.4-mysql8.4
+      - name: Security regression tests (permissions, CSRF, CSP, SSRF, feeds, OAI, mail, idle sign-out, password reset, utf8mb4)
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/security/sp-security.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:

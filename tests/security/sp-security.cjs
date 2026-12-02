@@ -1,0 +1,229 @@
+#!/usr/bin/env node
+/**
+ * Security regression tests. Run after tests/e2e/sp-e2e.cjs on the same test installation (it
+ * uses the administrator and the records-only staff account that suite creates).
+ *
+ *   SP_BASE=http://localhost SP_ROOT=/var/www/html node tests/security/sp-security.cjs
+ *
+ * SP_ROOT is the installed copy; tests/security/helper.php is run there as the web server user
+ * (SP_HELPER_PREFIX, default "sudo -u www-data php") to read the database and change config.php.
+ * config.php is put back at the end. A small SMTP server on 127.0.0.1:SP_TEST_SMTP_PORT (2526)
+ * catches the site's mail. Use a test installation only.
+ */
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const crypto = require('crypto');
+const net = require('net');
+const fs = require('fs');
+const path = require('path');
+
+const B = (process.env.SP_BASE || 'http://localhost').replace(/\/$/, '');
+const ROOT = process.env.SP_ROOT || '/var/www/html';
+const PREFIX = (process.env.SP_HELPER_PREFIX || 'sudo -u www-data php').split(' ').filter(Boolean);
+const HELPER = fs.existsSync(path.join(ROOT, 'tests/security/helper.php')) ? path.join(ROOT, 'tests/security/helper.php') : path.join(__dirname, 'helper.php');
+const SMTP_PORT = +(process.env.SP_TEST_SMTP_PORT || 2526);
+const ADMIN = [process.env.SP_ADMIN_EMAIL || 'admin@library.edu', process.env.SP_ADMIN_PASS || 'E2e-Admin-Pass-2026!'];
+const STAFF = ['e2e.staff@library.edu', 'E2e-Staff-Pass-2026!'];
+
+const results = [];
+const ok = (id, pass, detail = '') => { results.push([id, !!pass]); console.log(`${pass ? 'PASS' : 'FAIL'} ${id}${detail ? ' — ' + detail : ''}`); };
+const helper = (args, input) => execFileSync(PREFIX[0], [...PREFIX.slice(1), HELPER, ROOT, ...args], { input, encoding: 'utf8' }).trim();
+const sql = q => helper(['sql', q]);
+// PHP's opcache rechecks a changed file only every opcache.revalidate_freq (2) seconds, counted in
+// whole seconds: wait a little over 3 s after changing config.php
+const config = values => { helper(['config', ...Object.entries(values).flatMap(([k, v]) => [k, JSON.stringify(v)])]); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3300); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---- a minimal SMTP server that keeps every message
+const mails = [];
+const smtp = net.createServer(sock => {
+  let data = false, buf = [], rest = '';
+  const w = s => sock.write(s + '\r\n');
+  w('220 test');
+  sock.on('data', chunk => {
+    rest += chunk.toString('utf8');
+    let i;
+    while ((i = rest.indexOf('\r\n')) >= 0) {
+      const line = rest.slice(0, i); rest = rest.slice(i + 2);
+      if (data) { if (line === '.') { mails.push(buf.join('\n')); buf = []; data = false; w('250 ok'); } else buf.push(line); continue; }
+      const cmd = line.slice(0, 4).toUpperCase();
+      if (cmd === 'EHLO' || cmd === 'HELO') w('250 test'); else if (cmd === 'DATA') { data = true; w('354 go'); } else if (cmd === 'QUIT') { w('221 bye'); sock.end(); } else w('250 ok');
+    }
+  });
+  sock.on('error', () => {});
+});
+const waitMail = async (re, ms = 8000) => { for (let t = 0; t < ms; t += 250) { const m = mails.find(x => re.test(x)); if (m) return m; await sleep(250); } return ''; };
+
+async function signIn(browser, [email, pass]) {
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await p.goto(B + '/control/login.php');
+  await p.fill('input[name=username]', email); await p.fill('input[name=password]', pass);
+  await Promise.all([p.waitForLoadState('domcontentloaded'), p.click('form[action="login.php"] button[type=submit]')]);
+  if (/login\.php/.test(p.url())) throw new Error('could not sign in as ' + email);
+  ctx.csrf = await p.locator('meta[name=sp-csrf]').getAttribute('content');
+  await p.close();
+  return ctx;
+}
+const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csrf || '' });
+
+(async () => {
+  await new Promise((res, rej) => smtp.listen(SMTP_PORT, '127.0.0.1', res).on('error', rej));
+  sql('DELETE FROM rate_limit'); sql('DELETE FROM login_attempt');
+  config({ email_host: '127.0.0.1', email_port: SMTP_PORT, email_smtp_auth: false, talkback_use_email: true, sp_csp: 'strict', sp_password_reset: true });
+
+  const browser = await chromium.launch();
+  const csp = [];
+  const watch = ctx => ctx.on('page', p => p.on('console', m => { if (/Content.Security.Policy/i.test(m.text())) csp.push(p.url() + ': ' + m.text().slice(0, 160)); }));
+  try {
+    const admin = await signIn(browser, ADMIN); watch(admin);
+    const staff = await signIn(browser, STAFF); watch(staff);
+    const anon = await browser.newContext(); watch(anon);
+
+    // module permissions: records-only staff
+    for (const p of ['/control/faq/index.php', '/control/talkback/index.php', '/control/videos/index.php', '/control/videos/ingest.php']) {
+      const s = await staff.request.get(B + p, { maxRedirects: 0 }), a = await admin.request.get(B + p, { maxRedirects: 0 });
+      ok('permissions: ' + p, s.status() === 302 && a.status() === 200, `staff ${s.status()}, admin ${a.status()}`);
+    }
+    for (const p of ['/control/videos/video_bits.php', '/control/faq/faq_bits.php', '/control/talkback/tb_bits.php']) {
+      const s = await staff.request.post(B + p, { headers: H(staff), form: { type: 'ingest', action: 'x', foreign_id: 'x' } });
+      ok('permissions: POST ' + p, s.status() === 403 && !/session token/i.test(await s.text()), `staff (valid token) HTTP ${s.status()}`);
+    }
+
+    // CSRF token on staff requests that change data
+    const noTok = await admin.request.post(B + '/control/talkback/tb_bits.php', { headers: { Origin: B, Referer: B + '/control/' }, form: { type: 'x' } });
+    const badTok = await admin.request.post(B + '/control/talkback/tb_bits.php', { headers: { ...H(admin), 'X-CSRF-Token': 'x' + admin.csrf }, form: { type: 'x' } });
+    const goodTok = await admin.request.post(B + '/control/talkback/tb_bits.php', { headers: H(admin), form: { type: 'x' } });
+    ok('CSRF: request without the token refused', noTok.status() === 403 && /session token/i.test(await noTok.text()), `HTTP ${noTok.status()}`);
+    ok('CSRF: wrong token refused', badTok.status() === 403, `HTTP ${badTok.status()}`);
+    ok('CSRF: right token accepted', goodTok.status() === 200, `HTTP ${goodTok.status()}`);
+    const cross = await admin.request.post(B + '/control/talkback/tb_bits.php', { headers: { ...H(admin), Origin: 'https://evil.example' }, form: { type: 'x' } });
+    ok('CSRF: other-origin request refused', cross.status() === 403, `HTTP ${cross.status()}`);
+
+    // video thumbnails: no file:// or internal fetches
+    const fid = 'sec-' + Date.now();
+    const v = await admin.request.post(B + '/control/videos/video_bits.php', { headers: H(admin), form: {
+      type: 'ingest', foreign_id: fid, title: 'Security test video', description: 'd', source: 'YouTube', duration: '1', upload_date: '2026-12-01',
+      thumbnail_small: 'file:///etc/passwd', thumbnail_medium: 'http://127.0.0.1/control/includes/config.php' } });
+    const vid = sql(`SELECT video_id FROM video WHERE foreign_id = '${fid}'`);
+    const thumbs = ['_small.jpg', '_medium.jpg'].map(s => path.join(ROOT, 'assets/images/video_thumbs', vid + s));
+    ok('SSRF: video thumbnails', v.status() === 200 && vid && thumbs.every(f => !fs.existsSync(f)), `HTTP ${v.status()}, video ${vid || '-'}, files written ${thumbs.filter(f => fs.existsSync(f)).length}`);
+    if (vid) sql(`DELETE FROM video WHERE video_id = ${+vid}`);
+
+    // RSS proxy
+    const feed = (ctx, url) => ctx.request.post(B + '/subjects/includes/feedme.php', { headers: ctx === anon ? {} : H(ctx), form: { type: 'RSS', feed: url } });
+    const f1 = await feed(anon, 'file:///etc/passwd'), f2 = await feed(anon, 'http://127.0.0.1/oai/oai.php?verb=ListRecords');
+    const f2t = await f2.text();
+    ok('SSRF: feed proxy refuses file:// and internal addresses', f1.status() === 400 && !/root:/.test(await f1.text()) && !/ListRecords|OAI-PMH/.test(f2t), `file:// ${f1.status()}, 127.0.0.1 ${f2.status()}`);
+    const other = await feed(anon, 'https://feeds.example.org/not-on-any-guide.xml');
+    ok('feed proxy: anonymous visitors only get feeds used in a guide box', other.status() === 403, `unknown feed HTTP ${other.status()}`);
+    sql("INSERT INTO pluslet (title, body, type, extra) VALUES ('Security test feed', 'https://feeds.example.org/on-a-guide.xml', 'Feed', '')");
+    const known = await feed(anon, 'https://feeds.example.org/on-a-guide.xml'), staffFeed = await feed(admin, 'https://feeds.example.org/not-on-any-guide.xml');
+    sql("DELETE FROM pluslet WHERE title = 'Security test feed' AND type = 'Feed'");
+    ok('feed proxy: configured feed and staff preview allowed', known.status() !== 403 && staffFeed.status() !== 403, `configured ${known.status()}, staff ${staffFeed.status()}`);
+    let limited = 0;
+    for (let i = 0; i < 32; i++) if ((await feed(anon, 'https://feeds.example.org/r' + i)).status() === 429) limited++;
+    ok('feed proxy rate limit', limited > 0, `${limited} of 32 rapid requests answered 429`);
+    for (const p of ['/assets/cache/recordlist.xml', '/assets/cache/htmlpurifier/', '/control/includes/config.php.security-test', '/tests/security/helper.php']) {
+      const r = await anon.request.get(B + p, { maxRedirects: 0 });
+      ok('not served: ' + p, [403, 404].includes(r.status()) || (r.status() === 200 && (await r.text()).trim() === ''), `HTTP ${r.status()}`);
+    }
+
+    // OAI-PMH: published guides only, no PHP errors
+    const pub = sql("SELECT subject_id, subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1").split('\t');
+    const hid = sql("SELECT subject_id, subject FROM subject WHERE active = 0 ORDER BY subject_id LIMIT 1").split('\t');
+    const g = async id => (await anon.request.get(`${B}/oai/oai.php?verb=GetRecord&identifier=${id}`)).text();
+    const gp = await g(pub[0]), gh = hid[0] ? await g(hid[0]) : '', gm = await g(99999), lr = await (await anon.request.get(B + '/oai/oai.php?verb=ListRecords')).text();
+    ok('OAI: unpublished guides hidden', gp.includes(pub[1]) && (!hid[1] || (!gh.includes(hid[1]) && !lr.includes(hid[1]))), `published "${pub[1]}" shown; unpublished "${hid[1] || '-'}" hidden`);
+    ok('OAI: no PHP errors or server paths', ![gp, gh, gm, lr].some(t => /Warning|Notice|Fatal error|\/var\/www|Stack trace/.test(t)), '4 responses');
+
+    // TalkBack mail: From is the site, Reply-To the visitor
+    await anon.request.post(B + '/subjects/talkback.php', { form: { the_suggestion: 'Security test ' + Date.now(), email_suggestion: 'visitor@example.org', name: 'visitor@example.org' } });
+    const tm = await waitMail(/Reply-To:.*visitor@example\.org/i, 5000) || mails.find(m => /talkback|comment/i.test(m)) || '';
+    const from = (tm.match(/^From: (.*)$/mi) || [, ''])[1];
+    ok('TalkBack mail sender', tm && !/visitor@example\.org/.test(from), `From: ${from || '(no mail)'}`);
+
+    // usage recording switch, then the beacon rate limit
+    const UA = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140 Safari/537.36' };
+    config({ stats_record_usage: false });
+    let before = +sql('SELECT COUNT(*) FROM stats');
+    for (let i = 0; i < 5; i++) await anon.request.get(`${B}/subjects/track.php?page_title=sec-off${i}&event_type=view`, { headers: UA });
+    const offAdded = +sql('SELECT COUNT(*) FROM stats') - before;
+    ok('usage recording can be switched off', offAdded === 0, `${offAdded} rows added with $stats_record_usage = FALSE: ` + sql("SELECT page_title FROM stats ORDER BY stats_id DESC LIMIT 3").replace(/\n/g, ', '));
+    config({ stats_record_usage: true });
+    before = +sql('SELECT COUNT(*) FROM stats');
+    for (let i = 0; i < 130; i++) await anon.request.get(`${B}/subjects/track.php?page_title=sec${i}&event_type=view`, { headers: UA });
+    const added = +sql('SELECT COUNT(*) FROM stats') - before;
+    ok('usage beacon rate limit', added > 0 && added <= 120, `${added} of 130 rapid hits recorded`);
+    sql("DELETE FROM stats WHERE page_title LIKE 'sec%'");
+
+    // removed and guarded entry points
+    ok('old forgotpassword.php is gone', (await anon.request.get(B + '/control/forgotpassword.php')).status() === 404);
+    ok('update.php changes nothing on an up-to-date site', /Already Updated/i.test(await (await anon.request.get(B + '/control/update.php?step=1')).text()));
+
+    // idle sign-out
+    const idle = await signIn(browser, STAFF);
+    const sid = (await idle.cookies(B)).find(c => /^(PHPSESSID|SP|SESS)/i.test(c.name) || c.httpOnly);
+    helper(['age-session', sid.value, String(3 * 3600)]);
+    const ip = await idle.newPage();
+    await ip.goto(B + '/control/records/');
+    ok('idle staff session is signed out', /login\.php/.test(ip.url()) && /without activity/i.test(await ip.textContent('body')), ip.url().replace(B, ''));
+    await idle.close();
+
+    // strict Content-Security-Policy
+    const hdr = (await anon.request.get(B + '/subjects/')).headers()['content-security-policy'] || '';
+    const scriptSrc = (hdr.match(/script-src[^;]*/) || [''])[0];
+    ok('CSP: script-src has a nonce and no unsafe-inline', /'nonce-[A-Za-z0-9+/=_-]{16,}'/.test(scriptSrc) && !/unsafe-inline/.test(scriptSrc), scriptSrc.slice(0, 90));
+    const guide = sql('SELECT shortform FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+    const pages = [[anon, '/subjects/'], [anon, '/subjects/databases.php'], [anon, '/subjects/faq.php'], [anon, '/subjects/talkback.php'], [anon, '/subjects/staff.php'],
+      [anon, '/subjects/guide.php?subject=' + encodeURIComponent(guide)], [admin, '/control/'], [admin, '/control/guides/'], [admin, '/control/records/'],
+      [admin, '/control/faq/'], [admin, '/control/talkback/'], [admin, '/control/admin/'], [admin, '/control/admin/health.php'], [staff, '/control/records/']];
+    for (const [ctx, p] of pages) { const pg = await ctx.newPage(); await pg.goto(B + p, { waitUntil: 'networkidle' }).catch(() => {}); await pg.close(); }
+    ok('CSP: no violations on ' + pages.length + ' public and staff pages', csp.length === 0, csp.slice(0, 3).join(' | '));
+
+    // staff HTML cleaning (setting on)
+    const dirty = '<p onclick="x()">Hi <a href="javascript:alert(1)">a</a></p><script>alert(1)</script><iframe src="https://www.youtube.com/embed/x"></iframe><iframe src="https://evil.example/"></iframe><table><tr><td>t</td></tr></table>';
+    const asStaff = helper(['sanitize', '0'], dirty), asAdmin = helper(['sanitize', '1'], dirty);
+    ok('staff HTML: scripts, handlers and unknown iframes removed for non-admins', !/script|onclick|javascript:|evil\.example/.test(asStaff) && /youtube\.com\/embed/.test(asStaff) && /<table>/.test(asStaff), asStaff.slice(0, 100));
+    ok('staff HTML: administrators keep their HTML', asAdmin === dirty);
+
+    // utf8mb4
+    const cs = helper(['charset']).split('\n');
+    ok('database: every text column is utf8mb4_unicode_ci', cs[0] === '0', `${cs[0]} other columns`);
+    ok('database: emoji are stored', cs[1] === 'emoji ok', cs[1]);
+
+    // self-service password reset (records-only staff account; run last, it changes the password)
+    sql('DELETE FROM sp_password_reset'); sql('DELETE FROM rate_limit');
+    const rp = await anon.newPage();
+    await rp.goto(B + '/control/login.php');
+    ok('password reset: link on the sign-in page', await rp.locator('a[href="password-reset.php"]').count() === 1);
+    const ask = async email => { await rp.goto(B + '/control/password-reset.php'); await rp.fill('#email', email); await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button[type=submit]')]); return (await rp.textContent('main')).replace(/\s+/g, ''); };
+    const n0 = mails.length;
+    const a1 = await ask('nobody@example.org'); await sleep(1500);
+    const a2 = await ask(STAFF[0]);
+    ok('password reset: same answer for every address, no mail for unknown ones', a1 === a2 && !mails.slice(n0).some(m => /nobody@example\.org/.test(m)));
+    const rm = (await waitMail(/password-reset\.php\?token=/)).replace(/=\r?\n/g, '').replace(/=3D/g, '=');
+    const link = (rm.match(/https?:\/\/[^\s"'<>]+password-reset\.php\?token=[0-9a-f]{64}/) || [])[0];
+    ok('password reset: single-use link mailed', !!link);
+    if (link) {
+      const token = link.split('token=')[1];
+      ok('password reset: only a hash of the link is stored', sql('SELECT token_hash FROM sp_password_reset') === crypto.createHash('sha256').update(token).digest('hex'));
+      const NEW = 'Sec-Test-Pass-' + Date.now();
+      await rp.goto(link); await rp.fill('#password', NEW); await rp.fill('#password_confirm', NEW);
+      await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button[type=submit]')]);
+      ok('password reset: new password set', /has been changed/.test(await rp.textContent('main')));
+      await rp.goto(link);
+      ok('password reset: link works once', /not valid any more/.test(await rp.textContent('main')));
+      const again = await signIn(browser, [STAFF[0], NEW]).then(c => c.close().then(() => true), () => false);
+      ok('password reset: sign-in with the new password', again);
+    }
+    ok('password reset: audit log', /password\.reset_request/.test(sql("SELECT action FROM audit_log WHERE action LIKE 'password.reset%'")));
+  } finally {
+    await browser.close();
+    helper(['config-restore']);
+    smtp.close();
+  }
+  const failed = results.filter(r => !r[1]);
+  console.log(`\n${results.length - failed.length} passed, ${failed.length} failed`);
+  process.exit(failed.length ? 1 : 0);
+})().catch(e => { console.error('ERROR', e); try { helper(['config-restore']); } catch (x) {} process.exit(1); });
