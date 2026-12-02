@@ -36,10 +36,14 @@ class Record
     }
 
 
+    /** @return bool false when there is no published guide with this id */
     public  function getRecord($id) {
 
         $record = $this->getSubject($id);
-        $staff  = $this->getStaff($id);
+        if (!$record) {
+            return false;
+        }
+        $staff  = $this->getStaff($id) ?: array('fname' => '', 'lname' => '');
 
         $this->setTitle($record['subject']);
         $this->setDate($record['last_modified']);
@@ -52,6 +56,7 @@ class Record
         $this->setPublisher($globalVars['publisher']);
         $this->setLanguage($globalVars['language']);
 
+        return true;
     }
 
     private function getGlobals() {
@@ -101,7 +106,8 @@ class Record
 
     public function getSubject($id) {
 
-        $statement = $this->connection->prepare("SELECT * FROM subject WHERE subject_id = :id");
+        // published guides only, as in RecordList (GetRecord exposed inactive / hidden guides: SPA-04)
+        $statement = $this->connection->prepare("SELECT * FROM subject WHERE subject_id = :id AND active = 1 AND `type` = 'Subject'");
         $statement->bindParam(':id', $id);
         $statement->execute();
         $result = $statement->fetch();

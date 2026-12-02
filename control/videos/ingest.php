@@ -264,7 +264,7 @@ function seekVids($source, $vid_user_name, $start_index=1, $vid_count=0) {
       break;
   }
   
-  $videos = simplexml_load_string(curl_get($vid_data));
+  $videos = simplexml_load_string((string) sp_http_get($vid_data, 4194304, 20, array('vimeo.com', 'youtube.com')));
 
   if ($videos == NULL) {
   	$message = _("Error loading the video feed. It's possible there is no channel by that name.");

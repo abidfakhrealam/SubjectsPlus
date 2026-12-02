@@ -21,9 +21,27 @@ include("../includes/header.php");
 // Connect to database
 
 
-//print_r($_POST);
+/**
+ * Download a provider thumbnail and store it as $dest. Returns true when an image was written.
+ */
+function sp_video_save_thumbnail($url, $dest) {
+    $url = trim((string) $url);
+    if ($url === '') {
+        return false;
+    }
+    $hosts = array('ytimg.com', 'ggpht.com', 'vimeocdn.com');
+    $image = sp_http_get($url, 2097152, 15, $hosts);
+    if ($image === false || $image === '') {
+        return false;
+    }
+    $info = @getimagesizefromstring($image);
+    if (!$info || !in_array($info[2], array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP), true)) {
+        return false;
+    }
+    return @file_put_contents($dest, $image) !== false;
+}
 
-switch ($_REQUEST["type"]) {
+switch ($_REQUEST["type"] ?? '') {
 
     case "ingest":
         $db = new Querier;
@@ -36,14 +54,14 @@ switch ($_REQUEST["type"]) {
       $rcheck = $db->query($qcheck);
       
       if (count($rcheck) == 0) {
-        $qinsert = "INSERT INTO video (title, description, source, foreign_id, duration, date, display) VALUES (\"" .
-            $_POST["title"] . "\",\""  .
-            $_POST["description"] . "\",\"" .
-            $_POST["source"] . "\",\"" .
-            $_POST["foreign_id"] . "\",\"" .
-            $_POST["duration"] . "\",\"" .
-            date("Y-m-d", strtotime($_POST["upload_date"])) . "\",\"" .
-            1 . "\")";
+        // every value quoted: the posted values were pasted between double quotes (SQL injection)
+        $qinsert = "INSERT INTO video (title, description, source, foreign_id, duration, date, display) VALUES (" .
+            $db->quote(scrubData($_POST['title'] ?? '')) . "," .
+            $db->quote(scrubData($_POST['description'] ?? '', 'richtext')) . "," .
+            $db->quote(scrubData($_POST['source'] ?? '')) . "," .
+            $db->quote(scrubData($_POST['foreign_id'] ?? '')) . "," .
+            $db->quote(scrubData($_POST['duration'] ?? '')) . "," .
+            $db->quote(date('Y-m-d', strtotime($_POST['upload_date'] ?? 'now') ?: time())) . ",1)";
 
        //   print_r ($qinsert);
         $rinsert = $db->exec($qinsert);
@@ -76,19 +94,16 @@ switch ($_REQUEST["type"]) {
 
       }
       // insert/update image
-      
-      // get small thumbnail
-      $image = curl_get($_POST["thumbnail_small"]);
-      //$image = file_get_contents($_POST["thumbnail_small"]);
-      $new_image = "../../assets/images/video_thumbs/" .$video_id . "_small.jpg";
-      file_put_contents($new_image, $image);
+      // Thumbnails are fetched only from the video providers' image hosts, over http(s), with
+      // private/loopback addresses refused (sp_http_get), and saved only if they really are images.
+      // curl_get() fetched any URL with any protocol (file://, gopher://, internal hosts) and wrote
+      // the response into this public folder (SSRF / local file disclosure, SPA-01).
+      $video_id = (int) $video_id;
+      if ($video_id > 0) {
+        sp_video_save_thumbnail($_POST["thumbnail_small"] ?? '', "../../assets/images/video_thumbs/" . $video_id . "_small.jpg");
+        sp_video_save_thumbnail($_POST["thumbnail_medium"] ?? '', "../../assets/images/video_thumbs/" . $video_id . "_medium.jpg");
+      }
 
-      // get medium thumbnail (actually the youtube one is pretty large)
-      $image = curl_get($_POST["thumbnail_medium"]);
-      //$image = file_get_contents($_POST["thumbnail_medium"]);
-      $new_image = "../../assets/images/video_thumbs/" .$video_id . "_medium.jpg";
-      file_put_contents($new_image, $image);
-      
       print "<p><strong>" . _("Modified.") . "</strong>  <a href=\"video.php?video_id=$video_id\">" . _("Check metadata for accuracy.  New videos are now active.") . "</a>.</p>";
       
      

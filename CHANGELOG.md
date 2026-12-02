@@ -6,6 +6,34 @@ History up to the original 4.6.0 code base (July 2021) is in [docs/history/CHANG
 
 ## [Unreleased]
 
+### Security
+- **Video thumbnails (SSRF / local file read):** `control/videos/video_bits.php` fetched the posted thumbnail
+  URLs with any curl protocol (`file://`, `gopher://`, internal hosts) and saved the response in the public
+  `assets/images/video_thumbs/` folder. Thumbnails now come only from YouTube/Vimeo image hosts through
+  `sp_http_get()` and must be real images. The new-video `INSERT` (posted values pasted into SQL) now quotes
+  every value. `curl_get()` now goes through `sp_http_get()` (http/https only, public addresses, TLS verified).
+- **Module permissions:** the FAQ, TalkBack and Videos permissions only hid menu entries; any signed-in staff
+  member could use those modules (FAQ answers are published as HTML). `control/includes/header.php` now
+  enforces the `faq`, `talkback` and `videos` permissions (administrators always pass).
+- **RSS proxy cache:** `subjects/includes/feedme.php` stored the raw response of any posted URL in
+  `subjects/includes/pgcache/<sha1>.xml`, served from the site's own origin where that folder was writable.
+  The cache is now `assets/cache/pgcache/` (deny-all), stores only well-formed RSS/Atom, and the proxy is
+  limited to 30 requests a minute per address. `.xml`, `.xsl` and `.feed` are denied in `assets/cache/`
+  (Apache and Nginx).
+- **OAI-PMH:** `GetRecord` returned inactive and hidden guides; it now answers for published guides only.
+  `oai.php` no longer forces `display_errors` on (server paths were shown). The record list is rebuilt at
+  most every 15 minutes instead of on every request.
+- **Link checker:** the interactive check (`LinkChecker::checkUrl`) now refuses private, loopback and
+  metadata addresses, re-checks every redirect and verifies TLS, like the scheduled check; its cookie jar no
+  longer goes to `assets/cookies.txt`.
+- **Public forms:** TalkBack and the search problem report are sent from `$administrator_email` with the
+  visitor's address as Reply-To (they were sent with the visitor's address as From). `subjects/track.php`
+  is limited to 120 requests a minute per address.
+- **Removed `control/forgotpassword.php`** (disabled since 4.6; its form changed passwords without checking
+  the reset link).
+- **`control/update.php`** (no sign-in) now needs a one-time code before it changes the database:
+  `php tools/install-code.php --update`.
+
 ## [4.7.1] - 2026-11-12
 
 Installer, records, administration and security improvements. Upgrading from 4.7.0 (or any 4.x): copy the new

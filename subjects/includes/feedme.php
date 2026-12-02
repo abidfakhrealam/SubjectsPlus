@@ -19,6 +19,14 @@
     header('Content-Type: text/html; charset=utf-8');
     header('X-Content-Type-Options: nosniff');
 
+    // anonymous outbound fetches: at most 30 a minute per visitor address (SPA-02)
+    list($sp_feed_ok) = \SubjectsPlus\Control\RateLimiter::hit('feedme:ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 30, 60);
+    if (!$sp_feed_ok) {
+        http_response_code(429);
+        header('Retry-After: 60');
+        exit;
+    }
+
     $type   = (string) ($_POST["type"] ?? '');
     $feed   = trim((string) ($_POST["feed"] ?? ''));
     $source = "";

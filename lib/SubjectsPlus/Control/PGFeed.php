@@ -160,8 +160,31 @@ class PGFeed {
     return $xml;
   }
 
+  /**
+   * Cache folder. It used to be "pgcache/" relative to the working directory, i.e.
+   * subjects/includes/pgcache/, where the raw response of any URL a visitor posted to feedme.php
+   * was stored as <sha1(url)>.xml and served from the site's own origin (SPA-02). Now it lives
+   * under assets/cache/ (static files only, sandbox CSP), with a non-web extension and a
+   * deny-all .htaccess, and only well-formed RSS/Atom documents are cached.
+   */
+  private function cacheDir() {
+    return dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'cache' . DIRECTORY_SEPARATOR . 'pgcache';
+  }
+
   private function cachePath($source) {
-    return "pgcache/" . sha1((string) $source) . ".xml";
+    return $this->cacheDir() . DIRECTORY_SEPARATOR . sha1((string) $source) . ".feed";
+  }
+
+  /** Is this a well-formed RSS / RDF / Atom document? */
+  private function isFeed($xml) {
+    $prev = libxml_use_internal_errors(true);
+    $doc = @simplexml_load_string((string) $xml, 'SimpleXMLElement', LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($prev);
+    if ($doc === false) {
+      return false;
+    }
+    return in_array(strtolower($doc->getName()), array('rss', 'feed', 'rdf'), true);
   }
 
   public function setOptions($strip, $returns, $report, $cache) {
@@ -196,8 +219,15 @@ class PGFeed {
   }
 
   private function cacheFeed($source, $feedxml) {
-    if (!(file_exists("pgcache"))) {
-      @mkdir("pgcache", 0755);
+    if (!$this->isFeed($feedxml)) {
+      return; // never store arbitrary documents
+    }
+    $dir = $this->cacheDir();
+    if (!is_dir($dir)) {
+      @mkdir($dir, 0755, true);
+    }
+    if (is_dir($dir) && !file_exists($dir . DIRECTORY_SEPARATOR . '.htaccess')) {
+      @file_put_contents($dir . DIRECTORY_SEPARATOR . '.htaccess', "Require all denied\n");
     }
     @file_put_contents($this->cachePath($source), $feedxml, LOCK_EX);
   }
@@ -306,7 +336,7 @@ class PGFeed {
       $reader->XML($feedxml, null, LIBXML_NONET);
     } else {
       $cachedContents = file_get_contents($cachedCopy);
-      $reader->XML($cachedContents);
+      $reader->XML($cachedContents, null, LIBXML_NONET);
     }
 
 
