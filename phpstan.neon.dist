@@ -1,5 +1,5 @@
 # Static analysis (PHPStan). Run:  php phpstan.phar analyse   (or vendor/bin/phpstan analyse)
-# Level 1 for all SubjectsPlus code; phpstan-baseline.neon lists what was already there in 4.7.1, so CI fails
+# Level 1 for all SubjectsPlus code; phpstan-baseline.neon lists what was already there in 4.8.0, so CI fails
 # only on new problems. Raise the level step by step as the baseline shrinks.
 includes:
     - phpstan-baseline.neon
@@ -20,7 +20,6 @@ parameters:
     excludePaths:
         analyseAndScan:
             - lib/vendor
-            - ckeditor
             - assets
             - control/includes/config.php (?)
     bootstrapFiles:

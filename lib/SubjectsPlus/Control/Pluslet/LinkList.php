@@ -15,6 +15,10 @@ use DOMXPath;
 class Pluslet_LinkList extends Pluslet
 {
 
+    /** Context text shown above the links in the edit view (views/LinkListEdit.php). */
+    protected $_contextHtml = '';
+
+
 
     public function __construct($pluslet_id, $flag, $subject_id, $isclone=0) {
         parent::__construct($pluslet_id, $flag, $subject_id, $isclone);

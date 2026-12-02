@@ -85,6 +85,18 @@ parameters:
 			path: control/admin/disciplines.php
 
 		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: control/admin/events.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: control/admin/events.php
+
+		-
 			message: '#^Variable \$and might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -157,22 +169,28 @@ parameters:
 			path: control/admin/helpers/collections.php
 
 		-
-			message: '#^Variable \$use_disciplines might not be defined\.$#'
+			message: '#^Variable \$CpanelPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: control/admin/index.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
-			path: control/admin/index.php
+			path: control/admin/institution.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: control/admin/institution.php
 
 		-
 			message: '#^Variable \$guide_types might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
 			path: control/admin/manage_guides.php
-
-		-
-			message: '#^Class SubjectsPlus\\Control\\Staff constructor invoked with 3 parameters, 0\-2 required\.$#'
-			identifier: arguments.count
-			count: 3
-			path: control/admin/profile.php
 
 		-
 			message: '#^Variable \$rusure might not be defined\.$#'
@@ -191,6 +209,12 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: control/admin/profile.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: control/admin/recycle_bin.php
 
 		-
 			message: '#^Variable \$rusure might not be defined\.$#'
@@ -213,14 +237,14 @@ parameters:
 		-
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
-			count: 1
-			path: control/admin/upgrade.php
+			count: 2
+			path: control/admin/themes.php
 
 		-
-			message: '#^Class SubjectsPlus\\Control\\Staff constructor invoked with 3 parameters, 0\-2 required\.$#'
-			identifier: arguments.count
-			count: 4
-			path: control/admin/user.php
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: control/admin/upgrade.php
 
 		-
 			message: '#^Variable \$all_ptags might not be defined\.$#'
@@ -321,13 +345,13 @@ parameters:
 		-
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
-			count: 5
+			count: 7
 			path: control/guides/guide.php
 
 		-
 			message: '#^Variable \$CpanelPath might not be defined\.$#'
 			identifier: variable.undefined
-			count: 1
+			count: 2
 			path: control/guides/guide.php
 
 		-
@@ -469,12 +493,6 @@ parameters:
 			path: control/guides/helpers/guide_bits.php
 
 		-
-			message: '#^Variable \$mail_to might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: control/guides/helpers/guide_bits.php
-
-		-
 			message: '#^Path in require_once\(\) "\.\./\.\./includes/config\.php" is not a file or it does not exist\.$#'
 			identifier: requireOnce.fileNotFound
 			count: 1
@@ -535,28 +553,28 @@ parameters:
 			path: control/guides/helpers/user_guides.php
 
 		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: control/guides/history.php
+
+		-
+			message: '#^Variable \$CpanelPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: control/guides/history.php
+
+		-
 			message: '#^Path in include\(\) "\.\./includes/config\.php" is not a file or it does not exist\.$#'
 			identifier: include.fileNotFound
 			count: 1
 			path: control/guides/index.php
 
 		-
-			message: '#^Instantiated class RichterLibrary\\Helpers\\CatalogMigrator not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: control/guides/lgimporter/lg_importer.php
-
-		-
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
 			count: 2
 			path: control/guides/lgimporter/lg_importer.php
-
-		-
-			message: '#^Instantiated class RichterLibrary\\Helpers\\CatalogMigrator not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: control/guides/lgimporter/lg_importer_json.php
 
 		-
 			message: '#^Path in include\(\) "\.\./\.\./includes/config\.php" is not a file or it does not exist\.$#'
@@ -565,34 +583,16 @@ parameters:
 			path: control/guides/lgimporter/lg_importer_json.php
 
 		-
-			message: '#^Instantiated class RichterLibrary\\Helpers\\CatalogMigrator not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: control/guides/lgimporter/lg_importer_links_json.php
-
-		-
 			message: '#^Path in include\(\) "\.\./\.\./includes/config\.php" is not a file or it does not exist\.$#'
 			identifier: include.fileNotFound
 			count: 1
 			path: control/guides/lgimporter/lg_importer_links_json.php
 
 		-
-			message: '#^Instantiated class RichterLibrary\\Helpers\\CatalogMigrator not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: control/guides/lgimporter/lg_importer_user_selection.php
-
-		-
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
 			count: 2
 			path: control/guides/lgimporter/lg_importer_user_selection.php
-
-		-
-			message: '#^Variable \$proxyURL might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: control/guides/link_checker.php
 
 		-
 			message: '#^Variable \$CpanelPath might not be defined\.$#'
@@ -615,30 +615,6 @@ parameters:
 		-
 			message: '#^Variable \$owner might not be defined\.$#'
 			identifier: variable.undefined
-			count: 1
-			path: control/guides/manage.php
-
-		-
-			message: '#^Variable \$rusure might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: control/guides/manage.php
-
-		-
-			message: '#^Variable \$textno might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: control/guides/manage.php
-
-		-
-			message: '#^Variable \$textyes might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: control/guides/manage.php
-
-		-
-			message: '#^Variable \$use_unix_find in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
 			count: 1
 			path: control/guides/manage.php
 
@@ -835,12 +811,6 @@ parameters:
 			path: control/includes/autoloader.php
 
 		-
-			message: '#^Variable \$db might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: control/includes/config_bits.php
-
-		-
 			message: '#^Instantiated class Assetic\\AssetManager not found\.$#'
 			identifier: class.notFound
 			count: 1
@@ -901,12 +871,6 @@ parameters:
 			path: control/includes/functions.php
 
 		-
-			message: '#^Undefined variable\: \$institution_code$#'
-			identifier: variable.undefined
-			count: 1
-			path: control/includes/functions.php
-
-		-
 			message: '#^Undefined variable\: \$relative_asset_path$#'
 			identifier: variable.undefined
 			count: 1
@@ -921,12 +885,6 @@ parameters:
 		-
 			message: '#^Variable \$current_ctags might not be defined\.$#'
 			identifier: variable.undefined
-			count: 1
-			path: control/includes/functions.php
-
-		-
-			message: '#^Variable \$institution_code in isset\(\) is never defined\.$#'
-			identifier: isset.variable
 			count: 1
 			path: control/includes/functions.php
 
@@ -981,7 +939,7 @@ parameters:
 		-
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
-			count: 1
+			count: 4
 			path: control/includes/header.php
 
 		-
@@ -1186,6 +1144,12 @@ parameters:
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
 			count: 3
+			path: control/index.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
 			path: control/index.php
 
 		-
@@ -1825,12 +1789,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/Config.php
 
 		-
-			message: '#^Undefined variable\: \$letter$#'
-			identifier: variable.undefined
-			count: 1
-			path: lib/SubjectsPlus/Control/DbHandler.php
-
-		-
 			message: '#^Undefined variable\: \$q$#'
 			identifier: variable.undefined
 			count: 1
@@ -1863,12 +1821,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\FAQ\:\:\$_all_collections\.$#'
 			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/FAQ.php
-
-		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
 			count: 1
 			path: lib/SubjectsPlus/Control/FAQ.php
 
@@ -2047,12 +1999,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/LGImport.php
 
 		-
-			message: '#^Parameter \$cm of method SubjectsPlus\\Control\\LGImport\:\:__construct\(\) has invalid type RichterLibrary\\Helpers\\CatalogMigrator\.$#'
-			identifier: class.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/LGImport.php
-
-		-
 			message: '#^Undefined variable\: \$new_catalog_url$#'
 			identifier: variable.undefined
 			count: 1
@@ -2081,12 +2027,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: lib/SubjectsPlus/Control/LinkChecker.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Mailer\:\:\$_msg\.$#'
-			identifier: property.notFound
-			count: 9
-			path: lib/SubjectsPlus/Control/Mailer.php
 
 		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\PGFeed\:\:\$authorElements\.$#'
@@ -2281,12 +2221,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/Pluslet/6.php
 
 		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/Pluslet/Basic.php
-
-		-
 			message: '#^Constructor of class SubjectsPlus\\Control\\Pluslet_BookList has an unused parameter \$clone_id\.$#'
 			identifier: constructor.unusedParameter
 			count: 1
@@ -2301,12 +2235,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Pluslet_Card\:\:\$_editor\.$#'
 			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/Pluslet/Card.php
-
-		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
 			count: 1
 			path: lib/SubjectsPlus/Control/Pluslet/Card.php
 
@@ -2427,12 +2355,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Pluslet_LinkList\:\:\$_subject_id\.$#'
 			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/Pluslet/LinkList.php
-
-		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
 			count: 1
 			path: lib/SubjectsPlus/Control/Pluslet/LinkList.php
 
@@ -2719,12 +2641,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/Pluslet/SubjectSpecialist.php
 
 		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/Pluslet/SubjectSpecialist.php
-
-		-
 			message: '#^Variable \$keyNoUserId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -2777,12 +2693,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: lib/SubjectsPlus/Control/Pluslet/views/Card.php
-
-		-
-			message: '#^Variable \$this might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
-			path: lib/SubjectsPlus/Control/Pluslet/views/CardEdit.php
 
 		-
 			message: '#^Variable \$this might not be defined\.$#'
@@ -2875,12 +2785,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/Record.php
 
 		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
-			count: 3
-			path: lib/SubjectsPlus/Control/Record.php
-
-		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\RefStat\:\:\$_debug\.$#'
 			identifier: property.notFound
 			count: 3
@@ -2929,12 +2833,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/Staff.php
 
 		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_answer\.$#'
-			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/Staff.php
-
-		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_department_count\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2971,78 +2869,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/Staff.php
 
 		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/Staff.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_active\.$#'
-			identifier: property.notFound
-			count: 6
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_active_or_not\.$#'
-			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_answer\.$#'
-			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_debug\.$#'
-			identifier: property.notFound
-			count: 6
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_departments\.$#'
-			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_fullname\.$#'
-			identifier: property.notFound
-			count: 4
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_headshot_loc\.$#'
-			identifier: property.notFound
-			count: 2
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_ip\.$#'
-			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_user_types\.$#'
-			identifier: property.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
-			message: '#^Undefined variable\: \$db$#'
-			identifier: variable.undefined
-			count: 15
-			path: lib/SubjectsPlus/Control/StaffBrief.php
-
-		-
 			message: '#^Variable \$shortsub might not be defined\.$#'
 			identifier: variable.undefined
 			count: 2
@@ -3070,12 +2896,6 @@ parameters:
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Talkback\:\:\$_staffers\.$#'
 			identifier: property.notFound
 			count: 2
-			path: lib/SubjectsPlus/Control/Talkback.php
-
-		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
-			count: 1
 			path: lib/SubjectsPlus/Control/Talkback.php
 
 		-
@@ -3211,12 +3031,6 @@ parameters:
 			path: lib/SubjectsPlus/Control/Video.php
 
 		-
-			message: '#^Instantiated class SubjectsPlus\\Control\\CKEditor not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: lib/SubjectsPlus/Control/Video.php
-
-		-
 			message: '#^Path in include_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
 			identifier: includeOnce.fileNotFound
 			count: 1
@@ -3247,532 +3061,16 @@ parameters:
 			path: oai/oai.php
 
 		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/blank-404.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/blank-404.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/collection.php
-
-		-
-			message: '#^Variable \$mod_rewrite might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/collection.php
-
-		-
-			message: '#^Variable \$proxyURL might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/collection.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/collection.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/databases.php
-
-		-
-			message: '#^Variable \$layout might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/databases.php
-
-		-
-			message: '#^Variable \$proxyURL might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/databases.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/databases.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/faq.php
-
-		-
-			message: '#^Variable \$full_query might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/faq.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/faq.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/guide.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/guide.php
-
-		-
-			message: '#^Variable \$PublicPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/guide.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/guide.php
-
-		-
 			message: '#^Path in include_once\(\) "\.\./\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
 			identifier: includeOnce.fileNotFound
 			count: 1
 			path: subjects/includes/feedme.php
 
 		-
-			message: '#^Variable \$administrator might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/footer.php
-
-		-
-			message: '#^Variable \$administrator_email might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/footer.php
-
-		-
-			message: '#^Variable \$administrator might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/footer_custom.php
-
-		-
-			message: '#^Variable \$administrator_email might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/footer_custom.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/footer_med.php
-
-		-
-			message: '#^Path in include\(\) "themes/splux/site\-footer\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/includes/footer_splux.php
-
-		-
-			message: '#^Path in include\(\) "themes/splux/site\-scripts\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/includes/footer_splux.php
-
-		-
-			message: '#^Path in include\(\) "includes/jekyll\-site\-footer\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/includes/footer_um-new.php
-
-		-
-			message: '#^Path in include\(\) "includes/jekyll\-site\-scripts\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/includes/footer_um-new.php
-
-		-
-			message: '#^Variable \$google_analytics_ua might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/google-analytics-tag-manager.php
-
-		-
-			message: '#^Variable \$google_tag_manager might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/google-analytics-tag-manager.php
-
-		-
-			message: '#^Variable \$google_analytics_ua might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/google-analytics-tracker.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 6
-			path: subjects/includes/header.php
-
-		-
-			message: '#^Variable \$PublicPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/header.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/includes/header.php
-
-		-
-			message: '#^Variable \$v2styles in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 2
-			path: subjects/includes/header.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 5
-			path: subjects/includes/header_chc.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/includes/header_chc.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 6
-			path: subjects/includes/header_custom.php
-
-		-
-			message: '#^Variable \$PublicPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/header_custom.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/includes/header_custom.php
-
-		-
-			message: '#^Variable \$v2styles in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 2
-			path: subjects/includes/header_custom.php
-
-		-
-			message: '#^Path in include_once\(\) "includes/google\-analytics\-tracker\.php" is not a file or it does not exist\.$#'
-			identifier: includeOnce.fileNotFound
-			count: 1
-			path: subjects/includes/header_med.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 6
-			path: subjects/includes/header_med.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/includes/header_med.php
-
-		-
-			message: '#^Path in include\(\) "themes/splux/site\-header\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/includes/header_splux.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/includes/header_splux.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/header_splux.php
-
-		-
-			message: '#^Path in include\(\) "includes/jekyll\-site\-header\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/includes/header_um-new.php
-
-		-
-			message: '#^Path in include_once\(\) "includes/google\-analytics\-tag\-manager\.php" is not a file or it does not exist\.$#'
-			identifier: includeOnce.fileNotFound
-			count: 1
-			path: subjects/includes/header_um-new.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/includes/header_um-new.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/includes/header_um-new.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 5
-			path: subjects/includes/header_um.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/includes/header_um.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/index.php
-
-		-
-			message: '#^Variable \$PublicPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/index.php
-
-		-
-			message: '#^Variable \$guide_path might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/index.php
-
-		-
-			message: '#^Variable \$guide_types might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/index.php
-
-		-
-			message: '#^Variable \$mod_rewrite might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/index.php
-
-		-
-			message: '#^Variable \$proxyURL might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/index.php
-
-		-
-			message: '#^Variable \$resource_name might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/index.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/index.php
-
-		-
 			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
 			identifier: include.fileNotFound
 			count: 1
 			path: subjects/index_c.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/noguide.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/noguide.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/record.php
-
-		-
-			message: '#^Variable \$PublicPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/record.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/record.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/request.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/request.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/search.php
-
-		-
-			message: '#^Variable \$IconPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/search.php
-
-		-
-			message: '#^Variable \$PublicPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/search.php
-
-		-
-			message: '#^Variable \$databases_results might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/search.php
-
-		-
-			message: '#^Variable \$faq_results might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/search.php
-
-		-
-			message: '#^Variable \$guides_results might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/search.php
-
-		-
-			message: '#^Variable \$staff_results might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/search.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/search.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/staff.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/staff.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/staff_details.php
-
-		-
-			message: '#^Variable \$PublicPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/staff_details.php
-
-		-
-			message: '#^Variable \$UserPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/staff_details.php
-
-		-
-			message: '#^Variable \$mod_rewrite might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/staff_details.php
-
-		-
-			message: '#^Variable \$ok_names might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/staff_details.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/staff_details.php
-
-		-
-			message: '#^Variable \$tel_prefix might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/staff_details.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/talkback.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 7
-			path: subjects/talkback.php
-
-		-
-			message: '#^Variable \$tb_bonus_css might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/talkback.php
 
 		-
 			message: '#^Path in include\(\) "includes/footer_custom\.php" is not a file or it does not exist\.$#'
@@ -4733,192 +4031,6 @@ parameters:
 			identifier: include.fileNotFound
 			count: 1
 			path: subjects/track.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/usearch-problem-report.php
-
-		-
-			message: '#^Variable \$affiliation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/usearch-problem-report.php
-
-		-
-			message: '#^Variable \$page_description might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/usearch-problem-report.php
-
-		-
-			message: '#^Variable \$page_keywords might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/usearch-problem-report.php
-
-		-
-			message: '#^Variable \$page_title might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/usearch-problem-report.php
-
-		-
-			message: '#^Variable \$problem_type might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/usearch-problem-report.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
-			path: subjects/usearch-problem-report.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/video.php
-
-		-
-			message: '#^Variable \$AssetPath might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/video.php
-
-		-
-			message: '#^Variable \$all_vtags might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/video.php
-
-		-
-			message: '#^Variable \$location might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: subjects/video.php
-
-		-
-			message: '#^Variable \$pretty_tag in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: subjects/video.php
-
-		-
-			message: '#^Variable \$subjects_theme might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: subjects/video.php
-
-		-
-			message: '#^Variable \$form_action might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form.php
-
-		-
-			message: '#^Variable \$tb_bonus_css might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form.php
-
-		-
-			message: '#^Variable \$this_comment might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form.php
-
-		-
-			message: '#^Variable \$this_name might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form.php
-
-		-
-			message: '#^Variable \$form_action might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$talkback_recaptcha_site_key might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$tb_bonus_css might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$this_comment might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$this_name might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$datetime might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/html_msg.php
-
-		-
-			message: '#^Variable \$this_comment might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/html_msg.php
-
-		-
-			message: '#^Variable \$this_name might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/html_msg.php
-
-		-
-			message: '#^Variable \$comment_header might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/public.php
-
-		-
-			message: '#^Variable \$comments might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/public.php
-
-		-
-			message: '#^Variable \$current_comments_label might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/public.php
-
-		-
-			message: '#^Variable \$current_comments_link might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/public.php
-
-		-
-			message: '#^Variable \$form_action might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/public.php
-
-		-
-			message: '#^Variable \$talkback_show_headshot might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/views/talkback/public.php
 
 		-
 			message: '#^Variable \$dbName_SPlus might not be defined\.$#'

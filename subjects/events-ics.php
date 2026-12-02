@@ -1,8 +1,8 @@
 <?php
 /** iCalendar feed: all published events (?e=<slug> for one event). */
-include( "../control/includes/config.php" );
-include( "../control/includes/functions.php" );
-include( "../control/includes/autoloader.php" );
+include( __DIR__ . "/../control/includes/config.php" );
+include( __DIR__ . "/../control/includes/functions.php" );
+include( __DIR__ . "/../control/includes/autoloader.php" );
 use SubjectsPlus\Core\Events;
 
 if ( ! Events::ready() ) {

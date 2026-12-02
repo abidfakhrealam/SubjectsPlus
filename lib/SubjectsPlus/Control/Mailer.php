@@ -8,6 +8,9 @@ class Mailer {
 
 	private $_mailer;
 
+	/** @var MailMessage */
+	private $_msg;
+
 	public $SMTPDebug;
 	public $Host;
 	public $Port;
