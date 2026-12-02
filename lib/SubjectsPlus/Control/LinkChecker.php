@@ -412,55 +412,81 @@ class LinkChecker {
 	{
 		global $AssetPath;
 
-		$cookie_file = dirname( dirname( dirname( dirname(__FILE__) ) ) ) . DIRECTORY_SEPARATOR .  "assets" . DIRECTORY_SEPARATOR . "cookies.txt";
 		$error['message'] = '';
 		$error['row_style'] = '';
-		$rscCurl = curl_init($lstrURL);
-		curl_setopt_array($rscCurl, array(
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_FOLLOWLOCATION => true,
-			CURLOPT_HEADER => true,
-			CURLOPT_SSL_VERIFYPEER => false,
-			CURLOPT_COOKIESESSION => true,
-			CURLOPT_COOKIEFILE => $cookie_file,
-			CURLOPT_COOKIEJAR=> $cookie_file,
-			CURLOPT_TIMEOUT => $this->_timeout
-		));
-		$lstrResponse = curl_exec($rscCurl);
-		$http_status = curl_getinfo($rscCurl, CURLINFO_HTTP_CODE);
 
-		if( $http_status != "200" )
-		{
-			list($header, $body) = !$lstrResponse ? array( NULL, NULL ) : explode("\r\n\r\n", (string) $lstrResponse, 2);
-
-			if(isset($header))
-			{
-				$headers = explode("\n", (string) $header);
-				foreach($headers as $line)
-				{
-					if(strncasecmp("HTTP", $line, 4) == 0)
-					{
-						$error['message'] = $line;
-						break;
-					}
-				}
-			}else
-			{
-				$error['message'] = 'No response from server.';
+		// SPA-05: only public http(s) addresses are checked, every redirect hop is checked again,
+		// the connection is pinned to the checked address and TLS is verified. Links to intranet
+		// hosts or the cloud metadata service used to be fetched and their status lines shown.
+		// Cookies stay in memory (they were written to assets/cookies.txt, inside the public folder).
+		$url         = (string) $lstrURL;
+		$http_status = 0;
+		$status_line = '';
+		$refused     = false;
+		$cookies     = '';
+		for ( $hop = 0; $hop < 6; $hop++ ) {
+			$r = function_exists( 'sp_resolve_public_url' ) ? sp_resolve_public_url( $url ) : false;
+			if ( ! $r ) {
+				$refused = true;
+				break;
 			}
+			list( $host, $port, $ip ) = $r;
+			$status_line = '';
+			$got         = 0;
+			$rscCurl = curl_init();
+			curl_setopt_array( $rscCurl, array(
+				CURLOPT_URL            => $url,
+				CURLOPT_RETURNTRANSFER => true,
+				CURLOPT_FOLLOWLOCATION => false,
+				CURLOPT_NOBODY         => false,
+				CURLOPT_TIMEOUT        => $this->_timeout,
+				CURLOPT_RESOLVE        => array( $host . ':' . $port . ':' . ( strpos( $ip, ':' ) !== false ? '[' . $ip . ']' : $ip ) ),
+				CURLOPT_COOKIE         => $cookies,
+				CURLOPT_HEADERFUNCTION => function ( $ch, $line ) use ( &$status_line, &$cookies ) {
+					if ( $status_line === '' && strncasecmp( 'HTTP', $line, 4 ) === 0 ) {
+						$status_line = trim( $line );
+					}
+					if ( stripos( $line, 'Set-Cookie:' ) === 0 ) {
+						$pair    = trim( explode( ';', substr( $line, 11 ), 2 )[0] );
+						$cookies = trim( $cookies . '; ' . $pair, '; ' );
+					}
+					return strlen( $line );
+				},
+				CURLOPT_WRITEFUNCTION  => function ( $ch, $chunk ) use ( &$got ) {
+					$got += strlen( $chunk );
+					return $got > 262144 ? 0 : strlen( $chunk ); // the status is all we need
+				},
+			) );
+			if ( defined( 'CURLOPT_PROTOCOLS_STR' ) ) {
+				curl_setopt( $rscCurl, CURLOPT_PROTOCOLS_STR, 'http,https' );
+			} elseif ( defined( 'CURLOPT_PROTOCOLS' ) ) {
+				curl_setopt( $rscCurl, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS );
+			}
+			curl_exec( $rscCurl );
+			$http_status = (int) curl_getinfo( $rscCurl, CURLINFO_HTTP_CODE );
+			$location    = (string) curl_getinfo( $rscCurl, CURLINFO_REDIRECT_URL );
+			curl_close( $rscCurl );
+			if ( $http_status >= 300 && $http_status < 400 && $location !== '' ) {
+				$url = $location;
+				continue;
+			}
+			break;
+		}
+
+		if ( $refused ) {
+			$error['message'] = _( 'Not checked: not a public http(s) address.' );
+			$error['img_src'] = "<i class=\"fa fa-exclamation-triangle fa-lg\" title=\"" . _("Possible error") . "\"></i>";
+			$error['row_style'] = ' style="background: #ffff33;"';
+		}
+		elseif( $http_status != 200 )
+		{
+			$error['message'] = $status_line !== '' ? $status_line : 'No response from server.';
 			$error['img_src'] = "<i class=\"fa fa-exclamation-triangle fa-lg\" title=\"" . _("Possible error") . "\"></i>";
 			$error['row_style'] = ' style="background: #ffff33;"';
 		}
 		else
 		{
 			$error['img_src'] = "<i class=\"fa fa-check fa-lg\" title=\"" . _("Looks okay") . "\"></i>";
-		}
-
-		curl_close($rscCurl);
-
-		if(file_exists($cookie_file))
-		{
-			unlink($cookie_file);
 		}
 
 		return $error;

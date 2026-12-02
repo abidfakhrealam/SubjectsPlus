@@ -1,0 +1,4 @@
+/* Campus Mega Menu */
+.sp-site-header { border-bottom: 1px solid var(--sp-color-border); }
+.sp-utility a { color: var(--sp-color-primary); }
+.sp-public .titlebar_text { letter-spacing: 0.01em; }

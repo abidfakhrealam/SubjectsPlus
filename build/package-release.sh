@@ -1,87 +1,24 @@
-#!/usr/bin/env bash
-# Build the SubjectsPlus stable release archives.
-#
-#   build/package-release.sh            # version read from control/includes/version.php
-#   build/package-release.sh 4.6.0      # or given explicitly
-#
-# Output (in dist/):
-#   SubjectsPlus-<version>-stable.zip
-#   SubjectsPlus-<version>-stable.tar.gz
-#   SHA256SUMS.txt
-#
-# The archives contain only what a web server needs: the tracked source tree (git archive when run
-# in a git checkout, so local config, uploads and caches never leak in), without .git/, .github/,
-# node_modules/, tests/, build/ and developer configuration.
+#!/bin/bash
+# Build the release archives from the committed tree:
+#   dist/SubjectsPlus-<version>.zip, .tar.gz, SHA256SUMS.txt, sbom.cdx.json
+# Development/test files are excluded via .gitattributes (export-ignore). The script refuses to
+# package a tree with uncommitted changes, local configuration or development dependencies.
 set -euo pipefail
-
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
-
-VERSION="${1:-$(php -r 'include "control/includes/version.php"; echo $sp_version;')}"
-NAME="SubjectsPlus-${VERSION}-stable"
-DIST="$ROOT/dist"
-STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
-
-echo "==> Packaging $NAME"
-
-# 1. checks: every PHP file must parse, and the CSS/JS bundles must build
-echo "==> php -l on all PHP files ($(php -r 'echo PHP_VERSION;'))"
-if ! find . -name '*.php' -not -path './.git/*' -not -path './node_modules/*' -not -path './dist/*' -print0 \
-     | xargs -0 -n 50 -P 4 php -l 2>&1 | grep -v '^No syntax errors detected' | grep . ; then
-  echo "    all files OK"
-else
-  echo "!! PHP syntax errors found" >&2; exit 1
-fi
-echo "==> building / verifying front-end bundles"
-php build/build-assets.php
-
-# 2. export the source tree
-mkdir -p "$STAGE/$NAME" "$DIST"
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-    echo "!! note: uncommitted changes are NOT included (git archive packs HEAD)" >&2
-  fi
-  git archive --format=tar HEAD | tar -x -C "$STAGE/$NAME"
-else
-  rsync -a --exclude .git ./ "$STAGE/$NAME/"
-fi
-
-# 3. remove everything that is not part of a deployable release
-cd "$STAGE/$NAME"
-rm -rf .git .github node_modules tests build dist \
-       .gitignore .gitattributes .gitmodules .editorconfig .snyk .env .env.* \
-       package.json package-lock.json phpunit.xml* phpstan.neon* phpstan-baseline.neon psalm.xml* .php-cs-fixer* \
-       control/includes/config.php
-find assets/cache -type f ! -name '.htaccess' ! -name '.cache' ! -name '.gitkeep' -delete 2>/dev/null || true
-find . -name '.DS_Store' -delete
-# keep empty runtime folders
-for d in assets/cache assets/users assets/records assets/images/guide_thumbs control/lti_controller/temp_files; do
-  mkdir -p "$d"; [ -n "$(ls -A "$d" 2>/dev/null)" ] || touch "$d/.gitkeep"
+cd "$(dirname "$0")/.."
+VERSION=$(php -r 'include "control/includes/version.php"; echo $sp_version;')
+NAME="SubjectsPlus-$VERSION"
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Commit your changes first." >&2; exit 1; }
+for f in control/includes/config.php control/includes/.installed control/includes/install-code.php; do
+  git ls-files --error-unmatch "$f" >/dev/null 2>&1 && { echo "$f is tracked: refusing to package a local configuration" >&2; exit 1; }
 done
-cd "$STAGE"
+git ls-files lib/vendor | grep -qE '^lib/vendor/(phpunit|sebastian|phpstan|squizlabs)/' && { echo "development packages in lib/vendor" >&2; exit 1; }
+php tools/institution-audit.php >/dev/null || { echo "institution-specific references found (php tools/institution-audit.php)" >&2; exit 1; }
 
-# 4. archives with stable timestamps and ownership
-rm -f "$DIST/$NAME.zip" "$DIST/$NAME.tar.gz"
-find "$NAME" -exec touch -h -d "@${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || date +%s)}" {} +
-tar --sort=name --owner=0 --group=0 --numeric-owner -czf "$DIST/$NAME.tar.gz" "$NAME"
-if command -v zip >/dev/null 2>&1; then
-  zip -qrX "$DIST/$NAME.zip" "$NAME"
-else
-  python3 - "$NAME" "$DIST/$NAME.zip" <<'PY'
-import os, sys, zipfile
-src, out = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-    for base, dirs, files in os.walk(src):
-        dirs.sort()
-        for f in sorted(files):
-            z.write(os.path.join(base, f))
-PY
-fi
-
-# 5. checksums
-cd "$DIST"
-sha256sum "$NAME.zip" "$NAME.tar.gz" > SHA256SUMS.txt
-echo "==> done"
-ls -l "$DIST/$NAME.zip" "$DIST/$NAME.tar.gz"
-cat SHA256SUMS.txt
+rm -rf dist && mkdir -p dist
+git archive --format=tar --prefix="$NAME/" HEAD | gzip -9n > "dist/$NAME.tar.gz"
+git archive --format=zip --prefix="$NAME/" -9 HEAD > "dist/$NAME.zip"
+python3 -I build/sbom.py "$VERSION" "$(git rev-parse HEAD)" > dist/sbom.cdx.json
+(cd dist && sha256sum "$NAME.tar.gz" "$NAME.zip" sbom.cdx.json > SHA256SUMS.txt)
+# sanity: the archive contains no test/dev files and installs from scratch (see docs/PRODUCTION-ACCEPTANCE.md)
+if tar -tzf "dist/$NAME.tar.gz" | grep -qE "^$NAME/(tests|build/dev-tools|node_modules)/|^$NAME/package\.json$"; then echo "dev files in archive" >&2; exit 1; fi
+cat dist/SHA256SUMS.txt

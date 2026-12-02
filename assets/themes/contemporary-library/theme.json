@@ -1,0 +1,50 @@
+{
+  "name": "Contemporary Library",
+  "slug": "contemporary-library",
+  "version": "1.0.0",
+  "description": "Warm and welcoming for academic, public and special libraries: rounded cards, friendly type and a colourful hero.",
+  "extends": "base",
+  "requires": {
+    "subjectsplus": ">=4.8.0"
+  },
+  "scheme": "light",
+  "contrast": "normal",
+  "tokens": {
+    "--sp-color-bg": "#fbf8f4",
+    "--sp-color-surface": "#ffffff",
+    "--sp-color-surface-alt": "#f6efe7",
+    "--sp-color-text": "#2a2320",
+    "--sp-color-muted": "#5e524b",
+    "--sp-color-border": "#e2d6ca",
+    "--sp-color-primary": "#5b2a6e",
+    "--sp-color-accent": "#b2462e",
+    "--sp-color-link": "#7a3592",
+    "--sp-color-link-hover": "#4d1f60",
+    "--sp-color-focus": "#7a3592",
+    "--sp-color-header-bg": "#5b2a6e",
+    "--sp-color-nav-bg": "#fffaf3",
+    "--sp-color-nav-active": "#b2462e",
+    "--sp-color-footer-bg": "#2f1838",
+    "--sp-color-footer-link": "#f3d2ff",
+    "--sp-color-row-alt": "#fcf7f1",
+    "--sp-font-body": "Seravek, \"Gill Sans Nova\", Ubuntu, Calibri, \"DejaVu Sans\", source-sans-pro, sans-serif",
+    "--sp-font-heading": "Seravek, \"Gill Sans Nova\", Ubuntu, Calibri, \"DejaVu Sans\", source-sans-pro, sans-serif",
+    "--sp-radius": "14px",
+    "--sp-radius-lg": "22px",
+    "--sp-shadow": "0 2px 6px rgba(60, 30, 20, 0.08), 0 8px 20px rgba(60, 30, 20, 0.06)",
+    "--sp-hero-bg": "#5b2a6e"
+  },
+  "stylesheets": [
+    "css/base.css",
+    "css/layouts.css",
+    "css/theme.css"
+  ],
+  "standalone": true,
+  "head_scripts": [
+    "js/display.js"
+  ],
+  "scripts": [
+    "js/layouts.js"
+  ],
+  "preview": "images/preview.png"
+}

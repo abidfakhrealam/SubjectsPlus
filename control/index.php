@@ -48,7 +48,7 @@ if ( $_SESSION['user_type_id'] == '1' ) {
 	}
 }
 
-// UM Only :  Now, export our contact information
+// administrators and supervisors can export staff contact information
 if ( isset( $_SESSION["admin"] ) || isset( $_SESSION["supervisor"] ) ) {
 	$view_contact_info = "<p class=\"star-class\"><a href=\"admin/contacts.php\">" . _( "View/Export Staff Contact Info" ) . "</a></p>";
 }
@@ -63,148 +63,148 @@ if ( isset( $use_shibboleth ) ) {
 		$reset_password = "";
 	}
 }
+
+// sections this person can open (same permissions as the staff menu)
+$sp_can   = function ( $k ) { return isset( $_SESSION[ $k ] ) && (int) $_SESSION[ $k ] === 1; };
+$sp_cards = array();
+if ( $sp_can( 'records' ) ) {
+	$sp_cards[] = array( 'guides/', 'fa-book', sp__( 'Guides' ), sp__( 'Browse and edit research guides' ) );
+	$sp_cards[] = array( 'records/', 'fa-database', sp__( 'Records' ), sp__( 'Databases and other resources' ) );
+}
+if ( $sp_can( 'faq' ) ) {
+	$sp_cards[] = array( 'faq/', 'fa-question-circle', sp__( 'FAQs' ), sp__( 'Questions and answers' ) );
+}
+if ( $sp_can( 'talkback' ) ) {
+	$sp_cards[] = array( 'talkback/', 'fa-comments', sp__( 'TalkBack' ), sp__( 'Feedback from visitors' ) );
+}
+if ( $sp_can( 'videos' ) ) {
+	$sp_cards[] = array( 'videos/', 'fa-play-circle', sp__( 'Videos' ), sp__( 'Tutorials and recordings' ) );
+}
+if ( $sp_can( 'admin' ) ) {
+	$sp_cards[] = array( 'admin/', 'fa-cogs', sp__( 'Admin' ), sp__( 'Users, site settings, system' ) );
+}
+$sp_current_bg = (string) ( $_SESSION['css'] ?? '' );
 ?>
 
-<div class="pure-g">
-    <div class="pure-u-1-3">
-        <div class="pluslet">
-            <div class="titlebar">
-                <div class="titlebar_text"><?php printf( _( "Hello %s" ), $full_name ); ?></div>
-                <div class="titlebar_options"></div>
-            </div>
-            <div class="topimage"></div>
-            <div class="pluslet_body">
+<div class="sp-workspace">
+  <header class="sp-workspace__head">
+    <div>
+      <p class="sp-eyebrow"><?php echo sp_h( sp__( 'Workspace' ) ); ?></p>
+      <h1><?php printf( sp_h( sp__( 'Hello, %s' ) ), sp_h( (string) ( $_SESSION['fname'] ?: $full_name ) ) ); ?></h1>
+      <p class="sp-workspace__lead"><?php echo sp_h( sprintf( sp__( 'Manage research guides, resources, FAQs and learning media for %s.' ), sp_site_name() ) ); ?></p>
+    </div>
+    <a class="sp-btn sp-btn--secondary sp-workspace__public" href="<?php echo sp_h( $PublicPath ); ?>" target="_blank" rel="noopener">
+      <i class="fa fa-external-link" aria-hidden="true"></i> <?php echo sp_h( sp__( 'View public site' ) ); ?><span class="sp-visually-hidden"> <?php echo sp_h( sp__( '(opens in a new tab)' ) ); ?></span>
+    </a>
+  </header>
 
-                <div class="pure-g" style="padding-top:0;">
-                    <div class="pure-u-1 pure-u-lg-1-4 pure-u-xl-1-5 index_staff_photo">
-						<?php print $headshot; ?>
-                    </div>
-                    <div class="pure-u-1 pure-u-lg-3-4 pure-u-xl-4-5">
-						<?php
-						print $reset_password;
-						print $mod_bio;
-						print $mod_photo;
-						print $view_contact_info;
-						?>
-                    </div>
-                </div>
-            </div>
+  <?php if ( $sp_cards ) { ?>
+  <nav class="sp-workspace__cards" aria-label="<?php echo sp_h( sp__( 'Sections' ) ); ?>">
+    <?php foreach ( $sp_cards as $c ) { ?>
+      <a class="sp-workspace__card" href="<?php echo sp_h( $c[0] ); ?>">
+        <i class="fa <?php echo sp_h( $c[1] ); ?>" aria-hidden="true"></i>
+        <span class="sp-workspace__card-title"><?php echo sp_h( $c[2] ); ?></span>
+        <span class="sp-workspace__card-desc"><?php echo sp_h( $c[3] ); ?></span>
+      </a>
+    <?php } ?>
+  </nav>
+  <?php } ?>
+
+  <div class="sp-workspace__grid">
+    <div class="sp-workspace__col">
+      <section class="sp-panel" aria-labelledby="ws-me">
+        <h2 id="ws-me" class="sp-panel__title"><?php echo sp_h( sp__( 'Your account' ) ); ?></h2>
+        <div class="sp-workspace__me">
+          <div class="sp-workspace__photo"><?php print $headshot; ?></div>
+          <div>
+            <p class="sp-workspace__name"><?php echo sp_h( $full_name ); ?></p>
+            <p class="sp-meta"><?php echo sp_h( (string) $_SESSION['email'] ); ?></p>
+          </div>
         </div>
-		<?php
-		$records_allowed = false;
-		$records_li = "";
-		$allguides_allowed = false;
-		$all_guides_li = "";
-		$faq_allowed = false;
-		$faq_li = "";
+        <ul class="sp-linklist">
+          <li><a href="admin/profile.php"><?php echo sp_h( sp__( 'Edit your profile' ) ); ?></a></li>
+          <?php
+          // the older links (password, biography, photo, staff contacts) keep their own pop-up pages
+          foreach ( array( $reset_password, $mod_bio, $mod_photo, $view_contact_info ) as $sp_l ) {
+              if ( $sp_l !== '' ) {
+                  echo '<li>' . strip_tags( $sp_l, '<a>' ) . '</li>';
+              }
+          }
+          ?>
+        </ul>
+      </section>
 
-		if ( $user->userCan( 'records' ) ) {
-			$records_allowed = true;
-			$records_li = "<li><a href=\"records/record.php\">" . _( "Create New Record" ) . "</a></li>";
-		}
-
-		if ( $user->userCan( 'allguides' ) ) {
-			$allguides_allowed = true;
-			$all_guides_li = "<li><a href=\"guides/metadata.php\">" . _( "Create New Guide" ) . "</a></li>";
-		}
-
-		if ( $user->userCan( 'faq' ) ) {
-			$faq_allowed = true;
-			$faq_li = "<li><a href=\"faq/faq.php\">" . _( "Create New FAQ" ) . "</a></li>";
-		}
-
-		$render_favorites = true;
-		if ( ! $records_allowed && ! $allguides_allowed && ! $faq_allowed ) {
-			$render_favorites = false;
-		}
-
-		if ( $render_favorites ){
-		$our_faves = "<ul>".$records_li.$all_guides_li.$faq_li."</ul>";
-
-		print makePluslet( _( "Favourites" ), $our_faves );  }?>
-
-
-        <div class="pluslet">
-            <div class="titlebar">
-                <div class="titlebar_text"><?php print _( "Background Options" ); ?></div>
-                <div class="titlebar_options"></div>
-            </div>
-            <div class="topimage"></div>
-            <div class="pluslet_body">
-                <span id="bg_feedback" class="feedback"></span>
-                <ul>
-					<?php
-					foreach ( $all_bgs as $value ) {
-						print "<li><a id=\"css-$value\" href=\"index.php\">" . ucfirst( $value ) . "</a></li>";
-					}
-					?>
-                </ul>
-            </div>
+      <?php
+      $sp_quick = array();
+      if ( $user->userCan( 'records' ) ) { $sp_quick[] = array( 'records/record.php', sp__( 'New record' ) ); }
+      if ( $user->userCan( 'allguides' ) || $user->userCan( 'records' ) ) { $sp_quick[] = array( 'guides/metadata.php', sp__( 'New guide' ) ); }
+      if ( $user->userCan( 'faq' ) ) { $sp_quick[] = array( 'faq/faq.php', sp__( 'New FAQ' ) ); }
+      if ( $sp_quick ) { ?>
+      <section class="sp-panel" aria-labelledby="ws-quick">
+        <h2 id="ws-quick" class="sp-panel__title"><?php echo sp_h( sp__( 'Create' ) ); ?></h2>
+        <div class="sp-workspace__quick">
+          <?php foreach ( $sp_quick as $q ) { ?>
+            <a class="sp-btn sp-btn--secondary" href="<?php echo sp_h( $q[0] ); ?>"><i class="fa fa-plus" aria-hidden="true"></i> <?php echo sp_h( $q[1] ); ?></a>
+          <?php } ?>
         </div>
+      </section>
+      <?php } ?>
 
+      <section class="sp-panel" aria-labelledby="ws-bg">
+        <h2 id="ws-bg" class="sp-panel__title"><?php echo sp_h( sp__( 'Page background' ) ); ?></h2>
+        <form id="sp-bg-form" class="sp-workspace__bg" action="includes/config_bits.php" method="post">
+          <fieldset>
+            <legend class="sp-visually-hidden"><?php echo sp_h( sp__( 'Background of the staff pages' ) ); ?></legend>
+            <?php foreach ( (array) $all_bgs as $value ) { $value = (string) $value; ?>
+              <label class="sp-workspace__bg-option sp-bg-swatch--<?php echo sp_h( $value ); ?>">
+                <input type="radio" name="css_file" value="<?php echo sp_h( $value ); ?>"<?php echo ( $sp_current_bg === $value || ( $sp_current_bg === '' && $value === 'basic' ) ) ? ' checked' : ''; ?>>
+                <span class="sp-workspace__bg-sample" aria-hidden="true"></span>
+                <span><?php echo sp_h( ucfirst( $value ) ); ?></span>
+              </label>
+            <?php } ?>
+          </fieldset>
+          <input type="hidden" name="type" value="set_css">
+          <input type="hidden" name="sp_csrf" value="<?php echo sp_h( sp_csrf_token() ); ?>">
+          <p id="bg_feedback" class="sp-meta" role="status"></p>
+          <noscript><button type="submit" class="sp-btn"><?php echo sp_h( sp__( 'Save' ) ); ?></button></noscript>
+        </form>
+      </section>
     </div>
 
-    <!-- Total External Link Clicks Per Guide -->
-	<?php
-	global $stats_enabled;
+    <div class="sp-workspace__col sp-workspace__col--wide">
+      <?php
+      global $stats_enabled;
+      $staff_short_forms = null;
+      if ( $stats_enabled ) {
+          $db                = new Querier;
+          $stats             = new Stats( $db );
+          $staff_short_forms = $stats->getStaffShortForms( $_SESSION['staff_id'] );
+      }
+      if ( $stats_enabled && $staff_short_forms ) { ?>
+      <section class="sp-panel" aria-labelledby="ws-views">
+        <h2 id="ws-views" class="sp-panel__title"><?php echo sp_h( sp__( 'Your guide views last month' ) ); ?></h2>
+        <table class="stats-table sp-table">
+          <thead><tr><th scope="col"><?php echo sp_h( sp__( 'Guide' ) ); ?></th><th scope="col"><?php echo sp_h( sp__( 'Views' ) ); ?></th></tr></thead>
+          <tbody>
+          <?php foreach ( $staff_short_forms as $staff_short_form ) {
+              $view_count = $stats->getShortFormCount( $staff_short_form['shortform'] ); ?>
+            <tr>
+              <td><a href="./guides/guide.php?subject_id=<?php echo (int) $staff_short_form[0]; ?>"><?php echo sp_h( (string) $staff_short_form['subject'] ); ?></a></td>
+              <td><?php echo (int) ( $view_count[0]['view_count'] ?? 0 ); ?></td>
+            </tr>
+          <?php } ?>
+          </tbody>
+        </table>
+      </section>
+      <?php } ?>
 
-	if ( $stats_enabled ) {
-		$db                = new Querier;
-		$stats             = new Stats( $db );
-		$staff_short_forms = $stats->getStaffShortForms( $_SESSION['staff_id'] );
-	}
-	?>
-
-	<?php if ( $stats_enabled ): ?>
-        <div class="pure-u-2-3" <?php if ( $staff_short_forms == null ) {
-			echo "style=\"display:none;\"";
-		} ?>>
-            <div class="pluslet no_overlflow">
-                <div class="titlebar">
-                    <div class="titlebar_text">Your Guide Views Last Month</div>
-                </div>
-                <div class="pluslet_body">
-                    <table class="stats-table">
-                        <thead>
-                        <tr>
-                            <td>Guide</td>
-                            <td>Number of Views</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-						<?php foreach ( $staff_short_forms as $staff_short_form ) { ?>
-                            <tr>
-                                <td>
-                                    <a href="./guides/guide.php?subject_id=<?php echo $staff_short_form[0]; ?>"><?php echo $staff_short_form['subject']; ?></a>
-                                </td>
-                                <td>
-									<?php $view_count = $stats->getShortFormCount( $staff_short_form['shortform'] );
-									echo $view_count[0]['view_count'] ?>
-                                </td>
-                            </tr>
-						<?php } ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-	<?php endif; ?>
-</div>
-
-
-<div class="pure-u-1-3">
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print _( "Recent Activity" ); ?></div>
-            <div class="titlebar_options"></div>
-        </div>
-        <div class="topimage"></div>
-        <div class="pluslet_body">
-            <p><?php print _( "You have recently added or edited:" ); ?></p>
-			<?php echo $recent_activity ?>
-        </div>
+      <section class="sp-panel" aria-labelledby="ws-recent">
+        <h2 id="ws-recent" class="sp-panel__title"><?php echo sp_h( sp__( 'Recent activity' ) ); ?></h2>
+        <p class="sp-meta"><?php echo sp_h( sp__( 'You have recently added or edited:' ) ); ?></p>
+        <div class="sp-workspace__recent"><?php echo $recent_activity; ?></div>
+      </section>
     </div>
-</div>
+  </div>
 </div>
 
 <?php
@@ -251,23 +251,30 @@ include( "includes/footer.php" );
 ?>
 
 
-<script type="text/javascript">
-
-    var headshot_location = "<?php print $user->getHeadshotLoc(); ?>";
-
-    $(document).ready(function () {
-
-        $('a[id*=css-]').on('click', function () {
-
-            var css_class = $(this).attr("id").split("-");
-            var new_css = "<?php print $AssetPath; ?>css/theme/" + css_class[1] + ".css";
-
-            $("#css_choice").attr("href", new_css);
-            $("#bg_feedback").load("includes/config_bits.php", {type: 'set_css', css_file: css_class[1]});
-            return false;
-
+<script>
+    // page background: saved for this person and applied straight away
+    $(function () {
+        var form = document.getElementById('sp-bg-form');
+        if (!form) return;
+        form.addEventListener('change', function (e) {
+            if (!e.target || e.target.name !== 'css_file') return;
+            var choice = e.target.value, out = document.getElementById('bg_feedback');
+            $.ajax({ url: form.action, method: 'POST', dataType: 'json', data: $(form).serialize() })
+                .done(function (r) {
+                    var link = document.getElementById('css_choice');
+                    if (!link) {
+                        link = document.createElement('link');
+                        link.id = 'css_choice';
+                        link.rel = 'stylesheet';
+                        document.head.appendChild(link);
+                    }
+                    link.href = <?php echo json_encode( $AssetPath . 'css/theme/' ); ?> + encodeURIComponent(r.css) + '.css';
+                    out.textContent = r.message;
+                })
+                .fail(function (x) {
+                    out.textContent = (x.responseJSON && x.responseJSON.message) || <?php echo json_encode( sp__( 'The background could not be saved.' ) ); ?>;
+                });
         });
-
     });
 </script>
 
@@ -275,6 +282,6 @@ include( "includes/footer.php" );
 <link rel="stylesheet" type="text/css" href="<?php print $AssetPath; ?>jquery/datatables-1.13.11/jquery.dataTables.min.css">
 <script>
     $(document).ready(function () {
-        $('.stats-table').DataTable();
+        if ($('.stats-table tbody tr').length > 10) { $('.stats-table').DataTable(); }
     });
 </script>

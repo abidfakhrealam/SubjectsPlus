@@ -85,8 +85,13 @@ function tabs() {
                     success: function (html) {
                         myTabs.settings.tabs.append("<div id='" + id + "' class=\"sptab\">" + html
                             + "</div>");
+                        // 4.8: a new tab is saved straight away, like renaming or deleting one (it was
+                        // neither saved nor marked as unsaved, so it was lost on leaving the page)
+                        myTabs.autoSaveGuide();
                     }
                 });
+            } else {
+                myTabs.autoSaveGuide();
             }
 
             $('#tabs').tabs();
@@ -628,7 +633,7 @@ function tabs() {
             document.addEventListener("DOMContentLoaded", function() {
                 $('#show_tabs').on('click', function() {
 
-                    if( $("#save_guide").is(':visible') ) {
+                    if( $("#save_guide").attr('data-sp-dirty') === '1' ) {
                         $(".flyout-tabs").append( myTabs.strings.reorderTabString);
                         $("#save_tab_order_btn").hide();
 

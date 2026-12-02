@@ -23,8 +23,9 @@ function saveSetup() {
             $(document).on('change', 'select[id^=titlebar-styling]', function (event) {
                 var pluslet_id = $(this).parent().parent().parent().parent().attr('id');
 
-                if ($('#' + pluslet_id).attr('name').indexOf('modified-pluslet-') === -1) {
-                    $('#' + pluslet_id).attr('name', 'modified-pluslet-' + $('#' + pluslet_id).attr('name'));
+                var plusletName = $('#' + pluslet_id).attr('name') || '';
+                if (plusletName.indexOf('modified-pluslet-') === -1 && plusletName.indexOf('new-pluslet') === -1) {
+                    $('#' + pluslet_id).attr('name', 'modified-pluslet-' + plusletName);
                 }
 
                 $("#response").hide();
@@ -99,7 +100,7 @@ function saveSetup() {
 
             switch (lstrType.toLowerCase()) {
                 case "modified": {
-                    //used to get contents of CKeditor box
+                    //id of the box's editor field
                     lstrInstance = "pluslet-update-body-" + lintID;
                     //Title of item
                     if ($("#pluslet-update-title-" + lintID).val() == null) {
@@ -128,7 +129,7 @@ function saveSetup() {
                     break;
                 }
                 case "new": {
-                    //used to get contents of CKeditor box
+                    //id of the box's editor field
                     lstrInstance = "pluslet-new-body-" + lintID;
                     //Title of item
                     lstrTitle = mySaveSetup.addslashes($("#pluslet-new-title-" + lintID).val());
@@ -161,7 +162,7 @@ function saveSetup() {
 
             //////////////////////////////////////////////////////////////////
             // Check the pluslet's "name" value to see if there is a number
-            // --If it is numeric, it's a "normal" item with a ckeditor instance
+            // --If it is numeric, it's a "normal" item with an editor field
             // collecting the "body" information
             //////////////////////////////////////////////////////////////
 
@@ -170,12 +171,11 @@ function saveSetup() {
             // Loop through the box types
             switch (item_type[2]) {
                 case "Basic":
-                    if (typeof CKEDITOR !== 'undefined' && !lboolSettingsOnly) {
-
-                        pbody = mySaveSetup.addslashes(CKEDITOR.instances[lstrInstance].getData());
-
+                    // The editor keeps its textarea up to date (assets/js/editor/sp-editor.js).
+                    var basicTextarea = document.getElementById(lstrInstance);
+                    if (!lboolSettingsOnly && basicTextarea && basicTextarea.tagName === 'TEXTAREA') {
+                        pbody = mySaveSetup.addslashes(basicTextarea.value);
                     } else {
-
                         pbody = $('#pluslet-' + lintID).find('.pluslet_body').html();
                     }
 
@@ -217,7 +217,7 @@ function saveSetup() {
 
                 case "SubjectSpecialist":
 
-                    pbody = CKEDITOR.instances['editor-specialist'].getData();
+                    pbody = $(lobjThis).find('textarea[name="editor-specialist"]').val() || '';
 
                     pitem_type = item_type[2];
                     var extra = {};
@@ -241,7 +241,7 @@ function saveSetup() {
 
                 case "Card":
 
-                    pbody = CKEDITOR.instances.cardEditor.getData();
+                    pbody = $(lobjThis).find('textarea[name="cardEditor"]').val() || '';
 
                     pitem_type = item_type[2];
                     var extra = {};
@@ -429,17 +429,9 @@ function saveSetup() {
                 success: function (response) {
                     var this_div;
 
-                    // destroy CKEditor instances inside the box before replacing its HTML; otherwise
-                    // CKEditor keeps polling the removed iframe ("Cannot read properties of undefined
-                    // (reading 'getSelection')" after every save)
-                    if (typeof CKEDITOR !== 'undefined' && $(lstrDiv).length) {
-                        var lobjBox = $(lstrDiv)[0];
-                        $.each($.extend({}, CKEDITOR.instances), function (name, inst) {
-                            var el = inst && inst.element && inst.element.$;
-                            if (el && (lobjBox === el || $.contains(lobjBox, el))) {
-                                try { inst.destroy(true); } catch (e) { /* already gone */ }
-                            }
-                        });
+                    // Release the box's editors before its HTML is replaced.
+                    if (window.SPEditor && $(lstrDiv).length) {
+                        window.SPEditor.destroyWithin($(lstrDiv)[0]);
                     }
 
                     //load response into pluslet
@@ -502,6 +494,10 @@ function saveSetup() {
                     var update_id = $(this).attr("id")
                         .split("-");
                     var this_id = update_id[1];
+                    // a new box is saved by the loop below; one without a saved id cannot be updated
+                    if (($(this).attr('name') || '').indexOf('new-pluslet') !== -1 || !this_id) {
+                        return;
+                    }
 
                     // prepare the pluslets for saving
                     mySaveSetup.preparePluslets("modified",
@@ -693,25 +689,15 @@ function saveSetup() {
                 data: payload,
                 dataType: "json",
                 success: function (data) {
-                    //console.log(data);
-                    var newIds = [];
-                    $.each(data.tab_ids, function (index, value) {
-                        newIds.push(value.tab_id);
-                    });
-
-                    $(newIds).map(function (index, value) {
-                    });
-
-                    var items = $('#tabs > ul li');
-                    $.each(items, function (index, obj) {
-                        if ($.isNumeric($(obj).attr('id'))) {
-                            var newId = $(newIds).get(index - 1);
-                            //console.log( $(obj).attr('id', newId) );
-                        }
-                    });
-
-                    //mySaveSetup.getTabIds();
-
+                    // 4.8: saving gives the tabs new ids; put them on the page (this was commented out,
+                    // so "Add section" after any save asked for a tab that no longer existed: "Not found")
+                    var newIds = $.map(data.tab_ids || [], function (t) { return t.tab_id; });
+                    var items = $('#tabs > ul > li').filter(function () { return $(this).children('a[href^="#tabs-"]').length > 0; });
+                    if (items.length === newIds.length) {
+                        items.each(function (i) { $(this).attr('id', newIds[i]); });
+                    } else {
+                        console.warn('Tab ids not refreshed: ' + items.length + ' tabs on the page, ' + newIds.length + ' saved');
+                    }
                 }
             });
 
@@ -734,26 +720,21 @@ function saveSetup() {
                 data: payload,
                 dataType: "json",
                 success: function (data) {
-                    //console.log(data);
-                    var newIds = [];
-                    $.each(data.section_ids, function (index, value) {
-                        newIds.push(value.section_id);
+                    // 4.8: the same for sections, in the order the guide was saved (tab by tab)
+                    var newIds = $.map(data.section_ids || [], function (sec) { return sec.section_id; });
+                    var items = [];
+                    $('#tabs > ul > li > a[href^="#tabs-"]').each(function () {
+                        $('div' + $(this).attr('href') + ' div[id^="section_"]').each(function () { items.push(this); });
                     });
-
-                    $(newIds).map(function (index, value) {
-                    });
-
-                    //console.log($(newIds));
-
-                    var items = $('.sp_section');
-                    $.each(items, function (index, obj) {
-                        //console.log('index: ' + index + ' obj: ' + $(obj).attr('id'));
-                        var newId = "section_" + $(newIds).get(index);
-                        //console.log( $(obj).attr('id', newId) );
-
-                    });
-
-                    //mySaveSetup.getSectionIds();
+                    if (items.length === newIds.length) {
+                        $.each(items, function (i, sec) {
+                            var old = sec.id.replace('section_', '');
+                            sec.id = 'section_' + newIds[i];
+                            $(sec).find('#slider_section_' + old).attr('id', 'slider_section_' + newIds[i]);
+                        });
+                    } else {
+                        console.warn('Section ids not refreshed: ' + items.length + ' sections on the page, ' + newIds.length + ' saved');
+                    }
                 }
             }).done(function () {
                 console.log('updateSectionIds stop');

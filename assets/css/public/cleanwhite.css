@@ -1801,7 +1801,7 @@ ul.guide-listing li .fa {color: #666; font-size:0.9em; cursor: pointer; margin-r
 
 
 
-/** styles for custom CKEditor dropdown **/
+/** classes used in guide content written with the old editor **/
 
 img.center-image {
     display: block;
@@ -1820,7 +1820,7 @@ img.pluslet_card_image {
 }
 
 
-/** end ckeditor custom styles ***/
+/** end of content classes **/
 
 
 .uml-quick-links { /* Hide Favorites/Heart on default themes */

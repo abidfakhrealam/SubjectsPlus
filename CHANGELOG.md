@@ -1,5 +1,514 @@
 # Changelog
 
+## 4.8.1 — 2026-12-02
+
+Security release. Fixes the findings of an independent review of 4.8.0 (SPA-01 … SPA-11; SPA-10, the
+published default salt, was already reported by *Admin → System Health*) and two found while re-scanning. No database changes: copy the
+files over 4.8.0.
+
+### Security
+- **Video thumbnails (SSRF / local file read):** `control/videos/video_bits.php` fetched the posted thumbnail
+  URLs with any curl protocol (`file://`, `gopher://`, internal hosts) and saved the response in the public
+  `assets/images/video_thumbs/` folder. Thumbnails now come only from YouTube/Vimeo image hosts through
+  `sp_http_get()` and must be real images. `curl_get()` now goes through `sp_http_get()` (http/https only, public addresses, TLS verified).
+- **Module permissions:** the FAQ, TalkBack and Videos permissions only hid menu entries; any signed-in staff
+  member could use those modules (FAQ answers are published as HTML). `control/includes/header.php` now
+  enforces the `faq`, `talkback` and `videos` permissions (administrators always pass).
+- **RSS proxy cache:** `subjects/includes/feedme.php` stored the raw response of any posted URL in
+  `subjects/includes/pgcache/<sha1>.xml`, served from the site's own origin where that folder was writable.
+  The cache is now `assets/cache/pgcache/` (deny-all), stores only well-formed RSS/Atom, and the proxy is
+  limited to 30 requests a minute per address. `.xml`, `.xsl` and `.feed` are denied in `assets/cache/`
+  (Apache and Nginx).
+- **OAI-PMH:** `GetRecord` returned inactive and hidden guides; it now answers for published guides only.
+  `oai.php` no longer forces `display_errors` on (server paths were shown). The record list is rebuilt at
+  most every 15 minutes instead of on every request.
+- **Link checker:** the interactive check (`LinkChecker::checkUrl`) now refuses private, loopback and
+  metadata addresses, re-checks every redirect and verifies TLS, like the scheduled check (and no longer
+  warns about an undefined `$cookie_file`).
+- **Public forms:** TalkBack and the search problem report (every theme's copy) are sent from `$administrator_email` with the
+  visitor's address as Reply-To (they were sent with the visitor's address as From). `subjects/track.php`
+  is limited to 120 requests a minute per address.
+- **LibGuides importer:** images in an imported export were fetched with any curl protocol and saved under a
+  name taken from the URL (e.g. `.html`); they now go through `sp_http_get()`, must be real images and get
+  a safe name with the image's own extension. The JSON import endpoints need the guides (`records`)
+  permission like the importer page (any signed-in staff before).
+- **Records:** `control/records/record_bits.php` printed posted ids and names unescaped (self-XSS).
+- **Removed `control/forgotpassword.php`** (disabled since 4.6; its form changed passwords without checking
+  the reset link).
+- **`control/update.php`** (no sign-in) now needs a one-time code before it changes the database:
+  `php tools/install-code.php --update`.
+
+### Fixed
+- **OAI-PMH:** `ListRecords` (and `GetRecord` for that guide) stopped with a fatal error when a published guide had
+  no description, owner or date (`XSLTProcessor::setParameter()` refuses null), so harvesting failed on most
+  sites; every value is now passed as text.
+- **Records:** the "There is already a record with this title" notice linked to `record_id=Array`; it now
+  links to the existing record.
+
+## 4.8.0 — 2026-11-14
+
+A general-purpose, institution-independent release built on the 4.7.2-jgu.81 development baseline.
+Audit details: `docs/audit/`. What is *not* included: `docs/KNOWN-ISSUES.md`.
+
+### Self-contained themes
+- Each theme folder now holds complete copies of all public pages (`pages/`: logic and HTML, incl.
+  header, footer, homepage layouts and Talkback views) and its own `css/`, `js/` and `images/`
+  (preview shown in *Admin → Themes*). `subjects/<page>.php` is a router to the active theme's page.
+  Applies to all 12 built-in themes, `base` and the JGU institution theme.
+- `tools/theme-pages.php` (status / update / force / new): reports which copies differ from base and
+  updates the copies you have not changed after an upgrade (`pages.lock.json`).
+- Theme PHP files refuse to run directly; `.php` under `assets/themes/` is blocked (Apache and Nginx).
+- theme.json: `standalone`, `head_scripts`, `scripts`, `preview`.
+
+### Theme layouts
+- Themes choose a page **structure** (`"layout"` in theme.json: header, homepage, listing pages, guide
+  pages, footer) — 8 headers, 9 homepages, 8 listing and 8 guide structures, 8 footers, all in core.
+- 7 new themes: Campus Mega Menu, Health Sciences and Feature Hero (layouts of the 4.3 `um`, `med` and
+  `um-new` themes, without University of Miami branding), Navigator, Discovery Cards, Directory (A–Z
+  index) and Bento Portal. Institution theme for the JGU Library (port of its 4.6 theme) in
+  `contrib/institution-themes/jgu/` (not in the release archive).
+- Homepage: parent → child guide groups with counts and “Expand all”, New resources (`New_Databases`
+  tag), subject experts, A–Z guide filter; new setting *Quick links*.
+- Fixed: the header search box posted the term, which the search page ignored (no results) (SP-DEF-040).
+
+### Security
+- **Critical:** arbitrary file deletion by path traversal in the guide file manager (any staff member
+  with the records permission) — fixed (SP-SEC-001).
+- Directory listing outside `assets/users/` (SP-SEC-002); removed a `shell_exec("find …")` branch (SP-SEC-003).
+- CSRF: state-changing requests without any origin header now need the session token (SP-SEC-004).
+- Link-report e-mail could be used as a relay (SP-SEC-005); include fragments no longer directly reachable (SP-SEC-006).
+- phpseclib 3.0.58 (GHSA-w3p9-g4p2-h3rr) (SP-SEC-007); no more third-party requests from visitors'
+  browsers on default pages (Google Fonts, hot-linked images) (SP-SEC-008).
+- HTTP security regression suite (104 checks), baseline vs fixed evidence.
+
+### Database
+- Upgrades from upstream SubjectsPlus 4.0–4.5 fixed (failed on 4.0, silently incomplete on 4.1–4.3).
+- Root cause of `1171 All parts of a PRIMARY KEY must be NOT NULL` documented; the migration runner
+  refuses such statements before running anything; FK-safe key widening.
+- `tools/migrate.php --preflight --dry-run --verify --integrity --snapshot`; reference schema;
+  upgrade matrix (7 upstream versions × MySQL 8 / MariaDB), backup/restore and guard tests.
+
+### Institution independence
+- University of Miami code moved into the optional institution pack `plugins/university-of-miami`;
+  LibGuides importer uses a generic link-rewriter interface; OAI publisher no longer hard-coded.
+- JGU-specific names replaced (compatibility kept for `JGU_*` flags, `Jgu*` classes, `jgu_*` theme
+  functions); neutral defaults (currency, catalogue labels, map, talkback title).
+- `tools/institution-audit.php` keeps the core free of institution names, domains and addresses (CI test).
+
+### Platform
+- **Institution Settings** (identity, contact, logo, footer, policies, navigation, social links,
+  homepage, time zone) — validated, XSS-safe, with config.php fallback.
+- **Themes:** token-based theme system with inheritance; five themes (Modern Academic, Minimal
+  Professional, Contemporary Library, Dark Mode, High Contrast Accessible); **Theme Manager** with
+  activate, administrator-only preview, colour/typeface/layout customisation, import/export, restore.
+  Visitor display choice (dark / high contrast) and system dark-mode support.
+- **Plugins:** manifest, version/dependency checks, review-before-enable, checksum tamper detection,
+  documented hooks; admin page.
+- **Events:** categories, in-person/online/hybrid, registration, recurrence, scheduled publishing,
+  cancellation, list/calendar/archive, search, iCalendar feed, schema.org data.
+- **Recycle bin** (events) with retention and purge tool.
+- Installer asks for time zone and theme and stores institution settings.
+
+### Editor
+- **CKEditor 4 removed; one Quill 2 editor for every rich-text field.** This covers guide boxes (Editable,
+  Card, Link List, Subject Specialist), records (description, notes, display note), FAQ and TalkBack
+  answers, video descriptions and staff biographies, including boxes added by AJAX.
+- Existing content is never stripped. HTML the visual editor cannot keep (tables, iframes, inline
+  styles, classes, comments …) opens in **HTML mode**. Nothing is rewritten until someone edits it.
+  Converting to visual is explicit and lists what would be removed. The PHP and JavaScript rules are
+  tested together on a fixture corpus and round-tripped through the real editor.
+- Clean output: nested `ul`/`ol`, `text-align` styles, no editor classes. Relative links and images are
+  kept. Links open in a new tab only on request.
+- Images need alt text or must be marked decorative. Image and file upload, also by dropping or pasting.
+  Uploads use `control/editor-upload.php`, which replaces `ckeditor/php/uploader.php`: staff session,
+  CSRF token, content-checked images, extension whitelist, no overwrite, logged.
+- Accessible: named toolbar buttons, `role=toolbar`, modal dialogs, labelled editable area. Tab leaves
+  the editor, so there is no keyboard trap.
+- *Institution Settings → Editing*: who may use HTML mode (everyone / administrators / nobody).
+- `tools/editor-content-report.php` lists stored content that opens in HTML mode, and why.
+- Removed: `ckeditor/` (2,742 files, 16 MB), `$CKBasePath`/`$CKPath`, the 4.7.2-jgu Quill pilot
+  scripts, flags, tests and migration tools. Uploaded `.txt` files can now be downloaded (they were
+  blocked by the site-wide `*.txt` rule).
+- FAQ, record, TalkBack and video forms: labels connected to their fields (axe-clean in all themes); with
+  `$wysiwyg_desc = 0` the HTML fields are escaped in their text areas as the editor does.
+
+### Recycle bin
+- Deleting a **guide, record, FAQ, video or TalkBack comment** moves it to *Admin → Recycle Bin* instead of
+  removing it for good. Everything the delete removes is kept (for a guide: tabs, sections, boxes,
+  editors, database listings; for a record: locations, guide listings and its uploaded files), found from
+  the delete code and the database's own cascading foreign keys.
+- Boxes removed in the guide editor (delete button, or dropped when the guide is saved) go to the bin too
+  and return to the same tab and column.
+- Restore is all-or-nothing: original IDs, addresses and links come back. A clash (ID or guide short form
+  taken meanwhile) changes nothing and says what to rename. Links to things deleted meanwhile are left
+  out and counted. Retention purge, permissions per content type plus the person who deleted the item,
+  audit log entries.
+- Tested on every supported schema: delete → restore leaves the whole database identical
+  (`tests/db/recycle-roundtrip-test.php`, 7 upstream versions on MySQL 8 and MariaDB). The browser
+  tests cover each content type through the normal staff pages.
+- Fixed while doing this: deleting an FAQ ended in a PHP 8 fatal error; new videos could not be saved
+  (invalid date); the TalkBack delete link was refused (it used GET after deletes became POST-only);
+  deleting a guide removed its links to shared boxes before checking permission; a refused record delete
+  still removed the record's uploaded files.
+
+### Guide builder accessibility
+- The guide builder passes the automated WCAG 2.2 AA checks in all five themes, also with a box open,
+  and is now part of the theme test matrix.
+- Tabs are proper tabs for screen readers (role and state on the links, arrow keys / Home / End). *Add a
+  tab*, *Collapse/Expand all boxes* and the new *Settings of the selected tab* are real buttons next to the
+  tab list instead of icons inside it.
+- Box controls (edit, delete) and section controls (move, delete) can be reached with Tab, have names
+  and work with Enter / Space. Box title and title-bar style fields are labelled. The rename-tab field no
+  longer shares its id with the new-tab field.
+- Drop zones, box settings and box metadata are readable in every theme.
+- **Move box** button on every box: a dialog moves the box up or down, or to the top or bottom of any
+  column of any section on any tab, without drag-and-drop. The guide is saved as after a drag, focus
+  returns to the moved box and the result is announced to screen readers.
+- The box drawer works with the keyboard: each box type is a button (Enter / Space adds the box at the
+  top of the first section and puts the cursor in it); the flyout trigger is a named button.
+- Sections: the section move handle opens a dialog (*Move up* / *Move down* on the tab).
+- Tabs: the tab-order list in the *Tabs* flyout has *Move up* / *Move down* buttons per tab; *Save Tab
+  Order* keeps the order, which is now also recorded in the guide's version history.
+- With this, everything in the guide builder that needed drag-and-drop also works with the keyboard.
+
+### Guide version history
+- Each save in the guide builder (and each box edit, tab or settings change) keeps a version of the guide:
+  tabs, sections, box placement and box content. Identical saves are not kept twice; the original is kept
+  before the first change. 50 versions per guide by default (`$sp_guide_versions_keep`).
+- *Version history* (link in the guide builder): who saved, when, size of the guide; **Compare with now**
+  lists tabs added/removed/reordered and boxes added/removed/moved/changed, with a word-level difference of
+  the text (formatting-only changes are named as such).
+- **Restore** puts the guide back as it was in that version. The state just before is kept first, so a
+  restore can be undone from the same list. Boxes that were added after the version go to the Recycle
+  Bin rather than being deleted. Audit log entry for every restore.
+- Only people who can edit the guide (its editors and administrators) can see, compare or restore its
+  versions.
+
+### Staff area: menu, Workspace, section pages, uploads in the Recycle Bin (reported in testing)
+- **Staff menu** is one bar with mega menus. Each section holds its administrator pages: Sources, Record
+  Settings, Workflow and Off-campus Access under **Records**; Manage Guides and Guide Collections under
+  **Guides**; FAQ Collections under **FAQs**. Admin keeps Site, People, Content and System. Every link
+  carries its permission; menus open on hover, or with the button next to each section (keyboard,
+  touch, screen readers; Escape closes); narrow screens get a Menu button. The **Display** choice and
+  the person's own menu (profile, *View public site*, log out) are in the same bar (the separate strip
+  above it is gone).
+- **Workspace** (`control/index.php`): greeting, *View public site*, section cards (only what the person
+  can open), account, create shortcuts, recent activity, guide views. **Page background** works again,
+  with four backgrounds built from the theme colours.
+- **Section home pages** (Records, Guides, FAQs, TalkBack, Videos, Admin) share a page head with the main
+  actions and a consistent panel style; Admin home shows the same groups as the Admin menu.
+- **Guide statistics** (`control/guides/stats.php`): figures, views per guide with bars, tab and link
+  clicks; explains how to switch them on when off; all values escaped (SP-SEC-009).
+- **Uploads** deleted in Guides → Manage Files go to the **Recycle Bin** and can be restored.
+- **Link Checker** explains a missing PHP cURL extension instead of showing a blank page; no cookie
+  file in the public folder.
+- The default staff photo is a neutral silhouette (it was a university logo).
+
+### Guide builder: saving and layout fixes (reported in testing)
+- **Save button was out of sight**: the guide bar (title, *Save changes*, view / history links) was drawn
+  below the whole guide. It now sits at the top, under the staff menu, and stays there while scrolling.
+- **Save state always shown**: *Save changes* when something is not saved, *All changes saved* otherwise;
+  a failed save says so and stays unsaved; leaving the page with unsaved changes asks first; Ctrl+S / Cmd+S
+  saves. New tabs are saved straight away, like renamed or deleted ones (they were lost on leaving).
+  Box content is saved with the button (KNOWN-ISSUES KI-008).
+- **Data-loss fixes**: changing a setting of a new box before the first save made the whole save fail
+  (nothing was saved); the settings of new boxes were dropped on their first save.
+- **Add section after a save** works again: the page now takes over the new tab and section ids after
+  each save (this had been switched off, so the request failed silently).
+- **Staff menu** is shown by default in the guide builder; the menu button hides it (remembered per
+  browser) and is a real button.
+- Keyboard: box settings close / remove, the collapse arrow of each box, and "create a new guide from
+  tabs" (add / remove buttons); the closed guide tools flyout is no longer in the tab order; focusing a
+  section selects it for layouts.
+- Contrast fixes on the guide bar, the tools flyout and the box drawer (light and dark).
+- Box title styles: neutral *Regular heading* / *Alternative heading* (`ts-regular`, `ts-alternative`),
+  shown by name and styled by every theme; the old University of Miami class names still work. The
+  article-search box defaults to "Article Search".
+- `fetch_tab_ids.php` / `fetch_section_ids_by_subject_id.php` only answer for guides the person may edit.
+
+### Clean-up
+- The theme stylesheet's URL version is a hash of what the stylesheet is made from (theme, `theme.*`
+  settings, theme manifests, release) instead of the generated stylesheet: about 0.02 ms instead of
+  0.22 ms per page view (KNOWN-ISSUES KI-004, closed).
+- Removed the unused `uploader2()` function (SP-DEF-013).
+
+### Documentation
+- `docs/VERIFICATION-CHECKLISTS.md`: step-by-step checks for the staging upgrade, screen readers, single
+  sign-on, outgoing email, Nginx, browsers and approving visual baselines.
+
+### Public site and accessibility
+- New semantic header/footer (landmarks, skip link, responsive disclosure menu, one `h1`), themed
+  404 page with real 404 status, missing guides no longer "soft 404".
+- WCAG 2.2 AA: axe-core reports no violations on every tested page in all five themes at three viewport
+  widths; keyboard/focus/reflow/reduced-motion tests. Manual screen-reader testing still to do.
+- Fixed: "Databases by subject" list always empty; 4.7.x design-system CSS/JS never loaded (404).
+
+### Development
+- Composer PSR-4 autoloading; dev tools (PHPUnit, PHPStan, PHPCS) outside the shipped vendor folder;
+  PHPUnit suite, PHPStan level 6 on the platform layer, ESLint, Playwright + axe suites;
+  release script with SHA-256 checksums and CycloneDX SBOM.
+
+## JGU Build 81 — Release candidate / direct Link List handler lifecycle
+
+- Make nine directly bound Link List handlers idempotent across repeated AJAX initialization.
+- Add static regression and a production acceptance / rollback checklist.
+- Not certified for production without deployed-environment evidence.
+
+## JGU Build 80 — Link List delegated handler lifecycle
+
+- Prevent duplicate delegated Link List click handlers on repeated AJAX initialization using selector-scoped `click.jguLinkList` off/on registration.
+- Add regression test and staging acceptance checklist.
+
+## JGU Build 79 — Link List active editor to source transition
+
+- Prioritize explicit Record HTML-source mode even when a live CKEditor instance exists.
+- Synchronize and destroy the existing CKEditor before exposing the textarea; fail closed on teardown errors.
+- Retain CKEditor reuse in legacy mode and the existing Quill pilot behavior.
+- Add static regression and staging acceptance notes.
+
+## JGU Build 78 — Link List context Quill fallback visibility
+
+- Reveal hidden parent container and original textarea if Link List Quill context mounting throws.
+- Reveal original textarea if the opt-in Quill context pilot lacks its vendor or bridge and no legacy editor is active.
+- Add regression test and staging acceptance checklist.
+
+## JGU Build 77 — Subject Specialist source-mode precedence
+
+- Render the Subject Specialist HTML-source textarea without CKEditor PHP initialization when explicitly enabled.
+- Give explicit source mode priority over the empty-description Quill pilot; retain CKEditor fallback for legacy content.
+- Add regression test and staging acceptance documentation.
+
+## JGU Build 76 — Lazy CKEditor PHP wrapper loading
+
+- Load the CKEditor PHP wrapper only in legacy fallback branches for Basic, Link List context, and Card.
+- Retain legacy toolbars, upload URLs, HTML-source and Quill pilots.
+- Add static regression checks and staging acceptance checklist.
+
+## JGU Build 73 — Guide pilot integrity and Link List source fallback
+
+- Fail-closed, nonduplicated verified Quill pilot flags for Guide Record, Basic, and Link List.
+- Remove Link List inline pilot flag override.
+- Keep Link List context source textarea visible after initialization.
+- Add static regression test and staging acceptance notes.
+
+## JGU Build 72 — CKEditor dependency audit and removal gate
+
+- Added deterministic first-party CKEditor dependency inventory and optional zero-reference CI gate.
+- Standardized guarded Link List record CKEditor initialization to `window.CKEDITOR.replace`.
+- Added regression test and staging checklist; no editor removed.
+
+## JGU Build 71 — Link List editor independence
+
+- Fixed context HTML-source flag inadvertently suppressing record-description editor initialization.
+- Added regression test and staging acceptance checklist.
+
+## JGU Build 70 (staging)
+- Opt-in CKEditor-free Link List context HTML source mode; retain existing placement and save paths.
+- Flag: `JGU_LINKLIST_CONTEXT_HTML_SOURCE=1`.
+
+## JGU Build 69 — Record HTML-source mode
+
+- Added opt-in CKEditor-free source textareas for Record description, internal notes, and location display notes.
+- Preserved existing field names and server-side save filtering; no database migration.
+- Retained CKEditor rollback path.
+
+## Build 68 — Staff biography HTML-source fallback
+
+- Added opt-in lossless HTML-source textarea for Staff and StaffBrief biography fields.
+- Corrected StaffBrief non-WYSIWYG field name to `bio`.
+- Retained existing Staff Quill and legacy CKEditor paths.
+
+## JGU Build 64 — Card historical HTML-source editor
+
+- Opt-in CKEditor-free Card editing for existing markup, preserving image attributes and HTML source.
+- Save path reads the source textarea directly; empty Card Quill upload remains unchanged.
+
+## JGU Build 63 - Specialist source editing
+
+- Opt-in lossless HTML source mode for Subject Specialist descriptions.
+- Preserve original textarea and existing save adapter.
+- Keep empty Specialist Quill pilot intact.
+
+## JGU Build 62 - Link List record description source mode
+
+- Opt-in lossless HTML source fallback for Link List record descriptions.
+- Keep original textarea visible if rich editor is unavailable.
+- Preserve existing save/read/clear adapter path.
+
+## Build 60 - Guide/pluslet Quill integration hardening
+
+# Build 60 - Guide and pluslet editor migration hardening
+
+This release fixes three actual integration defects in the Guide editing path:
+
+1. The Guide page now checks for **Basic** and **Link List** pilot flags when deciding whether to load locally verified Quill assets. Previously, enabling those flags alone could leave their editor without Quill assets.
+2. The global `JGU_QUILL_RECORD_PILOT` browser flag now reflects its own server environment variable, rather than being silently set to true whenever any unrelated guide Quill pilot is enabled. This prevents accidental activation of the record-description pilot.
+3. Basic pluslet save logic reads the original textarea if the Quill candidate has not mounted, rather than serializing the pluslet's surrounding HTML. Existing mounted Quill and CKEditor instances retain their editor-reader save path.
+4. Legacy CKEditor drag/drop dialogs are guarded against missing instances after AJAX transitions.
+
+## Remaining migration work
+
+**CKEditor has not been fully removed.** Historical rich HTML, Card, Link List and Subject Specialist legacy flows still have CKEditor dependencies. The Quill document model does not guarantee a lossless round trip for arbitrary historical HTML, tables, custom widgets or embeds. Do not delete the `ckeditor/` directory or switch off CKEditor globally until the corresponding workflows have verified import, editing, saving and reopening in a real browser and staging database.
+
+## Staging checks
+
+Set flags separately as appropriate (`JGU_QUILL_RECORD_PILOT`, `JGU_QUILL_BASIC_PILOT`, `JGU_QUILL_LINKLIST_PILOT`). Confirm locally verified Quill assets load, edit and save Basic pluslets, create and reopen Link Lists, and check no unexpected record editor activation. Check both AJAX and full-page reload paths. Back up the database first. Disable flags to roll back.
+
+## JGU Build 59 — Video and Talkback Quill opt-in pilots
+
+- Added Quill to plain-text Video descriptions and Talkback answers behind separate environment flags.
+- Preserved CKEditor for rich HTML, local asset integrity checks and textarea fallback.
+- Added static tests and staging guidance.
+
+## JGU Build 58 — Staff biography Quill opt-in pilot
+
+- Plain-text staff biographies use locally bundled Quill behind `JGU_QUILL_STAFF_BIO_PILOT=1`.
+- Rich HTML remains in CKEditor; asset-integrity validation and textarea fallback remain.
+- Corrected non-WYSIWYG biography form field name and value.
+- Added source-level test and deployment guidance.
+
+## JGU Build 57 — FAQ Quill pilot
+- Opt-in plain-text FAQ answer Quill integration with asset integrity verification and historical HTML CKEditor fallback.
+- FAQ pilot regression assertions and staging documentation.
+
+## JGU Build 56 — Existing plain-text record eligibility safety
+
+- Shared conservative eligibility check for existing plain-text record descriptions and Quill bridge.
+- Reject incomplete markup-like content from implicit Quill import; retain CKEditor fallback.
+- Add regression tests and staging deployment notes.
+
+
+## JGU Build 55 — Quill migration release gate
+
+Added migration tooling and documentation; existing CKEditor fallback retained to prevent historical HTML loss.
+
+
+## JGU Build 54 — Quill migration compatibility preflight
+
+Added migration tooling and documentation; existing CKEditor fallback retained to prevent historical HTML loss.
+
+
+## JGU Build 53 — Quill migration dependency gate
+
+Added migration tooling and documentation; existing CKEditor fallback retained to prevent historical HTML loss.
+
+## JGU Build 52 — manual image quarantine CLI
+- Explicit manifest-only quarantine and restoration; dry-run default; no web mutation or purge.
+- Private audit JSONL and locking, strict paths, no-overwrite protection.
+- Staging-only, requires backup and manual verification.
+
+## JGU Build 51 — restricted image review
+- Opt-in admin-only read-only report viewer; private report storage, strict path validation, safe HTML output, access audit logging.
+- No cleanup or quarantine mutations.
+
+## JGU Build 50 — offline image lifecycle review
+- Added CLI-only, read-only static HTML report for inventory and candidate reconciliation.
+- Escapes paths, validates report formats and limits input size; no network scripts or mutation controls.
+- No production web admin dashboard, quarantine, or deletion in this release.
+
+## JGU Build 48 — Read-only image lifecycle review and authorization preflight
+- Added CLI-only dry-run orphan candidate inventory, with age and naming restrictions and no deletion.
+- Added lifecycle fixture tests and static upload authorization guard checks.
+- Documented browser/DB acceptance tasks and limits of incomplete reference exports.
+
+## JGU Build 47 — Image upload hardening
+- Validated upload metadata and dimensions via tested pure policy helpers.
+- Full-email-derived upload directories prevent local-part collisions.
+- Cleanup on finalization failure and post-move verification.
+- Staging acceptance checklist in JGU-4747-IMAGE-UPLOAD-HARDENING.md.
+
+## JGU Build 46 — Card Image upload flow regression harness (staging)
+
+- Added simulated upload/insert/save integration test with negative cases.
+- Fail closed when upload URL or CSRF configuration is missing.
+- Require JSON response content type from image upload endpoint.
+- Added mandatory real-browser and database staging acceptance checklist.
+
+## JGU Build 45 - Card Image alternative text persistence (staging)
+
+- Registered an accessible Quill image blot that stores image source and alternative text together in Delta values.
+- Image insertion now uses the structured embed rather than post-insertion DOM mutation.
+- Added format validation tests and staging documentation.
+
+## JGU Build 44 - Card Image Quill upload pilot (staging)
+
+- Added empty-card-only Quill integration, authenticated upload UI, CSRF submission, alternative-text entry, and editor save sync.
+- Existing Card Image HTML remains on CKEditor. Known Quill image alt persistence limitation; see JGU-4744-CARD-IMAGE-QUILL-PILOT.md.
+
+## JGU Build 43 — Opt-in Quill image upload endpoint
+
+- Added authenticated, CSRF-protected, restricted image upload JSON endpoint (disabled by default).
+- Retained Card Image CKEditor while Quill image handler and accessibility workflow remain pending.
+
+## JGU Build 42 — Card Image editor safety preflight
+
+- Context-escaped Card editor HTML and form values; handled missing metadata keys.
+- Added accessible Card editor textarea label.
+- Documented image-upload security and accessibility prerequisites; retained CKEditor for Card Image.
+
+## JGU Build 41 — Subject Specialist empty-description Quill pilot
+
+- Added opt-in `JGU_QUILL_SPECIALIST_PILOT` for genuinely empty Subject Specialist descriptions.
+- Added dynamic AJAX mounting and CKEditor fallback for existing content.
+- Preserved Card Image CKEditor until image-upload feature parity is available.
+
+## JGU Build 40 — Existing Basic guide links pilot
+
+- Added independent opt-in link eligibility for existing Basic content, restricted to explicit HTTP(S)/mailto anchors with a single href.
+- Rejects extra link attributes, relative URLs, disallowed schemes and malformed nesting.
+- Existing complex markup remains on CKEditor; original HTML preserved until editing.
+- Added PHP fixture tests and rollback instructions.
+
+## JGU Build 39 — Conservative existing rich-HTML Basic pilot
+
+- Added opt-in `JGU_QUILL_BASIC_RICH_PILOT` for a narrow, balanced, attribute-free HTML subset in existing Basic boxes.
+- Historical links, images, tables, styles and other complex HTML remain in CKEditor.
+- Preserves original HTML until user edit; no database migration.
+- Added eligibility tests and staging rollback instructions.
+
+## JGU Build 38
+- Reclaim disconnected Quill editors during AJAX Basic box replacement.
+- Prevent stale editor IDs from blocking remount after DOM updates.
+- Add lifecycle static checks and staging acceptance checklist.
+- Existing rich HTML remains on CKEditor pending tested migration.
+
+## JGU Build 37
+- Extend opt-in Basic Quill pilot to existing plain-text boxes; keep HTML boxes on CKEditor.
+- Escape preloaded textarea content and add client-side markup guard.
+- Add staging migration notes and regression checks.
+
+## JGU Build 36 — Basic guide Quill pilot (staging)
+
+- Opt-in Quill for newly added, empty Basic guide pluslets only.
+- Dynamic initialization after AJAX DOM insertion, with textarea fallback.
+- Keep CKEditor for existing Basic content and avoid unreviewed HTML conversion.
+- Added staging validation checklist.
+
+## JGU Build 35 — Link List context Quill pilot (staging)
+
+- Add explicitly opt-in Quill initialization for empty Link List context editors.
+- Preserve CKEditor for existing pluslets and historical HTML.
+- Guard legacy CKEditor instance lookup when pilot is active.
+- Retain plain textarea on Quill initialization failure.
+
+## JGU Build 34 (staging)
+- Added explicit sanitized-HTML Quill write adapter; fails closed without a Quill instance.
+- Added sanitized-import regression test and deployment documentation.
+- No expanded Quill activation or full migration is claimed.
+
+## JGU Build 33 — Quill-aware guide save routing
+
+- Basic pluslet save no longer depends on the CKEditor global when a Quill editor is active.
+- Subject Specialist and Card saves use the shared editor reader.
+- Added save-routing regression checks.
+
+## JGU Build 31 — Quill asset integrity gating
+- Require exact SHA-256 matching local manifest before loading pilot Quill assets.
+- Vendor installer generates manifest and checker validates it.
+- Missing/mismatched assets fail closed to CKEditor.
+
+# Changelog
+
 All notable changes to SubjectsPlus are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 History up to the original 4.6.0 code base (July 2021) is in [docs/history/CHANGELOG-upstream.md](docs/history/CHANGELOG-upstream.md).
@@ -269,3 +778,59 @@ releases are folded into 4.6.0.
 [4.7.0]: https://github.com/abidfakhrealam/SubjectsPlus/releases/tag/v4.7.0
 [4.6.1]: https://github.com/abidfakhrealam/SubjectsPlus/releases/tag/v4.6.1
 [4.6.0]: https://github.com/abidfakhrealam/SubjectsPlus/releases/tag/v4.6.0
+
+## JGU Build 23
+Quill bridge content-preservation guard: defer source textarea writes until deliberate edits; see JGU-4723-QUILL-CONTENT-PRESERVATION.md.
+
+## JGU Build 24
+Added shared Quill/CKEditor HTML read adapter and regression tests; see JGU-4724-EDITOR-ADAPTER.md.
+
+## JGU Build 25
+Activated the shared editor reader on the guide administration page; added load-order regression test. See JGU-4725-EDITOR-LOADING.md.
+
+## JGU Build 26
+- Route Link List description and new-record description HTML reads through the shared editor adapter.
+- Add Link List reader integration regression test.
+- CKEditor remains active; Quill 2 assets and full browser/database verification are outstanding.
+
+## JGU Build 27
+- Add shared `JGUEditorReader.clear(name)` supporting Quill and CKEditor.
+- Migrate Link List record-description reset to the shared adapter.
+- Add clear/reset regression tests; CKEditor remains active.
+
+## JGU Build 28
+- Harden dynamic Link List record-editor remount and missing-editor handling.
+- Generate machine-readable CKEditor migration inventory for remaining work.
+- Staging only; full Quill migration not complete.
+
+## JGU Build 29
+- Release Quill editors within pluslets before AJAX DOM replacement; add teardown regression guard.
+
+## JGU Build 32
+- Bundled user-supplied local Quill browser JS and Snow CSS, with SHA-256 integrity manifest; opt-in pilot activation remains unchanged.
+
+## JGU Build 49
+- Added read-only CLI MySQL image-reference inventory with explicit partial-scan status; no cleanup or dashboard.
+
+## JGU Build 61
+- Opt-in lossless HTML-source fallback for historical Basic pluslets; AJAX save reads source textarea.
+
+Build 65: Lossless source-mode textarea support in shared editor reader, with regression tests.
+
+## JGU Build 66
+- Decoupled Basic and Link List Quill pilots from Record pilot flag.
+- Published dedicated feature flags to guide JavaScript.
+- Added independent pilot flag regression test.
+
+## JGU Build 67
+- Added opt-in historical HTML source editing for FAQ, Video, and TalkBack fields, retaining existing form submission names.
+- Preserved Quill plain-text eligibility and CKEditor fallback when source mode disabled.
+- Added static regression tests.
+
+## JGU Build 74
+- Explicit Link List Record HTML-source mode now takes precedence over the plain-text Quill pilot.
+- Added regression test for source-mode ordering.
+
+## JGU Build 75
+- Guarded CKEditor instance teardown in Guide AJAX pluslet replacement; stale instances cannot abort DOM replacement.
+- Added regression test and staging acceptance instructions.

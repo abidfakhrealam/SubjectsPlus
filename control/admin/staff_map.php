@@ -279,9 +279,9 @@ print "
       // If $mapbox_home_coords is set and not empty, split it on comma
       $mapbox_home_coords = preg_split("/,/", $mapbox_home_coords);
     } else {
-      // If $mapbox_home_coords isn't set or is an empty string, substitute UM coords as default
-      $mapbox_home_coords = [25.721266,-80.278496];
-      print " alert(`Home coordinates not set; using default home coordinates for University of Miami (25.721266, -80.278496).\n\nYou can change this setting on the Admin > Config Site > API page.`) ";
+      // not configured: show the whole world and tell the administrator where to set it
+      $mapbox_home_coords = [20, 0];
+      print " alert(`Home coordinates are not set, so the map shows the whole world.\n\nSet them on the Admin > Config Site > API page.`) ";
     };
 
   ?>
@@ -292,7 +292,7 @@ print "
   
   if(!homeCoords.length){
     // Backstop in case above PHP validations somehow don't work to check for valid home coords
-    alert(`Home coordinates not set; using default home coordinates for University of Miami (25.721266, -80.278496).\n\nYou can change this setting on the Admin > Config Site > API page.`);
+    alert(`Home coordinates are not set. Set them on the Admin > Config Site > API page.`);
   };
 
   const map = new mapboxgl.Map({

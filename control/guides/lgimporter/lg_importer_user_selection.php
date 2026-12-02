@@ -16,7 +16,7 @@ include('../../includes/header.php');
 use SubjectsPlus\Control\Querier;
 use SubjectsPlus\Control\LGImport;
 use SubjectsPlus\Control\Logger;
-use RichterLibrary\Helpers\CatalogMigrator;
+use SubjectsPlus\Control\Import\LinkRewriter;
 
 ?>
 
@@ -38,7 +38,7 @@ use RichterLibrary\Helpers\CatalogMigrator;
 
 $db = new Querier;
 $log = new Logger;
-$cm = new CatalogMigrator;
+$cm = sp_apply_filters( 'lgimport.link_rewriter', new \SubjectsPlus\Control\Import\NullLinkRewriter() ); // institution-specific link rules come from plugins
 
 
 if ( ( $sp_lg_missing = LGImport::missingMessage() ) !== '' ) { // 4.7.1: friendly message instead of HTTP 500

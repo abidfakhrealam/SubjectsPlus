@@ -8,7 +8,7 @@
 namespace SubjectsPlus\Control;
 
 
-use RichterLibrary\Helpers\CatalogMigrator;
+use SubjectsPlus\Control\Import\LinkRewriter;
 
 // HTMLPurifier is autoloaded by Composer (the old path here was also missing a slash)
 
@@ -42,7 +42,7 @@ class LGImport
         return '';
     }
 
-    public function __construct($lib_guides_xml_path, Logger $log, Querier $db, CatalogMigrator $cm)
+    public function __construct($lib_guides_xml_path, Logger $log, Querier $db, LinkRewriter $cm)
     {
         $msg = self::missingMessage($lib_guides_xml_path);
         if ($msg !== '') {
@@ -450,34 +450,32 @@ WHERE location.location_id = " . $record[0]['location_id']);
 
         global $AssetPath;
 
-        // Download the image with CURL
+        // Download the image (SSRF hardening, 4.8.1): http(s) only, public addresses only, at most 10 MB,
+        // and only real images are kept. It used to fetch any URL in the export with any curl protocol
+        // (file://, gopher://, internal hosts) and save the response under a name taken from the URL.
+        $original = $url;
+        $data = sp_http_get((string) $url, 10485760, 15);
+        $info = ($data === false || $data === '') ? false : @getimagesizefromstring($data);
+        $ext  = array(IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif', IMAGETYPE_WEBP => 'webp');
+        if (!$info || !isset($ext[$info[2]])) {
+            return $original; // keep the original link rather than storing something that is not an image
+        }
 
-        $ch = curl_init();
-        $timeout = 5;
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
-        $data = curl_exec($ch);
-        curl_close($ch);
-
-        // Create a path for the iamge
-        $dir_name = dirname(dirname(dirname(dirname(__FILE__)))) . "/assets/images/" . $this->_guide_id . "/";
+        // Create a path for the image
+        $dir_name = dirname(dirname(dirname(dirname(__FILE__)))) . "/assets/images/" . (int) $this->_guide_id . "/";
 
         // Make the guide's asset directory if needed
         if (!is_dir($dir_name)) {
-            mkdir($dir_name, 0777, true);
+            mkdir($dir_name, 0755, true);
         }
 
-
-        // Write the file
-        $file_name = substr($url, strrpos($url, '/') + 1);
-        $file = fopen($dir_name . $file_name, 'w+');
-        fwrite($file, $data);
-        fclose($file);
-
+        // Write the file: a safe name with the extension of the real image type (never .php, .html, .svg …)
+        $base = sp_safe_filename(pathinfo((string) parse_url((string) $url, PHP_URL_PATH), PATHINFO_FILENAME));
+        $file_name = ($base !== '' ? substr($base, 0, 80) : 'image-' . substr(sha1((string) $url), 0, 12)) . '.' . $ext[$info[2]];
+        file_put_contents($dir_name . $file_name, $data);
 
         // Return the new URL
-        $img_path = $AssetPath . "/images/" . $this->_guide_id . "/" . $file_name;
+        $img_path = $AssetPath . "/images/" . (int) $this->_guide_id . "/" . $file_name;
 
         $this->log->importLog($img_path);
 

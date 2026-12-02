@@ -42,7 +42,8 @@ class Video {
         $this->_source = $_POST["source"];
         $this->_foreign_id = $_POST["foreign_id"];
         $this->_duration = $_POST["duration"];
-        $this->_date = $_POST["date"];
+        // DATE column: an empty or non-ISO value made the INSERT fail on strict SQL servers (4.8)
+        $this->_date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_POST["date"] ?? '')) ? $_POST["date"] : date("Y-m-d");
         $this->_display = $_POST["display"];
         $this->_vtags = $_POST["vtags"];
 
@@ -91,8 +92,6 @@ class Video {
   public function outputForm($wintype="") {
 
     global $wysiwyg_desc;
-    global $CKPath;
-    global $CKBasePath;
     global $IconPath;
     global $AssetPath;
     global $guide_types;
@@ -123,24 +122,14 @@ class Video {
       <div class=\"pluslet_body\">
 
 <label for=\"title\">" . _("Title") . "</label>
-<textarea name=\"title\" rows=\"2\" cols=\"50\">" . stripslashes((string) $this->_title) . "</textarea>
+<textarea name=\"title\" id=\"title\" rows=\"2\" cols=\"50\">" . stripslashes((string) $this->_title) . "</textarea>
 
 <label for=\"description\">" . _("Description") . "</label>";
 
     if ($wysiwyg_desc == 1) {
-		include($CKPath);
-    	global $BaseURL;
-
-    	$oCKeditor = new CKEditor($CKBasePath);
-    	$oCKeditor->timestamp = time();
-    	$config['toolbar'] = 'Basic';// Default shows a much larger set of toolbar options
-    	$config['height'] = '100';
-    	$config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-    	echo $oCKeditor->editor('description', $this->_description, $config);
-		echo "<br />";
+      echo \SubjectsPlus\Core\Editor::render('description', (string) $this->_description, 'basic', array('label' => _("Description"), 'height' => 140));
     } else {
-      echo "<textarea name=\"description\" rows=\"4\" cols=\"70\">" . stripslashes((string) $this->_description) . "</textarea>";
+      echo "<textarea name=\"description\" id=\"description\" rows=\"4\" cols=\"70\">" . htmlspecialchars(stripslashes((string) $this->_description), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</textarea>";
     }
 
     // Generate our dropdown
@@ -152,10 +141,10 @@ class Video {
 $guide_string
 
 <label for=\"foreign_id\">" . _("Foreign ID") . "</label>
-<input name=\"foreign_id\" value=\"" . stripslashes((string) $this->_foreign_id) . "\" size=\"15\" />
+<input name=\"foreign_id\" id=\"foreign_id\" value=\"" . stripslashes((string) $this->_foreign_id) . "\" size=\"15\" />
   <span class=\"smaller\">* " . ("Enter the embed code id for youtube or vimeo") . "</span><br />
 <label for=\"duration\">" . _("Duration in seconds") . "</label>
-<input name=\"duration\" value=\"" . stripslashes((string) $this->_duration) . "\" size=\"5\" />
+<input name=\"duration\" id=\"duration\" value=\"" . stripslashes((string) $this->_duration) . "\" size=\"5\" />
 <br />";
 
 /////////////////////
@@ -189,16 +178,16 @@ $guide_string
 // Is Live
 ////////////////////
 
-    $is_live = "<label for=\"display\">" . _("Live?") . "</label>
-<input name=\"display\" type=\"radio\" value=\"1\"";
+    $is_live = "<fieldset class=\"sp-radio-group\"><legend>" . _("Live?") . "</legend>
+<label><input name=\"display\" type=\"radio\" value=\"1\"";
     if ($this->_display == 1) {
       $is_live .= " checked=\"checked\"";
     }
-    $is_live .= " /> " . _("Yes") . " &nbsp;&nbsp;&nbsp; <input name=\"display\" type=\"radio\" value=\"0\"";
+    $is_live .= " /> " . _("Yes") . "</label> &nbsp;&nbsp;&nbsp; <label><input name=\"display\" type=\"radio\" value=\"0\"";
     if ($this->_display == 0) {
       $is_live .= " checked=\"checked\"";
     }
-    $is_live .= " /> " . _("No") . "
+    $is_live .= " /> " . _("No") . "</label></fieldset>
 <br class=\"clear-both\" /><br />";
 
 
@@ -242,7 +231,7 @@ print "<div class=\"pure-u-1-3\">
     // if a) it's not a new record, and  b) we're an admin or c) we are listed as a librarian for this guide, show delete button
     if ($this->_video_id != "") {
       if ($_SESSION["admin"] == "1" || $_SESSION["eresource_mgr"] == "1") {
-        echo "<input type=\"submit\" name=\"delete_record\" class=\"button pure-button delete_button pure-button-warning\" value=\"" . _("Delete Forever!") . "\">";
+        echo "<input type=\"submit\" name=\"delete_record\" class=\"button pure-button delete_button pure-button-warning\" value=\"" . _("Move to Recycle Bin") . "\">";
       }
     }
 
@@ -254,7 +243,7 @@ print "<div class=\"pure-u-1-3\">
       </div>
       <div class=\"pluslet_body\">
             <label for=\"date\">" . _("Create Date") . "</label>
-            <input type=date name=\"date\" min=2010-09-08 value=\"" . $this->_date . "\" />
+            <input type=date name=\"date\" id=\"date\" min=2010-09-08 value=\"" . $this->_date . "\" />
             $is_live
             </div></div>
             </form>";
@@ -274,7 +263,9 @@ print "<div class=\"pure-u-1-3\">
     // Delete the records from video table
     $q = "DELETE FROM video WHERE video_id = '" . $this->_video_id . "'";
 
+    $recycled = \SubjectsPlus\Core\RecycleSnapshot::capture('video', (int) $this->_video_id, strip_tags(html_entity_decode((string) $this->_title, ENT_QUOTES, 'UTF-8')));
     $delete_result = $db->exec($q);
+    \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
 
     $this->_debug = "<p>Del query: $q";
 
@@ -283,9 +274,9 @@ print "<div class=\"pure-u-1-3\">
 
       // message
       if (isset($_GET["wintype"]) && $_GET["wintype"] == "pop") {
-        $this->_message = _("Thy will be done.  Offending video metadata deleted.  Close window to continue.");
+        $this->_message = ($recycled ? _("Video moved to the Recycle Bin (Admin → Recycle Bin).  Close window to continue.") : _("Video deleted.  Close window to continue."));
       } else {
-        $this->_message = _("Thy will be done.  Offending video metadata deleted.");
+        $this->_message = ($recycled ? _("Video moved to the Recycle Bin (Admin → Recycle Bin).") : _("Video deleted."));
       }
 
       // /////////////////////
@@ -311,7 +302,7 @@ print "<div class=\"pure-u-1-3\">
       $db = new Querier;
 
       if (empty($this->_date)){
-          $this->_date = date("m/d/y");
+          $this->_date = date("Y-m-d");
       }
 
     $qInsertVid = "INSERT INTO video (title, description, source, foreign_id, duration, date, display, vtags) VALUES (" .

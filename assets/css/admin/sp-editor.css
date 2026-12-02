@@ -1,0 +1,56 @@
+/* SubjectsPlus editor (Quill 2): colours follow the active theme's design tokens. */
+.sp-editor-field { margin: 0 0 1em; max-width: 100%; }
+.sp-editor-ui { border: 1px solid var(--sp-color-border, #8a8a8a); border-radius: var(--sp-radius, 4px); background: var(--sp-color-surface, #fff); color: var(--sp-color-text, #1a1a1a); }
+.sp-editor-ui .ql-toolbar.ql-snow, .sp-editor-ui .ql-container.ql-snow { border: 0; }
+.sp-editor-ui .ql-toolbar.ql-snow { border-bottom: 1px solid var(--sp-color-border, #8a8a8a); background: var(--sp-color-surface-alt, #f4f4f4); }
+.sp-editor-ui .ql-container { font-family: var(--sp-font-body, inherit); font-size: 1rem; }
+.sp-editor-ui .ql-editor { line-height: var(--sp-line-height, 1.5); color: var(--sp-color-text, #1a1a1a); resize: vertical; overflow: auto; }
+.sp-editor-ui .ql-editor a { color: var(--sp-color-link, #0b57a4); }
+.sp-editor-ui .ql-editor.ql-blank::before { color: var(--sp-color-muted, #595959); font-style: normal; }
+.sp-editor-ui .ql-snow .ql-stroke, .sp-editor-ui .ql-snow .ql-stroke-miter { stroke: currentColor; }
+.sp-editor-ui .ql-snow .ql-fill, .sp-editor-ui .ql-snow .ql-stroke.ql-fill { fill: currentColor; }
+.sp-editor-ui .ql-snow .ql-picker, .sp-editor-ui .ql-snow.ql-toolbar button { color: var(--sp-color-text, #1a1a1a); }
+.sp-editor-ui .ql-snow.ql-toolbar button:hover, .sp-editor-ui .ql-snow.ql-toolbar button:focus-visible,
+.sp-editor-ui .ql-snow.ql-toolbar button.ql-active, .sp-editor-ui .ql-snow .ql-picker-label:hover,
+.sp-editor-ui .ql-snow .ql-picker-label.ql-active, .sp-editor-ui .ql-snow .ql-picker-item:hover,
+.sp-editor-ui .ql-snow .ql-picker-item.ql-selected { color: var(--sp-color-link, #0b57a4); }
+.sp-editor-ui .ql-snow.ql-toolbar button:focus-visible, .sp-editor-ui .ql-snow .ql-picker-label:focus-visible,
+.sp-editor-ui .ql-snow .ql-picker-item:focus-visible, .sp-editor-modebar button:focus-visible {
+	outline: var(--sp-focus-width, 3px) solid var(--sp-color-focus, #1a5fb4); outline-offset: 1px; }
+.sp-editor-ui .ql-snow .ql-picker-options { background: var(--sp-color-surface, #fff); border-color: var(--sp-color-border, #8a8a8a); }
+.sp-editor-ui .ql-snow.ql-toolbar button.ql-spfile svg { width: 18px; height: 18px; }
+/* Quill's own link tooltip (shown when a link is clicked) */
+.sp-editor-ui .ql-snow .ql-tooltip { background: var(--sp-color-surface, #fff); color: var(--sp-color-text, #1a1a1a); border-color: var(--sp-color-border, #8a8a8a); z-index: 5; }
+.sp-editor-ui .ql-snow .ql-tooltip input[type=text] { background: var(--sp-color-bg, #fff); color: var(--sp-color-text, #1a1a1a); }
+.sp-editor-ui .ql-snow .ql-tooltip a { color: var(--sp-color-link, #0b57a4); }
+
+.sp-editor-modebar { display: flex; justify-content: flex-end; gap: 0; padding: 4px 6px; border-bottom: 1px solid var(--sp-color-border, #8a8a8a); }
+.sp-editor-modebar button { font: inherit; font-size: .85rem; padding: 2px 10px; border: 1px solid var(--sp-color-border, #8a8a8a); background: var(--sp-color-surface, #fff); color: var(--sp-color-text, #1a1a1a); cursor: pointer; }
+.sp-editor-modebar button:first-child { border-radius: var(--sp-radius, 4px) 0 0 var(--sp-radius, 4px); }
+.sp-editor-modebar button:last-child { border-radius: 0 var(--sp-radius, 4px) var(--sp-radius, 4px) 0; border-left: 0; }
+.sp-editor-modebar button[aria-pressed="true"] { background: var(--sp-color-primary, #1a4f8b); color: var(--sp-color-on-primary, #fff); border-color: var(--sp-color-primary, #1a4f8b); }
+.sp-editor-modebar button:disabled { cursor: not-allowed; opacity: .75; }
+
+textarea.sp-editor { width: 100%; box-sizing: border-box; }
+.sp-editor-ui textarea.sp-editor-source { display: block; border: 0; border-radius: 0; margin: 0; padding: 10px 12px; min-height: 12em;
+	font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: .875rem; line-height: 1.45;
+	background: var(--sp-color-surface, #fff); color: var(--sp-color-text, #1a1a1a); resize: vertical; }
+.sp-editor-ui textarea[hidden] { display: none !important; }
+.sp-editor-hint { margin: 0; padding: 2px 12px 4px; font-size: .8rem; color: var(--sp-color-muted, #595959); }
+.sp-editor-hint[hidden] { display: none; }
+.sp-editor-msg:empty { display: none; }
+.sp-editor-msg { padding: 6px 12px; font-size: .875rem; border-top: 1px solid var(--sp-color-border, #8a8a8a); }
+.sp-editor-msg-warn, .sp-editor-msg-error { background: var(--sp-color-surface-alt, #fff6e5); }
+.sp-editor-msg-error { color: var(--sp-color-danger, #a4161a); }
+.sp-editor-msg button { margin: 4px 4px 0 0; }
+.sp-editor-locked { margin: 0 0 .5em; font-size: .875rem; color: var(--sp-color-muted, #595959); }
+
+.sp-editor-dialog { border: 1px solid var(--sp-color-border, #8a8a8a); border-radius: var(--sp-radius-lg, 8px); padding: 1.25rem 1.5rem; width: min(32rem, 92vw);
+	background: var(--sp-color-surface, #fff); color: var(--sp-color-text, #1a1a1a); box-shadow: var(--sp-shadow, 0 8px 30px rgba(0,0,0,.25)); }
+.sp-editor-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.sp-editor-dialog h2 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.sp-editor-dialog-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 .75rem; }
+.sp-editor-dialog-field input[type=text] { font: inherit; padding: 6px 8px; border: 1px solid var(--sp-color-border, #8a8a8a); border-radius: var(--sp-radius, 4px); background: var(--sp-color-bg, #fff); color: var(--sp-color-text, #1a1a1a); }
+.sp-editor-dialog-check { flex-direction: row; align-items: center; gap: 8px; }
+.sp-editor-dialog-error { color: var(--sp-color-danger, #a4161a); margin: 0 0 .5rem; min-height: 1.2em; }
+.sp-editor-dialog-buttons { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -1,0 +1,6 @@
+/* sp-modern: palette only; all pages share design-system.css */
+:root{--sp-primary:#092e55;--sp-accent:#b88715;--sp-bg:#f5f7fb;--sp-panel:#ffffff;--sp-text:#16283d;--sp-line:#cbd5e1}
+#header,.site-navbar-slim-nosliver{border-bottom:4px solid var(--sp-accent)}
+
+.sp-theme-toolbar{border-top:3px solid var(--sp-accent)}
+#body_inner_wrap{border:1px solid var(--sp-line);box-shadow:var(--sp-shadow)}

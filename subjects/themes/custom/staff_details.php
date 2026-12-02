@@ -48,7 +48,7 @@ if (isset($_GET['name']) && in_array(($_GET['name']), $ok_names)) {
 
 // agd 2011 using a LIKE in the $qstaffer query below
 // this way it gets people with different email endings, e.g.,
-// @miami.edu, @umiami.edu, @umail.miami.edu
+// (e.g. @library.example.org and @example.org)
 //$full_email = $check_this . $email_key;
 
 /* Set local variables */

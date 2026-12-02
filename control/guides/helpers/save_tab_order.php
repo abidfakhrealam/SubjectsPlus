@@ -29,7 +29,15 @@ foreach ( (array) ( $sp_order['item'] ?? array() ) as $sp_tab ) {
 }
 \SubjectsPlus\Control\Guide\GuideAccess::requireFound( array_unique( $sp_guides ), true );
 
+foreach ( array_unique( $sp_guides ) as $sp_gid ) {
+	\SubjectsPlus\Core\GuideVersions::baseline( (int) $sp_gid );
+}
+
 $db = new Querier;
 
 $tabs = new TabData($db);
 $tabs->saveTabOrder($_POST);
+
+foreach ( array_unique( $sp_guides ) as $sp_gid ) {
+	\SubjectsPlus\Core\GuideVersions::capture( (int) $sp_gid, 'Tab order changed' );
+}

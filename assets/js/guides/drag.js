@@ -15,15 +15,13 @@ function drag() {
 
 
             myDrag.makeDropable(".dropspotty");
-            myDrag.makeDropable(".cke");
             myDrag.makeSortable(".sort-column");
             myDrag.makeSortable('.sptab','sections');
             myDrag.makeDraggable(".draggable");
 
             $(".box-item").mousedown(function () {
                 myDrag.makeDropable(".dropspotty");
-                myDrag.makeDropable(".cke");
-                myDrag.makeSortable(".sort-column");
+                    myDrag.makeSortable(".sort-column");
                 myDrag.makeSortable('.sptab', 'sections');
                 myDrag.makeDraggable(".draggable");
 
@@ -132,13 +130,7 @@ function drag() {
                         drag_id = $(props.draggable).attr("id");
 
                         pluslet_title = $(props.draggable).html();
-                        if ($(this).hasClass('cke')) {
-                            if ($(props.draggable).attr("ckclass") !== "") {
-                                CKEDITOR.instances[$(this).attr('id').replace('cke_', '')].openDialog($(props.draggable).attr("ckclass") + 'Dialog');
-                            } else {
-                                alert('This pluslet isn\'t configured to drag into CKEditor!');
-                            }
-                        } else {
+                        {
                             // if there can only be one, could remove from list items
                             drop_id = $(this).attr("id");
                             drag_id = $(props.draggable).attr("id");

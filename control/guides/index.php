@@ -17,6 +17,8 @@ $page_title = "Modify Guides in SubjectsPlus";
 
 include("../includes/config.php");
 include("../includes/header.php");
+print '<div class="sp-page sp-section-page">' . sp_section_head( sp__( 'Guides' ), sp__( 'Research guides' ), sp__( 'Guides you can edit, and every guide on the site.' ), array( array( sp__( 'New guide' ), 'metadata.php', true ), array( sp__( 'Manage files' ), 'manage.php' ), array( sp__( 'Link checker' ), 'link_checker.php' ) ) ); // 4.8: page head and layout
+
 
 $db = new Querier;
 
@@ -37,7 +39,7 @@ $dropdown_intro_text = _("Please check with the guide's owner before modifying")
 
 $all_guides = "
 <form method=\"post\" action=\"index.php\" name=\"form\">
-<select name=\"item\" id=\"guides\" size=\"1\" onChange=\"window.location=this.options[selectedIndex].value\">
+<select name=\"item\" id=\"guides\" size=\"1\" aria-label=\"" . _("Go to a guide") . "\" onChange=\"window.location=this.options[selectedIndex].value\">
 <option value=\"\">" . _("-- Choose Guide --") . "</option>
 $subs_option_boxes
 </select>
@@ -59,8 +61,8 @@ if ($num_rows > 0) {
 
   $myguides = "";
   $row_count = 0;
-  $colour1 = "#fff";
-  $colour2 = "#F6E3E7";
+  $colour1 = "oddrow"; // classes: colours come from the active theme
+  $colour2 = "evenrow";
   $colour3 = "highlight";
 
   foreach ($my_subs_result as $myrow1) {
@@ -72,14 +74,14 @@ if ($num_rows > 0) {
     $row_colour = ($row_count % 2) ? $colour1 : $colour2;
 
 
-    $myguides .= "<div style=\"background-color:$row_colour ; padding: 2px;\" class=\"striper\"> &nbsp;&nbsp;
+    $myguides .= "<div class=\"striper $row_colour\" style=\"padding: 2px;\"> &nbsp;&nbsp;
         <a class=\"showmedium-reloader\" href=\"../guides/metadata.php?subject_id=$mysubs_id&amp;wintype=pop\"><i class=\"fa fa-gear fa-lg\" alt=\"$gear_alt\" title=\"$gear_alt\"></i></a> &nbsp;&nbsp;
         <a target=\"_blank\" href=\"../../subjects/guide.php?subject=$myrow1[3]\"><i class=\"fa fa-eye fa-lg\" alt=\"$view_alt\" title=\"$view_alt\"></i></a> &nbsp;&nbsp;
         <a class=\"showmedium\" href=\"../guides/link_checker.php?subject_id=$mysubs_id&amp;wintype=pop\"><i class=\"fa fa-link fa-lg\" alt=\"$linkie_alt\" title=\"$linkie_alt\"></i></a> &nbsp;&nbsp; <a href=\"guide.php?subject_id=$mysubs_id\">$mysubs_name</a>";
     if ($active != "1") {
-      $myguides .= " <span style=\"color: #666;\">" . _("unpublished") . "</span>";
+      $myguides .= " <span class=\"sp-meta\">" . _("unpublished") . "</span>";
     }
-    $myguides .= " <span style=\"color: #666; font-size: 10px;\">$myrow1[4]</span> </div>";
+    $myguides .= " <span class=\"sp-meta\">$myrow1[4]</span> </div>";
     $row_count++;
   }
 } else {
@@ -174,5 +176,6 @@ $('#guides').select2();
 
 
 <?php
+print '</div>'; // .sp-section-page
 include("../includes/footer.php");
 ?>

@@ -37,7 +37,7 @@ jobs:
           php-version: '8.3'
           coverage: none
           tools: phpstan:2.1
-      - name: PHPStan (level 1; phpstan-baseline.neon holds the problems known in 4.7.1 — new code must be clean)
+      - name: PHPStan (level 1; phpstan-baseline.neon holds the problems known in 4.8 — new code must be clean)
         run: phpstan analyse --no-progress --memory-limit=2G -c phpstan.neon.dist
 
   e2e:

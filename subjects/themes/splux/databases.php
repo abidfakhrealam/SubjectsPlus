@@ -1,7 +1,7 @@
 <?php
 /**
  * @file databases.php
- * @brief themed override of db a-z page for U Miami
+ * @brief themed override of the database A-Z page (SP-Lux theme)
  *
  */
 

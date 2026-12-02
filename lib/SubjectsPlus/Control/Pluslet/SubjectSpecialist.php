@@ -53,13 +53,13 @@ class Pluslet_SubjectSpecialist extends Pluslet {
 
     protected function onEditOutput() {
 
-        $body_before_ckEditor = $this->_body;
+        $description_before_edit = $this->_body;
         $this->_body = $this->loadHtml(__DIR__ . '/views/SubjectSpecialistEdit.php' );
 
-        //get ckEditor
-        $ckEditor = $this->getCkEditor($body_before_ckEditor);
+        $descriptionEditor = \SubjectsPlus\Core\Editor::render( 'editor-specialist', (string) $description_before_edit, 'text',
+            array( 'label' => sp__( 'Subject specialist description' ), 'height' => 200 ) );
 
-        $this->_body .= '<hr>' . $ckEditor;
+        $this->_body .= '<hr>' . $descriptionEditor;
 
     }
 
@@ -91,6 +91,7 @@ class Pluslet_SubjectSpecialist extends Pluslet {
 
         $showStatusSettings = $this->setShowStatus($staff['staff_id'], $show_keys, $data);
         $social = $this->getStaffSocialMedia($staff['staff_id']);
+        $social = is_array( $social ) ? $social : array(); // staff without social media links
 
         $truncated_email = explode("@", (string) $staff['email']);
         if(isset($_GET['subject'])) {
@@ -110,10 +111,10 @@ class Pluslet_SubjectSpecialist extends Pluslet {
             'email'         => $staff['email'],
             'tel'           => $staff['tel'],
             'img_url'       => $staff_picture_url,
-            'facebook'      => $social['facebook'],
-            'twitter'       => $social['twitter'],
-            'pinterest'     => $social['pinterest'],
-            'instagram'     => $social['instagram'],
+            'facebook'      => $social['facebook'] ?? '',
+            'twitter'       => $social['twitter'] ?? '',
+            'pinterest'     => $social['pinterest'] ?? '',
+            'instagram'     => $social['instagram'] ?? '',
             'showName'      => isset($showStatusSettings['showName'])  ? $showStatusSettings['showName'] : "No",
             'showPhoto'     => isset($showStatusSettings['showPhoto'])  ? $showStatusSettings['showPhoto'] : "No",
             'showTitle'     => isset($showStatusSettings['showTitle'])  ? $showStatusSettings['showTitle'] : "No",
@@ -194,28 +195,6 @@ class Pluslet_SubjectSpecialist extends Pluslet {
                 WHERE staff_id = {$staffId}";
         $editorData = $querier->query($qs);
         return $editorData;
-    }
-
-    protected function getCkEditor($body_before_ckEditor) {
-
-        global $CKPath;
-        global $CKBasePath;
-
-        include ($CKPath);
-        global $BaseURL;
-
-
-        $oCKeditor = new CKEditor($CKBasePath);
-        $oCKeditor->timestamp = time();
-        $oCKeditor->returnOutput = true;
-        //$oCKeditor->config['ToolbarStartExpanded'] = true;
-        $config['toolbar'] = 'TextFormat';
-        $config['height'] = '300';
-        $config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-        $this_instance = "editor-specialist";
-        $ckEditor = $oCKeditor->editor($this_instance,  $body_before_ckEditor, $config);
-        return $ckEditor;
     }
 
     static function getMenuIcon() {

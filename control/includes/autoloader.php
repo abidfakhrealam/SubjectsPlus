@@ -27,7 +27,6 @@
     $loader->registerNamespace('Assetic',  dirname(dirname(__DIR__)) . '/lib');
     $loader->registerNamespace('SubjectsPlus',  dirname(dirname(__DIR__)) . '/lib');
     $loader->registerNamespace('CSSMin',  dirname(dirname(__DIR__)) . '/lib');
-    $loader->registerNamespace('RichterLibrary', dirname(dirname(__DIR__)) . '/lib');
     $loader->registerNamespace('ReCaptcha', dirname(dirname(__DIR__)) . '/lib');
 
 
@@ -35,4 +34,7 @@
 
     // HTMLPurifier is now loaded by Composer (ezyang/htmlpurifier) via lib/vendor/autoload.php
 
-?>
+    // 4.8: time zone from Institution Settings (needs config.php, which pages load before this file)
+    if ( function_exists( 'sp_apply_timezone' ) ) {
+        try { sp_apply_timezone(); } catch ( \Throwable $e ) { error_log( 'SubjectsPlus: time zone not applied: ' . get_class( $e ) ); }
+    }

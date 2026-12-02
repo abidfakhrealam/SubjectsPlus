@@ -1,0 +1,62 @@
+{
+ "/subjects/index.php": {
+  "requests": 16,
+  "failed": 0,
+  "transferKB": 206,
+  "cssKB": 21.8,
+  "jsKB": 108.9,
+  "ttfbMs": 12.7,
+  "domContentLoadedMs": 124,
+  "loadMs": 140.5
+ },
+ "/subjects/guide.php?subject=getting-started": {
+  "requests": 19,
+  "failed": 0,
+  "transferKB": 159.9,
+  "cssKB": 31.7,
+  "jsKB": 114.2,
+  "ttfbMs": 10.8,
+  "domContentLoadedMs": 150.7,
+  "loadMs": 153.9
+ },
+ "/subjects/databases.php": {
+  "requests": 15,
+  "failed": 0,
+  "transferKB": 199,
+  "cssKB": 21.8,
+  "jsKB": 108.9,
+  "ttfbMs": 13.9,
+  "domContentLoadedMs": 149.3,
+  "loadMs": 162.4
+ },
+ "/subjects/staff.php": {
+  "requests": 17,
+  "failed": 0,
+  "transferKB": 206.1,
+  "cssKB": 29.8,
+  "jsKB": 108.9,
+  "ttfbMs": 9.3,
+  "domContentLoadedMs": 124.7,
+  "loadMs": 136.5
+ },
+ "/subjects/faq.php": {
+  "requests": 14,
+  "failed": 0,
+  "transferKB": 134.5,
+  "cssKB": 21.8,
+  "jsKB": 108.9,
+  "ttfbMs": 8.8,
+  "domContentLoadedMs": 126,
+  "loadMs": 126.1
+ },
+ "/subjects/search.php?searchterm=research": {
+  "requests": 15,
+  "failed": 0,
+  "transferKB": 138.3,
+  "cssKB": 21.8,
+  "jsKB": 108.9,
+  "ttfbMs": 13.3,
+  "domContentLoadedMs": 132.2,
+  "loadMs": 139.6
+ }
+}

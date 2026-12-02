@@ -3,9 +3,11 @@ function LinkList(id,idSelector) {
     $('#save_guide').hide();
 
     hideLinkListTextareas();
-
-    activateCKEditors();
-
+    // The context and record-description fields are SubjectsPlus editors (sp-editor.js mounts them).
+    // Existing context text must stay visible.
+    if ($.trim($('#link-list-textarea').val() || '') !== '') {
+        $('#link-list-textarea-container').show();
+    }
 
     var myId = id;
 
@@ -15,7 +17,7 @@ function LinkList(id,idSelector) {
     var myRecordList = new RecordList;
 
     // Autocomplete search
-    $(' .databases-search').keyup(function (data) {
+    $(' .databases-search').off('keyup.spLinkList').on('keyup.spLinkList', function (data) {
         if ($('.databases-search').val().length > 2) {
             databaseSearch();
         }
@@ -23,12 +25,12 @@ function LinkList(id,idSelector) {
 
     });
     // Rerun the search when the user changes the limit az box
-    $('#limit-az').on('change', function () {
+    $('#limit-az').off('change.spLinkList').on('change.spLinkList', function () {
         databaseSearch();
     });
 
     // Add to sortable list when user click the add button
-    $('body').on('click', '.add-to-list-button', function () {
+    $('body').off('click.spLinkList', '.add-to-list-button').on('click.spLinkList', '.add-to-list-button', function() {
         // Create a Record object for the listing you clicked on
         var li = $(this).closest('li.database-listing').data();
         var myRecord = new Record({
@@ -51,13 +53,13 @@ function LinkList(id,idSelector) {
     });
 
     // Reset the the html and RecordList instance
-    $(' .dblist-reset-button').on('click', function () {
+    $(' .dblist-reset-button').off('click.spLinkList').on('click.spLinkList', function () {
         $(this).parents().find('.link-list-draggable').html('');
         myRecordList = new RecordList;
     });
 
     // Create List button
-    $(' .dblist-button').on('click', function () {
+    $(' .dblist-button').off('click.spLinkList').on('click.spLinkList', function () {
         var list = $(this).parents().find('.link-list');
         loadSortableList();
         if (myRecordList.getList().length > 0) {
@@ -70,7 +72,7 @@ function LinkList(id,idSelector) {
 
             list.html(displayList.getList());
 
-            var description = CKEDITOR.instances['link-list-textarea'].getData();
+            var description = window.SPEditorReader.getHTML('link-list-textarea');
             //var description = '';
 
             if (descriptionLocation == "top") {
@@ -90,20 +92,20 @@ function LinkList(id,idSelector) {
     });
 
     // Allows override button to show/hide the description override text area
-    $('body').on('click', '.db-list-item-description-override', function (event) {
+    $('body').off('click.spLinkList', '.db-list-item-description-override').on('click.spLinkList', '.db-list-item-description-override', function(event) {
         $(this).parent().find('textarea').toggle();
         event.preventDefault();
         event.stopPropagation();
     });
     
     //show textareas
-    $('body').on('click', '#show-linklist-textarea-btn', function() {
+    $('body').off('click.spLinkList', '#show-linklist-textarea-btn').on('click.spLinkList', '#show-linklist-textarea-btn', function() {
 
         $('#link-list-textarea-container').show();
 
     });
 
-    $('body').on('click', '#show-record-description-btn', function(event) {
+    $('body').off('click.spLinkList', '#show-record-description-btn').on('click.spLinkList', '#show-record-description-btn', function(event) {
         event.preventDefault();
         $('#record-description-container').show();
     });
@@ -208,18 +210,12 @@ function LinkList(id,idSelector) {
     }
 
 
-    // CKEditor
-    function activateCKEditors() {
-
-        // (not loaded yet, your code to load it)
-        CKEDITOR.replace('description', {
-            toolbar: 'TextFormat'
-        });
-
+    function recordDescriptionHTML() {
+        return window.SPEditorReader.getHTML('description');
     }
-
-
-
+    function clearRecordDescription() {
+        window.SPEditorReader.clear('description');
+    }
 
     function hideLinkListTextareas() {
         $('#link-list-textarea-container').hide();
@@ -254,26 +250,26 @@ function LinkList(id,idSelector) {
 
     }
 
-    $('body').on('click','.show-icons-toggle',function() {
+    $('body').off('click.spLinkList', '.show-icons-toggle').on('click.spLinkList', '.show-icons-toggle', function() {
         toggleCheck('data-show-icons',$(this));
     });
-    $('body').on('click','.include-note-toggle',function() {
+    $('body').off('click.spLinkList', '.include-note-toggle').on('click.spLinkList', '.include-note-toggle', function() {
         toggleCheck('data-show-note',$(this));
     });
-    $('body').on('click','.show-description-toggle',function() {
+    $('body').off('click.spLinkList', '.show-description-toggle').on('click.spLinkList', '.show-description-toggle', function() {
         toggleCheck('data-show-description',$(this));
     });
 
 
-    $('#show_all_icons_input').on('click', function() {
+    $('#show_all_icons_input').off('click.spLinkList').on('click.spLinkList', function() {
         toggleCheck('data-show-icons',$('.show-icons-toggle'));
     });
 
-    $('#show_all_notes_input').on('click',  function() {
+    $('#show_all_notes_input').off('click.spLinkList').on('click.spLinkList',  function() {
         toggleCheck('data-show-note',$('.include-note-toggle'));
     });
 
-    $('#show_all_desc_input').on('click', function() {
+    $('#show_all_desc_input').off('click.spLinkList').on('click.spLinkList', function() {
         toggleCheck('data-show-description',$('.show-description-toggle'));
     });
 
@@ -288,7 +284,7 @@ function LinkList(id,idSelector) {
     
 
     //delete a saved LinkList
-    $('body').on('click', '.modal-delete', function() {
+    $('body').off('click.spLinkList', '.modal-delete').on('click.spLinkList', '.modal-delete', function() {
 
         var elementDeletion = $(this).closest('div[name="modified-pluslet-LinkList"]');
 
@@ -336,7 +332,7 @@ function LinkList(id,idSelector) {
 
 
     // Pseudo-cancel action - if sortable list has items close triggers save otherwise it triggers fake delete
-    $('body').on('click', '.close-trigger', function() {
+    $('body').off('click.spLinkList', '.close-trigger').on('click.spLinkList', '.close-trigger', function() {
         if($('.db-list-results').length > 0) {
             $('.dblist-button').trigger('click');
         } else {
@@ -358,7 +354,7 @@ function LinkList(id,idSelector) {
 
 
     // Triggered by X on sortable list
-    $('body').on('click','.db-list-remove-item', function() {
+    $('body').off('click.spLinkList', '.db-list-remove-item').on('click.spLinkList', '.db-list-remove-item', function() {
         //console.log('clicked');
         var recordId= $(this).closest('li.db-list-item-draggable').data().recordId;
 
@@ -377,10 +373,10 @@ function LinkList(id,idSelector) {
 
     // Record submission
 
-    $('#create-record-form').on('submit', function (event) {
+    $('#create-record-form').off('submit.spLinkList').on('submit.spLinkList', function (event) {
         submitRecordForm(event);
     });
-    $('#checkurl').on('click', function () {
+    $('#checkurl').off('click.spLinkList').on('click.spLinkList', function () {
         checkUrl();
     });
 
@@ -398,7 +394,7 @@ function LinkList(id,idSelector) {
                     "title_id": null,
                     "title": $('#record-title').val(),
                     "alternate_title": $('#alternate-title').val(),
-                    "description":  CKEDITOR.instances.description.getData(),
+                    "description":  recordDescriptionHTML(),
                     "pre": null,
                     "last_modified_by": "",
                     "last_modified": "",
@@ -426,12 +422,10 @@ function LinkList(id,idSelector) {
                 var sortableList = new RecordListSortable(myRecordList);
                 $('.link-list-draggable').html(sortableList.getList());
                 $('.db-list-results').sortable();
+                // Only clear fields after a confirmed successful insert.
+                document.getElementById('create-record-form').reset();
+                clearRecordDescription();
             });
-
-            // Reset the form
-            document.getElementById('create-record-form').reset();
-            // Reset the CKEditor description content
-            CKEDITOR.instances.description.setData("");
 
         }
     }
@@ -447,7 +441,7 @@ function LinkList(id,idSelector) {
         });
     }
 
-    $('body').on('click', '#show-broken-record-form-btn', function() {
+    $('body').off('click.spLinkList', '#show-broken-record-form-btn').on('click.spLinkList', '#show-broken-record-form-btn', function() {
         $('#report-broken-record-container').show();
     });
 

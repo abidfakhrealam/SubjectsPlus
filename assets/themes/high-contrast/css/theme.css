@@ -1,0 +1,11 @@
+/* High Contrast Accessible: no colour-only cues, everything outlined, focus impossible to miss. */
+.sp-public a { text-decoration: underline !important; text-decoration-thickness: 2px !important; }
+.sp-public :focus-visible { outline: 4px solid #000 !important; box-shadow: 0 0 0 8px #ffdd00 !important; }
+.sp-site-header :focus-visible, .sp-site-footer :focus-visible { outline-color: #ffdd00 !important; box-shadow: 0 0 0 8px #000 !important; }
+.sp-public .pluslet, .sp-public table, .sp-public th, .sp-public td { border: 2px solid #000 !important; }
+.sp-public .pluslet .titlebar { border-bottom: 2px solid #000; }
+.sp-site-nav__list a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 4px; border-bottom-color: #000; }
+.sp-public #tabs .ui-tabs-nav li.ui-tabs-active a { outline: 3px solid #000; }
+.sp-hero, .sp-public .sp-page-banner { background-image: none !important; }
+.sp-public #letterhead a { border-width: 2px; }
+.sp-public input, .sp-public select, .sp-public textarea { border: 2px solid #000 !important; }

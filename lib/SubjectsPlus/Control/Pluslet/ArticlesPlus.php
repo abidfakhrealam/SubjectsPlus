@@ -89,7 +89,7 @@ class Pluslet_ArticlesPlus extends Pluslet
         if( isset($articlesplus_primo_flyout_icon_name) && (!empty($articlesplus_primo_flyout_icon_name)) ) {
             return sp__("$articlesplus_primo_flyout_icon_name");
         } else {
-            return sp__('uSearch Articles');
+            return sp__('Article Search');
         }
     }
 

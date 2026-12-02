@@ -53,13 +53,18 @@ async function step(name, fn) {
 
 function watch(page) {
   const issues = [];
-  page.on('console', m => { if (m.type() === 'error' && !IGNORE.some(r => r.test(m.text()))) issues.push('console: ' + m.text()); });
+  // match IGNORE against the message and the URL it is about ("Failed to load resource" messages carry no URL)
+  page.on('console', m => { const src = m.text() + ' ' + ((m.location() || {}).url || ''); if (m.type() === 'error' && !IGNORE.some(r => r.test(src))) issues.push('console: ' + m.text()); });
   page.on('pageerror', e => issues.push('pageerror: ' + e.message));
   page.on('response', r => {
     const u = r.url();
     if (u.startsWith(BASE) && r.status() >= 400 && !IGNORE.some(x => x.test(u))) issues.push(`HTTP ${r.status()} ${u.replace(BASE, '')}`);
   });
-  page.on('dialog', d => { issues.push('dialog: ' + d.message()); d.dismiss().catch(() => {}); });
+  page.on('dialog', d => {
+    // 4.8: the guide editor asks before leaving with unsaved changes; accept it (dismissing it aborted every later page.goto)
+    if (d.type() === 'beforeunload') { d.accept().catch(() => {}); return; }
+    issues.push('dialog: ' + d.message()); d.dismiss().catch(() => {});
+  });
   page.on('requestfailed', r => { const f = r.failure(); if (r.url().startsWith(BASE) && f && !/ERR_ABORTED/.test(f.errorText)) issues.push('requestfailed: ' + r.url().replace(BASE, '') + ' ' + f.errorText); });
   return issues;
 }
@@ -364,6 +369,12 @@ async function suite(browser, vp) {
       // a section has to be selected first (its arrows icon turns pink), then the layouts appear
       await page.locator('.sp_section_controls .section_sort').first().click({ force: true });
       await page.waitForTimeout(500);
+      // 4.8: the arrows icon also opens the keyboard "Move section" dialog; close it (the section stays selected)
+      const moveDlg = page.locator('#sp-section-dialog');
+      if (await moveDlg.isVisible().catch(() => false)) {
+        await moveDlg.getByRole('button', { name: 'Cancel', exact: true }).click();
+        await page.waitForTimeout(300);
+      }
       await openFlyout('show_layout_options', '#layout_options_content');
       const btns = page.locator('#layout_options_content [data-layout]:visible');
       const n = await btns.count();
@@ -375,10 +386,9 @@ async function suite(browser, vp) {
       if (bad.length) throw new Error(bad.join(' | '));
       return `${n} layouts offered`;
     });
-    await step('CKEditor: edit text in a box and save', async () => {
-      // the box dropped above opens in edit mode with CKEditor
-      const frame = page.frameLocator('iframe.cke_wysiwyg_frame').first();
-      await frame.locator('body').click({ timeout: 15000 });
+    await step('Editor: edit text in a box and save', async () => {
+      // the box dropped above opens in edit mode with the rich-text editor (Quill 2 since 4.8; CKEditor 4 before)
+      await page.locator('.ql-editor').first().click({ timeout: 15000 });
       await page.keyboard.type('e2e-ckeditor-text');
       const title = page.locator('.pluslet input[type=text]').first();
       if (await title.count()) await title.fill('E2E box');

@@ -11,6 +11,7 @@ $(document).ready(function() {
     }
 
     $('.ui-tabs-nav li').on('click', function () {
-        window.location.hash = $(this).attr('aria-controls');
+        var panel = $(this).attr('aria-controls') || $(this).children('a').attr('aria-controls');
+        if (panel) window.location.hash = panel;
     });
 });

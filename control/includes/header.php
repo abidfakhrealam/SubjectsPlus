@@ -56,7 +56,18 @@ if ((isset($use_shibboleth) && $use_shibboleth) == TRUE) {
 	
 	$db = new Querier;
 	// start our session
-	if ( session_status() !== PHP_SESSION_ACTIVE ) { session_start(); }
+	if ( session_status() !== PHP_SESSION_ACTIVE ) {
+        if (!headers_sent()) {
+            $cookie = session_get_cookie_params();
+            session_set_cookie_params([
+                'lifetime' => $cookie['lifetime'], 'path' => $cookie['path'],
+                'domain' => $cookie['domain'],
+                'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                'httponly' => true, 'samesite' => 'Lax'
+            ]);
+        }
+        session_start();
+    }
 	
 }
 
@@ -158,6 +169,18 @@ if( !isset($sessionCheck) || $sessionCheck != 'no' )
 		exit; // the page used to keep running (and processing POSTs) after the redirect
 	}
 
+	// Module permissions (SPA-03): the faq / talkback / videos tags only hid menu entries, so any
+	// signed-in staff member could write FAQs (published as HTML), answer TalkBack or ingest videos.
+	// Administrators always pass.
+	$sp_module_perm = array( 'faq' => 'faq', 'talkback' => 'talkback', 'video' => 'videos', 'videos' => 'videos' );
+	if ( isset( $sp_module_perm[ $subcat ] ) && ! sp_has_role( $sp_module_perm[ $subcat ] ) ) {
+		if ( isset( $header ) && $header == "noshow" ) {
+			sp_deny( 403, 'You do not have permission to do that.' ); // AJAX helpers (…_bits.php)
+		}
+		header( 'location:' . ( $CpanelPath ?? '' ) );
+		exit;
+	}
+
 	// refuse cross-site form posts to staff pages (CSRF); same-origin pages are unaffected
 	sp_require_same_origin();
 
@@ -189,10 +212,11 @@ mb_language('uni');
 mb_internal_encoding('UTF-8');
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en"<?php echo sp_html_attributes(); ?>>
   <head>
     <title><?php print sp_h( html_entity_decode( strip_tags( (string) ( $page_title ?? '' ) ), ENT_QUOTES, 'UTF-8' ) ); ?></title>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="<?php echo getControlURL(); ?>includes/css.php<?php echo sp_asset_v(); ?>" type="text/css" media="all" />
     <script src="<?php echo getControlURL(); ?>includes/js_vendor.php<?php echo sp_asset_v(); ?>" type="text/javascript"></script>
     
@@ -205,9 +229,18 @@ mb_internal_encoding('UTF-8');
     }
     ?>
 
-  </head>
+  <link rel="stylesheet" href="<?php echo sp_h($AssetPath . 'css/sp-design/admin-modern.css'); ?>" media="all" />
+  <?php echo sp_theme_head( $AssetPath, 'admin' ); // same design tokens as the public site (Admin → Themes) ?>
+  <?php sp_do_action( 'admin.head' ); ?>
+</head>
   <body id="controlpage">
+    <?php echo sp_skip_link(); ?>
+    <?php echo sp_preview_banner(); ?>
+    <?php if ( isset( $no_header ) && $no_header == "yes" ) { // pop-ups: no staff bar, but keep the display choice ?>
+    <div class="sp-admin-toolbar"><?php echo sp_display_preferences(); ?></div>
+    <?php } ?>
 
+    <span id="sp-main-content" tabindex="-1"></span>
     <?php
     // for those times when you  need the CSS and jQuery, but no header . . .
     if (isset($no_header) && $no_header == "yes") {
@@ -221,15 +254,16 @@ mb_internal_encoding('UTF-8');
    // Structure for Guide Backend (Header) - PV
    ////////////////////////////////////////////-->
 
-	<header id="header">
+		<header id="header">
 	    <div class="pure-g">
 	        <div class="pure-u-1">	    		
 
 	        <?php
-	        // Our Nav is built here:
+	        // Our Nav is built here (4.8: mega menus; display preference and user menu in the same bar):
 	        $b_box = new BuildNav();
 	        $b_box->displayNav();
 	        ?>
+	        <script src="<?php echo sp_h( $AssetPath . 'js/admin/staff-nav.js' ); ?><?php echo sp_asset_v(); ?>" defer></script>
 	    		
 			</div>
 		</div>

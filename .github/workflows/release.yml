@@ -1,8 +1,8 @@
 # Release workflow: on a version tag (v4.7.1 …) lint every PHP file on PHP 8.1–8.5, build and verify
-# the front-end bundles, package SubjectsPlus-<version>-stable.zip / .tar.gz with SHA256SUMS.txt, sign them
+# the front-end bundles, package SubjectsPlus-<version>.zip / .tar.gz with SHA256SUMS.txt, sign them
 # (GitHub build-provenance attestation, Sigstore) and publish them as a GitHub release.
 #
-# Verify a download:  gh attestation verify SubjectsPlus-4.7.1-stable.zip --repo <owner>/SubjectsPlus
+# Verify a download:  gh attestation verify SubjectsPlus-4.8.1.zip --repo <owner>/SubjectsPlus
 #                     sha256sum -c SHA256SUMS.txt
 name: release
 
@@ -72,11 +72,10 @@ jobs:
           v=$(php -r 'include "control/includes/version.php"; echo $sp_version;')
           [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "version.php says $v but the tag is ${GITHUB_REF_NAME}"; exit 1; }
       - name: Package release archives
-        run: build/package-release.sh ${{ github.event.inputs.version }}
-      - name: Software bill of materials (PHP and JavaScript libraries)
-        run: |
-          php build/sbom.php > dist/SubjectsPlus-sbom.cdx.json
-          php -r 'json_decode(file_get_contents("dist/SubjectsPlus-sbom.cdx.json"), false, 512, JSON_THROW_ON_ERROR);'
+        # 4.8: builds dist/SubjectsPlus-<version>.zip / .tar.gz, sbom.cdx.json and SHA256SUMS.txt
+        run: bash build/package-release.sh
+      - name: Software bill of materials is valid JSON
+        run: php -r 'json_decode(file_get_contents("dist/sbom.cdx.json"), false, 512, JSON_THROW_ON_ERROR);'
       - name: Sign the archives (build-provenance attestation)
         uses: actions/attest-build-provenance@v4
         with:
@@ -91,7 +90,7 @@ jobs:
             dist/*.zip
             dist/*.tar.gz
             dist/SHA256SUMS.txt
-            dist/SubjectsPlus-sbom.cdx.json
+            dist/sbom.cdx.json
           if-no-files-found: error
 
   publish:
@@ -110,7 +109,8 @@ jobs:
       - name: Release notes from CHANGELOG.md
         run: |
           v="${GITHUB_REF_NAME#v}"
-          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ && f {exit} f' CHANGELOG.md > release-notes.md
+          # headings: "## [4.7.1] - date" (up to 4.7) or "## 4.8.1 — date" (4.8 on)
+          awk -v v="$v" 'index($0, "## [" v "]") == 1 || index($0, "## " v " ") == 1 {f=1; next} /^## / && f {exit} f' CHANGELOG.md > release-notes.md
           [ -s release-notes.md ] || echo "SubjectsPlus $v" > release-notes.md
       - name: Create release and upload archives
         env:
@@ -122,8 +122,15 @@ jobs:
             echo
             echo '```sh'
             echo 'sha256sum -c SHA256SUMS.txt'
-            echo "gh attestation verify SubjectsPlus-${GITHUB_REF_NAME#v}-stable.zip --repo ${GITHUB_REPOSITORY}"
+            echo "gh attestation verify SubjectsPlus-${GITHUB_REF_NAME#v}.zip --repo ${GITHUB_REPOSITORY}"
             echo '```'
           } >> release-notes.md
-          gh release create "${GITHUB_REF_NAME}" dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt dist/SubjectsPlus-sbom.cdx.json \
-            --title "SubjectsPlus ${GITHUB_REF_NAME#v}" --notes-file release-notes.md --verify-tag
+          files="dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt dist/sbom.cdx.json"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            # a release prepared by hand (e.g. a draft that was just published): attach the signed
+            # archives built here, replacing any with the same name, and keep its notes
+            gh release upload "${GITHUB_REF_NAME}" $files --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" $files \
+              --title "SubjectsPlus ${GITHUB_REF_NAME#v}" --notes-file release-notes.md --verify-tag
+          fi

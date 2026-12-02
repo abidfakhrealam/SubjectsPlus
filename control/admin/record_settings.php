@@ -171,7 +171,7 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' ) {
 					if ( in_array( $type, array( 'select', 'checkboxes' ), true ) && $opts === '' ) {
 						$errors[] = sprintf( _( "%s: add the choices, one per line." ), rs_h( $label ) );
 					}
-					$cur  = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) ( $r['currency'] ?? 'INR' ) ) ) ?: 'INR';
+					$cur  = strtoupper( preg_replace( '/[^A-Za-z]/', '', (string) ( $r['currency'] ?? '' ) ) ) ?: strtoupper( (string) ( $GLOBALS['sp_default_currency'] ?? '' ) );
 					$vals = array( $label, $type, $opts, mb_substr( trim( strip_tags( (string) ( $r['help'] ?? '' ) ) ), 0, 255 ),
 					               empty( $r['required'] ) ? 0 : 1, empty( $r['public'] ) ? 0 : 1, substr( $cur, 0, 3 ), (int) ( $r['sort'] ?? 0 ), ( $id === null || ! empty( $r['active'] ) ) ? 1 : 0 );
 					if ( $id === null ) {
@@ -331,7 +331,7 @@ if ( $tab === 'fields' ) {
 			<div class="pure-g"><div class="pure-u-1 pure-u-md-1-3"><label>' . _( "Label" ) . '<br><input type="text" name="' . $prefix . '[label]" value="' . rs_h( $r['label'] ?? '' ) . '" class="pure-input-1"' . ( $isNew ? ' placeholder="' . _( "Add a field, e.g. Vendor contact" ) . '"' : ' required' ) . '></label></div>
 			<div class="pure-u-1 pure-u-md-1-6"><label>' . _( "Type" ) . '<br>' . $sel( $prefix . '[type]', RecordSettings::FIELD_TYPES, $r['type'] ?? 'text' ) . '</label></div>
 			<div class="pure-u-1 pure-u-md-1-3"><label>' . _( "Choices (dropdown/checkboxes: one per line)" ) . '<br><textarea name="' . $prefix . '[options]" rows="2" class="pure-input-1">' . rs_h( $r['options'] ?? '' ) . '</textarea></label></div>
-			<div class="pure-u-1 pure-u-md-1-6"><label>' . _( "Currency (money)" ) . '<br><input type="text" name="' . $prefix . '[currency]" value="' . rs_h( $r['currency'] ?? 'INR' ) . '" size="4" maxlength="3"></label></div></div>
+			<div class="pure-u-1 pure-u-md-1-6"><label>' . _( "Currency (money)" ) . '<br><input type="text" name="' . $prefix . '[currency]" value="' . rs_h( $r['currency'] ?? (string) ( $GLOBALS['sp_default_currency'] ?? '' ) ) . '" size="4" maxlength="3"></label></div></div>
 			<div class="pure-g"><div class="pure-u-1 pure-u-md-1-2"><label>' . _( "Help text" ) . '<br><input type="text" name="' . $prefix . '[help]" value="' . rs_h( $r['help'] ?? '' ) . '" class="pure-input-1"></label></div>
 			<div class="pure-u-1 pure-u-md-1-2" style="padding-top:1.4em"><label>' . $chk( $prefix . '[required]', ! empty( $r['required'] ) ) . ' ' . _( "Required" ) . '</label> &nbsp;
 			<label>' . $chk( $prefix . '[public]', ! empty( $r['is_public'] ) ) . ' ' . _( "Show to public (A–Z list)" ) . '</label> &nbsp;

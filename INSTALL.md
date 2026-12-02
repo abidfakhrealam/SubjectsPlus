@@ -1,4 +1,4 @@
-# Installing, configuring and upgrading SubjectsPlus 4.7
+# Installing, configuring and upgrading SubjectsPlus 4.8
 
 Contents: [Requirements](#1-requirements) · [New installation](#2-new-installation) ·
 [Apache 2.4](#3-apache-24) · [Nginx](#4-nginx) · [PHP settings](#5-php-settings) ·
@@ -15,8 +15,8 @@ Contents: [Requirements](#1-requirements) · [New installation](#2-new-installat
 
 | | Supported and tested |
 |---|---|
-| PHP | 8.1, 8.2, 8.3, 8.4 — extensions `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json`; optional `intl`, `gettext` |
-| Database | MariaDB 10.11 (and 11.x), MySQL 8.0 / 8.4 — strict SQL modes are fine |
+| PHP | 8.2+ (8.3 tested in 4.8) — extensions `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json`; optional `intl`, `gettext` |
+| Database | MariaDB 10.11, MySQL 8.0 (both tested in 4.8; 11.x / 8.4 expected to work) — strict SQL modes are fine |
 | Web server | Apache 2.4 with `mod_rewrite` + `mod_headers` (PHP-FPM or mod_php), or Nginx + PHP-FPM |
 
 SubjectsPlus sets the SQL mode of its own connection with `$sp_db_sql_mode` in `config.php`
@@ -36,8 +36,8 @@ for you, lets you choose the administrator password, and switches itself off for
 1. **Files** — unpack the release (verify it first with `sha256sum -c SHA256SUMS.txt`):
 
    ```sh
-   unzip SubjectsPlus-4.7.1-stable.zip -d /var/www
-   mv /var/www/SubjectsPlus-4.7.1-stable /var/www/subjectsplus
+   unzip SubjectsPlus-4.8.0.zip -d /var/www
+   mv /var/www/SubjectsPlus-4.8.0 /var/www/subjectsplus
    cd /var/www/subjectsplus
    chown -R root:root .
    chown -R www-data:www-data assets/cache assets/users assets/records assets/images/guide_thumbs
@@ -68,7 +68,7 @@ for you, lets you choose the administrator password, and switches itself off for
    | Install code | Enter the code from step 3 |
    | Requirements | PHP version and extensions, writable folders, `upload_max_filesize`, `display_errors`, HTTPS, and a live test that `control/includes/` and `lib/` are **not** downloadable (i.e. `.htaccess` / the Nginx rules work). Red items block the installation; each shows how to fix it |
    | Database | Either use a database and user you created, or tick **Create the database and user for me** and give a database administrator account (used once, never stored): the wizard creates the `utf8mb4` database, a user with rights on that database only, and a strong generated password. *Test connection* checks the account first |
-   | Site & administrator | Site address (detected, also behind a reverse proxy via `X-Forwarded-Proto`/`X-Forwarded-Host`; editable), **Always use HTTPS**, site and library name, and the administrator's name, email and **password of your choice** (12+ characters, strength meter) |
+   | Site & administrator | Time zone and theme (changeable later in Admin → Themes), site address (detected, also behind a reverse proxy via `X-Forwarded-Proto`/`X-Forwarded-Host`; editable), **Always use HTTPS**, site and library name, and the administrator's name, email and **password of your choice** (12+ characters, strength meter) |
    | Options | SMTP server with a **Send a test message** button, off-campus access (EZproxy / OpenAthens / other link template), and **sample content** |
    | Install | Creates the tables, applies all database updates, writes `config.php` (or offers it for download), deletes the install code and switches the installer off (`control/includes/.installed`) |
 
@@ -150,7 +150,7 @@ Sub-folder install: prefix each `location` path with the folder (e.g. `/sp/contr
 display_errors = Off
 log_errors = On
 expose_php = Off
-upload_max_filesize = 20M      ; CKEditor uploads, headshots, Excel/CSV imports
+upload_max_filesize = 20M      ; editor uploads, headshots, Excel/CSV imports
 post_max_size = 24M
 max_execution_time = 120       ; large imports, link checker
 session.cookie_httponly = On
@@ -171,6 +171,7 @@ web-server user:
 ```cron
 # /etc/cron.d/subjectsplus
 15 6 * * *  www-data  php /var/www/subjectsplus/tools/workflow-daily.php >> /var/log/subjectsplus-daily.log 2>&1
+25 6 * * *  www-data  php /var/www/subjectsplus/tools/recycle-bin.php --purge-expired >> /var/log/subjectsplus-daily.log 2>&1
 ```
 
 Windows: Task Scheduler → daily → `C:\php\php.exe C:\inetpub\subjectsplus\tools\workflow-daily.php`.
@@ -184,6 +185,8 @@ The link checker can also run on its own, e.g. at night: `php tools/link-check.p
 The scripts in `tools/` refuse to run from a browser.
 
 ## 7. Upgrading an existing 4.x site
+
+**4.8:** follow [docs/UPGRADE.md](docs/UPGRADE.md) (preflight, dry run, verify) and keep [docs/ROLLBACK.md](docs/ROLLBACK.md) at hand. The steps below still apply.
 
 **From 4.7.0 or later** (the short way):
 
@@ -238,7 +241,7 @@ Staff keep their passwords: old MD5 hashes still work and are converted to bcryp
 protection, daily task, email test, security settings).
 
 - [ ] Sign in as an existing staff member; sign out.
-- [ ] Open a guide in the editor: drag a box in, type in CKEditor, *Save changes*, reload.
+- [ ] Open a guide in the editor: drag a box in, type in the editor, *Save changes*, reload.
 - [ ] Add a database record; check it on the public A–Z page and that its link uses your proxy.
 - [ ] Upload a headshot and an image through the editor's image button.
 - [ ] Open the public guide list, A–Z list, staff list, FAQ and TalkBack pages.
@@ -302,8 +305,9 @@ array('id'=>'sso','type'=>'saml','label'=>'University single sign-on','login_url
 `auth-saml.php` only accepts a sign-in that was started from the login page of the same browser, and never
 reads `HTTP_*` (browser-supplied) variables.
 
-Passwords: `control/forgotpassword.php` stays disabled (its upstream reset link was guessable);
-administrators reset passwords in *Admin → Users*.
+Passwords: there is no self-service reset. The old `control/forgotpassword.php` was removed (its reset
+link was guessable and its form changed passwords without checking the link at all); administrators
+reset passwords in *Admin → Users*.
 
 ## 10. Off-campus access
 
@@ -389,7 +393,8 @@ the code. The switcher is built into the default and SP-Lux themes; other themes
 
 ## 15. Branding
 
-`$sp_brand` in `config.php`: `name`, `logo` (URL or file in `assets/images/public/`), `home_url`, `primary` and
+Use *Admin → Institution Settings* and *Admin → Themes* ([docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md)). The older
+`$sp_brand` in `config.php` is still read until those pages are saved:: `name`, `logo` (URL or file in `assets/images/public/`), `home_url`, `primary` and
 `accent` colours (`#rrggbb`), `favicon`. Readable text colours are chosen automatically.
 
 ## 16. REST API

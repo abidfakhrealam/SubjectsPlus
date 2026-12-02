@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/i18n.php'; // public-page language (sp__)
 require_once __DIR__ . '/security.php'; // escaping, same-origin checks, safe outbound HTTP
+require_once __DIR__ . '/platform.php'; // settings, themes, hooks and plugins (4.8)
+require_once __DIR__ . '/layout.php'; // page structures chosen by the active theme (4.8)
+require_once __DIR__ . '/theme-pages-functions.php'; // page scripts live in the themes (4.8)
+require_once __DIR__ . '/theme-legacy.php'; // 4.7.x design-system functions (compatibility)
 
 use SubjectsPlus\Control\Querier;
 
@@ -517,19 +521,15 @@ function noPermission( $text ) {
 /// cURL helper function
 // used by video ingest module
 
+/**
+ * GET a public http(s) URL. Kept for old callers and plugins; it now goes through sp_http_get()
+ * (http/https only, private and loopback addresses refused, redirects re-checked, TLS verified).
+ * It used to accept any curl protocol (file://, gopher://, dict://) with TLS verification off.
+ *
+ * @return string|false
+ */
 function curl_get( $url ) {
-	$curl = curl_init( $url );
-	curl_setopt( $curl, CURLOPT_RETURNTRANSFER, 1 );
-	curl_setopt( $curl, CURLOPT_TIMEOUT, 30 );
-	curl_setopt( $curl, CURLOPT_SSL_VERIFYPEER, false );
-
-	//added @ symbol to not display if curlopt_followlocation option cannot be set.
-	//This function still works without it.
-	@curl_setopt( $curl, CURLOPT_FOLLOWLOCATION, 1 );
-	$return = curl_exec( $curl );
-	curl_close( $curl );
-
-	return $return;
+	return sp_http_get( (string) $url, 8388608, 30 );
 }
 
 ///////////////
@@ -587,37 +587,6 @@ function stripP( $text ) {
 	}
 
 	return $text;
-}
-
-function uploader2( $temp_path, $target_path ) {
-
-	global $upload_whitelist;
-
-	/* Verifiy File extension;  code modified from here:
-	  http://hungred.com/useful-information/secure-file-upload-check-list-php/ */
-
-	$fileName = strtolower( $_FILES['uploadedfile']['name'] );
-
-	$sp_parts = explode( '.', (string) $fileName );
-	if ( ! in_array( end( $sp_parts ), (array) $upload_whitelist, true ) ) {
-		echo sp__( "Invalid file type: not on whitelist of ok file types" );
-		exit( 0 );
-	}
-
-	/* Add the original filename to our target path.
-	  Result is "uploads/filename.extension" */
-
-	$target_path_1 = $temp_path . basename( $_FILES['uploadedfile']['name'] );
-	$_FILES['uploadedfile']['tmp_name'];
-
-
-	$target_path_2 = $target_path . sp_safe_filename( $_FILES['uploadedfile']['name'] );
-
-	if ( move_uploaded_file( $_FILES['uploadedfile']['tmp_name'], $target_path_2 ) ) {
-		return sp_safe_filename( $_FILES['uploadedfile']['name'] );
-	} else {
-		return "no";
-	}
 }
 
 function getSubBoxes( $prefix = "", $trunc = "", $subs = "") {
@@ -932,18 +901,34 @@ function blunDer( $message, $type = 1 ) {
 ////////////////
 
 function theme_file( $filename, $subjects_theme = null, $header_type = null) {
+	// Page fragments (includes/header.php …) come from the active theme's pages/ folder when it has them
+	// (assets/themes/<theme>/pages/includes/…); see control/includes/theme-pages.php.
+	$fromTheme = function ( $name ) {
+		return function_exists( 'sp_theme_page_path' ) && class_exists( '\SubjectsPlus\Core\ThemeManager' ) ? sp_theme_page_path( (string) $name, \SubjectsPlus\Core\ThemeManager::active() ) : null;
+	};
 	// This works because $header_type is currently only used on files directly in includes/
 	if ( isset($header_type) && $header_type != "" && $header_type != "default" ) {
 		$guide_fname = preg_replace( '/\.php$/', "_$header_type.php", $filename);
+		if ( ( $t = $fromTheme( $guide_fname ) ) !== null ) return $t;
 		if ( file_exists($guide_fname) ) return $guide_fname;
+		// header types provided by an institution pack or plugin (e.g. plugins/<pack>/templates/includes/header_x.php)
+		$from_plugin = sp_apply_filters( 'theme.file', '', $guide_fname, $header_type );
+		if ( is_string( $from_plugin ) && $from_plugin !== '' && is_file( $from_plugin ) ) return $from_plugin;
 	}
 
-	if ( isset($subjects_theme) && $subjects_theme != "" ) {
+	if ( isset($subjects_theme) && $subjects_theme != "" && preg_match( '/^[A-Za-z0-9_-]+$/', (string) $subjects_theme ) ) {
 		$theme_fname = "themes/$subjects_theme/$filename";
 		if ( file_exists($theme_fname) ) return $theme_fname;
 	}
 
+	if ( ( $t = $fromTheme( $filename ) ) !== null ) return $t;
+
 	return $filename;
+}
+
+/** Guide header types that use the minimal in-page chrome (plugins can add their own). */
+function sp_minimal_header_types() {
+	return (array) sp_apply_filters( 'guide.minimal_header_types', array( 'splux' ) );
 }
 
 
@@ -1198,9 +1183,9 @@ function seeRecentChanges( $staff_id, $limit = 10 ) {
 					break;
 			}
 
-			$recent_activity .= "<div class=\"recent-activity $row_colour\"> <img src=\"$IconPath/required.png\"  /></img> $intro";
+			$recent_activity .= "<div class=\"recent-activity $row_colour\"> <img src=\"$IconPath/required.png\" alt=\"\" /> $intro";
 			if ( $myrow2["2"] != "" ) {
-				$recent_activity .= ": <a href=\"$linkit\" classs=\"recent-activity-link\" title=\"Took place: $myrow2[4]\">$myrow2[2]</a>";
+				$recent_activity .= ": <a href=\"$linkit\" class=\"recent-activity-link\" title=\"Took place: $myrow2[4]\">$myrow2[2]</a>";
 			}
 
 			if ( ! $staff_id ) {
@@ -1214,100 +1199,43 @@ function seeRecentChanges( $staff_id, $limit = 10 ) {
 	return $recent_activity;
 }
 
-/* This function is only for the University of Miami; on UM site, rename this to getHeadshot and comment out the other one */
-function getHeadshot( $email, $pic_size = "medium", $class = "staff_photo", $um_theme = false ) {
-
-
-	$name_id   = explode( "@", (string) $email );
-	$lib_image = "_" . $name_id[0];
-	global $AssetPath;
-	// Get the real file path for the headshot image
-	$headshot_path = dirname( dirname( dirname( __FILE__ ) ) ) . "/assets/users/$lib_image/headshot.jpg";
-
-	if ( ! file_exists( $headshot_path ) ) {
-		$headshot_path = dirname( dirname( dirname( __FILE__ ) ) ) . "/assets/users/$lib_image/headshot_large.jpg";
+/**
+ * Staff photo: assets/users/_<name>/headshot.jpg, else headshot_large.jpg. Returns '' when there is
+ * no photo. The photo sits next to the person's name, so the text alternative is empty (decorative)
+ * unless $alt is given; it used to be the email address. Institutions can change the result with
+ * the "staff.headshot" filter (e.g. treat a placeholder image as "no photo").
+ */
+/** True for the default "photo" that SubjectsPlus 4.x copied into new accounts (a university logo). */
+function sp_is_legacy_default_headshot( string $file ): bool {
+	static $legacy = array( '91b8c9ec083c5abc898a5c482aac959e' => 1, '141a42a50a679510f81535af724a442b' => 1 );
+	$size = @filesize( $file );
+	if ( $size === false || $size > 65536 ) {
+		return false;
 	}
-
-	if ( file_exists( $headshot_path ) ) {
-
-		// Check if the image is the UM logo
-		$image_hash = md5_file( $headshot_path );
-		$um_logo    = "91b8c9ec083c5abc898a5c482aac959e";
-
-		if ( $image_hash == $um_logo && ! $um_theme ) {
-            $headshot = "<img src=\"" . $AssetPath . "" . "users/$lib_image/headshot.jpg\" alt=\"$email\" title=\"$email\"";
-
-            switch ( $pic_size ) {
-                case "small":
-                    $headshot .= " width=\"50\"";
-                    break;
-                case "medium":
-                    $headshot .= " width=\"70\"";
-                    break;
-            }
-
-            $headshot .= " class=\"staff_photo\"  align=\"left\" />";
-
-            // If the image exists and isn't the UM logo return the img html
-            return $headshot;
-		} else {
-
-			$headshot = "<img src=\"" . $AssetPath . "" . "users/$lib_image/headshot.jpg\" alt=\"$email\" title=\"$email\"";
-
-			switch ( $pic_size ) {
-				case "small":
-					$headshot .= " width=\"50\"";
-					break;
-				case "medium":
-					$headshot .= " width=\"70\"";
-					break;
-			}
-
-			$headshot .= " class=\"staff_photo\"  align=\"left\" />";
-
-			// If the image exists and isn't the UM logo return the img html
-			return $headshot;
-		}
-	}
+	return isset( $legacy[ (string) @md5_file( $file ) ] );
 }
 
-
-/* This function is only for the University of Miami; on UM site, rename this to getHeadshot and comment out the other one */
-function getHeadshotUM( $email, $pic_size = "medium", $class = "staff_photo" ) {
-
-
-	$name_id   = explode( "@", (string) $email );
-	$lib_image = "_" . $name_id[0];
+function getHeadshot( $email, $pic_size = "medium", $class = "staff_photo", $plain = false, $alt = "" ) {
 	global $AssetPath;
-	// Get the real file path for the headshot image
-	$headshot_path = dirname( dirname( dirname( __FILE__ ) ) ) . "/assets/users/$lib_image/headshot.jpg";
-
-	if ( file_exists( $headshot_path ) ) {
-
-		// Check if the image is the UM logo
-		$image_hash = md5_file( $headshot_path );
-		$um_logo    = "91b8c9ec083c5abc898a5c482aac959e";
-
-		if ( $image_hash == $um_logo ) {
-		} else {
-
-			$headshot = "<img src=\"" . $AssetPath . "" . "users/$lib_image/headshot.jpg\" alt=\"$email\" title=\"$email\"";
-
-			switch ( $pic_size ) {
-				case "small":
-					$headshot .= " width=\"50\"";
-					break;
-				case "medium":
-					$headshot .= " width=\"70\"";
-					break;
+	$folder = sp_user_folder_name( (string) $email );
+	$html   = '';
+	if ( $folder !== '' ) {
+		$dir = dirname( __DIR__, 2 ) . "/assets/users/$folder/";
+		$file = is_file( $dir . 'headshot.jpg' ) ? 'headshot.jpg' : ( is_file( $dir . 'headshot_large.jpg' ) ? 'headshot_large.jpg' : '' );
+		if ( $file !== '' ) {
+			$width = array( 'small' => 50, 'smaller' => 40, 'medium' => 70 )[ $pic_size ] ?? 0;
+			$src   = $AssetPath . "users/$folder/$file";
+			// 4.8: older versions copied a university logo into each new account as its "photo"; show
+			// the neutral placeholder instead (real photos are untouched)
+			if ( sp_is_legacy_default_headshot( $dir . $file ) ) {
+				$src = $AssetPath . 'images/headshot.jpg';
 			}
-
-			$headshot .= " class=\"staff_photo\"  align=\"left\" />";
-
-			// If the image exists and isn't the UM logo return the img html
-			return $headshot;
+			$html  = '<img src="' . sp_h( $src ) . '" alt="' . sp_h( $alt ) . '"'
+			       . ( $width ? ' width="' . $width . '"' : '' ) . ' class="' . sp_h( $class !== '' ? $class : 'staff_photo' ) . '" loading="lazy">';
 		}
 	}
+
+	return (string) sp_apply_filters( 'staff.headshot', $html, (string) $email, $pic_size, $dir ?? '' );
 }
 
 function getHeadshotFull( $email, $pic_size = "full", $class = "staff_photo_full" ) {
@@ -1346,11 +1274,7 @@ function showStaff( $email, $picture = 1, $pic_size = "medium", $link_name = 0 )
 			$name_id = explode( "@", (string) $email );
 
 			if ( $mod_rewrite == 1 ) {
-				if ( isset( $institution_code ) && $institution_code == "um" ) {
-					$linky = "/subjects/profile/" . $name_id[0]; // um custom
-				} else {
-					$linky = $linky = "staff/" . $name_id[0];
-				}
+				$linky = (string) sp_apply_filters( 'staff.profile_url', "staff/" . rawurlencode( $name_id[0] ), $name_id[0] );
 
 			} else {
 				$linky = "staff_details.php?name=" . $name_id[0];
@@ -2485,7 +2409,6 @@ ORDER BY cs.sort";
 
 		$guide_location = $guide_path . $value[4];
 		$thumbnail      = $AssetPath . "images/guide_thumbs/$value[4].jpg";
-		//$thumbnail_default = "$AssetPath/images/guide_thumbs/chc.jpg"; //um only
 		$thumbnail_default = $collection_thumbnail_default;
 
 		//check if appropriate image exists; otherwise use the default one

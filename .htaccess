@@ -10,8 +10,8 @@ ServerSignature Off
 <FilesMatch "(^\.|\.(md|lock|dist|ini|log|sql|sh|ps1|bak|swp|orig|yml|yaml|txt|ser|phar|inc)$|^(composer|package|package-lock)\.json$)">
     Require all denied
 </FilesMatch>
-# the CKEditor and robots text files are harmless and needed
-<FilesMatch "^(robots\.txt|ckeditor\.txt)$">
+# robots.txt is needed
+<FilesMatch "^robots\.txt$">
     Require all granted
 </FilesMatch>
 

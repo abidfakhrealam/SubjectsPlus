@@ -24,6 +24,8 @@ $ctag = "";
 $full_query = "";
 
 include("../includes/header.php");
+print '<div class="sp-page sp-section-page">' . sp_section_head( sp__( 'Records' ), sp__( 'Records' ), sp__( 'Databases and other resources listed on the public site and in guides.' ), array( array( sp__( 'New record' ), 'record.php', true ), array( sp__( 'Find & bulk edit' ), 'bulk.php' ), array( sp__( 'Import & export' ), 'import_export.php' ) ) ); // 4.8: page head and layout
+
 
 $db = new Querier;
 
@@ -237,5 +239,6 @@ print "</div>"; // close pure-u-1-3
 print "</div>"; // close pure-g
 
 
+print '</div>'; // .sp-section-page
 include("../includes/footer.php");
 ?>

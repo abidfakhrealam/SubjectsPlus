@@ -187,8 +187,6 @@ class Record {
     public function outputForm($wintype="") {
 
   	global $wysiwyg_desc;
-  	global $CKPath;
-  	global $CKBasePath;
   	global $IconPath;
 
   	$action = htmlentities($_SERVER['PHP_SELF']) . "?record_id=" . $this->_record_id;
@@ -224,20 +222,10 @@ class Record {
 
   	";
 
-  	if ($wysiwyg_desc == 1) {
-  		include($CKPath);
-  		global $BaseURL;
-
-  		// Create and output object
-  		$oCKeditor = new CKEditor($CKBasePath);
-  		$oCKeditor->timestamp = time();
-  		$config['toolbar'] = 'Basic';// Default shows a much larger set of toolbar options
-  		$config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-  		 $oCKeditor->editor('description', $this->_description, $config);
-  		echo "<br />";
+	if ($wysiwyg_desc == 1) {
+		echo \SubjectsPlus\Core\Editor::render('description', (string) $this->_description, 'basic', array('label' => _("Description"), 'height' => 200));
 	} else {
-		echo "<textarea name=\"description\" id=\"description\" rows=\"4\" cols=\"70\">" . stripslashes((string) $this->_description) . "</textarea>";
+		echo "<textarea name=\"description\" id=\"description\" rows=\"4\" cols=\"70\">" . sp_h(stripslashes((string) $this->_description)) . "</textarea>";
 	}
 
     print "<label for=\"internal_notes\">" . _("Internal Notes") . "</label>
@@ -245,21 +233,10 @@ class Record {
     ";
 
     if ($wysiwyg_desc == 1) {
-      include($CKPath);
-      global $BaseURL;
-
-      // Create and output object
-      $oCKeditor = new CKEditor($CKBasePath);
-      $oCKeditor->timestamp = time();
-      $config['toolbar'] = 'Basic';// Default shows a much larger set of toolbar options
-      $config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-       $oCKeditor->editor('internal_notes', $this->_internal_notes, $config);
-      echo "<br />";
-  } else {
-    // was a second "description" textarea, so internal notes were lost and the description overwritten
-    echo "<textarea name=\"internal_notes\" id=\"internal_notes\" rows=\"4\" cols=\"70\">" . sp_h(stripslashes((string) $this->_internal_notes)) . "</textarea>";
-  }
+      echo \SubjectsPlus\Core\Editor::render('internal_notes', (string) $this->_internal_notes, 'basic', array('label' => _("Internal Notes"), 'height' => 120));
+    } else {
+      echo "<textarea name=\"internal_notes\" id=\"internal_notes\" rows=\"4\" cols=\"70\">" . sp_h(stripslashes((string) $this->_internal_notes)) . "</textarea>";
+    }
 
 	echo "</div></div>"; // end pluslet_body, end pluslet
   print "</div>"; // end 1/3 grid
@@ -283,7 +260,7 @@ class Record {
     // if it's not a new record, and we're authorized, show delete button
 	if ($this->_record_id != "") {
 		if (isset($_SESSION["eresource_mgr"]) && $_SESSION["eresource_mgr"] == "1") {
-			$content .= " <input type=\"submit\" name=\"delete_record\" class=\"pure-button delete_button pure-button-warning\" value=\"" . _("Delete Forever!") . "\" />";
+			$content .= " <input type=\"submit\" name=\"delete_record\" class=\"pure-button delete_button pure-button-warning\" value=\"" . _("Move to Recycle Bin") . "\" />";
 		} else {
 			$content .= " <input type=\"submit\" name=\"recommend_delete\" class=\"pure-button pure-button-warning\" value=\"" . _("Recommend Delete") . "\" />";
 		}
@@ -364,7 +341,7 @@ class Record {
 		  	<span id=\"all_tag\" class=\"toggle-off\">All</span>
 		  </div>
 
-		  <select id=\"select_subject\"name=\"subject_id[]\"><option value=\"\">" . _("-- Select Subject--") . "</option>
+		  <select id=\"select_subject\" name=\"subject_id[]\" aria-label=\"" . sp_h(_("Add a subject")) . "\"><option value=\"\">" . _("-- Select Subject--") . "</option>
 		  $subject_string
 		  </select>
 		  <div id=\"subject_list\">$subject_list</div> <!-- subjects inserted here -->
@@ -400,7 +377,7 @@ class Record {
 		  </div>
 		  <div class=\"pluslet_body\">
 		  
-		  <select id=\"select_subject\"name=\"subject_id[]\"><option value=\"\">" . _("-- Select --") . "</option>
+		  <select id=\"select_subject\" name=\"subject_id[]\" aria-label=\"" . sp_h(_("Add a subject")) . "\"><option value=\"\">" . _("-- Select --") . "</option>
 		  $subject_string
 		  </select>
 		  <div id=\"subject_list\">$subject_list</div> <!-- subjects inserted here -->
@@ -416,7 +393,7 @@ class Record {
 //     </div>
 //     <div class=\"pluslet_body\">
 	
-// 	<select id=\"select_subject\"name=\"subject_id[]\"><option value=\"\">" . _("-- Select --") . "</option>
+// 	<select id=\"select_subject\" name=\"subject_id[]\" aria-label=\"" . sp_h(_("Add a subject")) . "\"><option value=\"\">" . _("-- Select --") . "</option>
 // 	$subject_string
 // 	</select>
 // 	<div id=\"subject_list\">$subject_list</div> <!-- subjects inserted here -->
@@ -638,8 +615,6 @@ class Record {
  	global $all_ctags;
  	global $wysiwyg_desc;
  	global $BaseURL;
- 	global $CKPath;
- 	global $CKBasePath;
 
  	if ($this->_call_number) {
  		$input_callnum_class = "call_num_box_vis";
@@ -676,7 +651,7 @@ class Record {
  	<label for=\"location[]\">$format_label_text</label>
  	<input type=\"hidden\" value=\"{$this->_location_id}\" name=\"location_id[]\" />
 
-  <input type=\"text\" class=\"record_location check_url pure-input-2-3 required_field \" name=\"location[]\" value=\"{$this->_location}\" />
+  <input type=\"text\" class=\"record_location check_url pure-input-2-3 required_field \" name=\"location[]\" aria-label=\"" . sp_h(strip_tags($format_label_text)) . "\" value=\"{$this->_location}\" />
   $checkurl_icon
  	<span class=\"smaller url_feedback\"></span>
  	<div class=\"$input_callnum_class\"><span class=\"record_label\">" . _("Call Number") . "</span><br /><input type=\"text\" value=\"{$this->_call_number}\" name=\"call_number[]\" size=\"20\" /></div>
@@ -706,19 +681,11 @@ class Record {
  		<label for=\"display_note[]\">" . _("Display Note") . "</label>";
 
  		if ($wysiwyg_desc == 1 && $this->_boxcount == 1) {
- 			include ($CKPath);
- 			// Create and output object
- 			$oCKeditor = new CKEditor($CKBasePath);
- 			$oCKeditor->timestamp = time();
- 			$config['toolbar'] = 'Basic';// Default shows a much larger set of toolbar options
- 			$config['height'] = 75;
- 			$config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
- 			echo $oCKeditor->editor('display_note[]', $this->_display_note, $config);
- 			echo "<br />";
-    } else {
-    	echo "<textarea name=\"display_note[]\" rows=\"2\" cols=\"50\">" . stripslashes((string) $this->_display_note) . "</textarea>";
-    }
+ 			// the editor goes in the first location box only (further boxes are added by AJAX as plain fields)
+ 			echo \SubjectsPlus\Core\Editor::render('display_note[]', (string) $this->_display_note, 'basic', array('id' => 'display_note-1', 'label' => _("Display Note"), 'height' => 80));
+ 		} else {
+ 			echo "<textarea name=\"display_note[]\" rows=\"2\" cols=\"50\" aria-label=\"" . sp_h(_("Display Note")) . "\">" . sp_h(stripslashes((string) $this->_display_note)) . "</textarea>";
+ 		}
 
     echo "
     <label for=\"helpguide[]\">" . _("Help Guide Location") . "</label>
@@ -836,6 +803,7 @@ class Record {
         }
 
       $db = new Querier;
+      $recycled = \SubjectsPlus\Core\RecycleSnapshot::capture('record', (int) $this->_record_id, (string) $this->_title);
 
       // Delete the location, location_title and title records
         $q = "DELETE location , location_title, title
@@ -852,17 +820,19 @@ class Record {
             $q2 = "DELETE FROM `rank` WHERE title_id = '" . $this->_record_id . "'";
 
             $delete_result2 = $db->exec($q2);
+            \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
 
             $this->_debug .= "<p>Del query 2: $q2";
         } else {
           // message
+            \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
             $this->_message = _("There was a problem with your delete (stage 1 of 2).");
             return FALSE;
         }
 
         if (isset($delete_result2)) {
           // message
-            $this->_message = _("Thy will be done.  Offending record deleted.");
+            $this->_message = $recycled ? _("Record moved to the Recycle Bin (Admin → Recycle Bin).") : _("Record deleted.");
 
           // /////////////////////
           // Alter chchchanges table

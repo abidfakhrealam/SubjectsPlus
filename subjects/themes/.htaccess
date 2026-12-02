@@ -1,0 +1,4 @@
+# Server-side include fragments: never requested directly by browsers (SP-SEC-006).
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>

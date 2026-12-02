@@ -15,6 +15,10 @@ use DOMXPath;
 class Pluslet_LinkList extends Pluslet
 {
 
+    /** Context text shown above the links in the edit view (views/LinkListEdit.php). */
+    protected $_contextHtml = '';
+
+
 
     public function __construct($pluslet_id, $flag, $subject_id, $isclone=0) {
         parent::__construct($pluslet_id, $flag, $subject_id, $isclone);
@@ -59,6 +63,27 @@ class Pluslet_LinkList extends Pluslet
     }
 
 
+    /** Inner HTML of the context block (div.link-list-text-top / -bottom) for the editor. */
+    protected function getContextHtml(string $linkText): string {
+        if (trim($linkText) === '') {
+            return '';
+        }
+        $dom = new DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8"><div id="sp-ll-root">' . $linkText . '</div>', LIBXML_NONET);
+        libxml_clear_errors();
+        $xpath = new DOMXPath($dom);
+        $block = $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " link-list-text-top ") or contains(concat(" ", normalize-space(@class), " "), " link-list-text-bottom ")]')->item(0);
+        if (!$block) {
+            return '';
+        }
+        $html = '';
+        foreach ($block->childNodes as $child) {
+            $html .= $dom->saveHTML($child);
+        }
+        return $html;
+    }
+
     protected function getLinkListText() {
         $link_list_text = "";
 
@@ -89,24 +114,9 @@ class Pluslet_LinkList extends Pluslet
 
     protected function onEditOutput() {
 
-        global $CKPath;
-        global $CKBasePath;
-
-        include ($CKPath);
-        global $BaseURL;
-
-
-        $oCKeditor = new CKEditor($CKBasePath);
-        $oCKeditor->timestamp = time();
-        //$oCKeditor->config['ToolbarStartExpanded'] = true;
-        $config['toolbar'] = 'TextFormat';
-        $config['height'] = '300';
-        $config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-        $this_instance = "link-list-textarea";
-        $this->_editor = $oCKeditor->editor($this_instance, $this->_body, $config);
-
         $this->_linkText = $this->getLinkListText();
+        $this->_contextHtml = $this->getContextHtml((string) $this->_linkText);
+        $this->_editor = '';
 
         $this->_body .= $this->loadHtml(__DIR__ . '/views/LinkListEdit.php');
 

@@ -535,7 +535,8 @@ FROM `rank` r, location_title lt, location l, title t
 AND s.active = 1
 ORDER BY s.subject");
 
-		$statement->bindParam ( ":qualifer", $letter );
+		// SP-DEF-004: this query has no placeholders; binding ":qualifer" made execute() fail with
+		// SQLSTATE[HY093] and the public "Databases by subject" list was always empty.
 		$statement->execute ();
 		$r = $statement->fetchAll();
 
@@ -560,7 +561,7 @@ ORDER BY s.subject");
 
 			$items .= "
 	<tr class=\"zebra $row_colour\" valign=\"top\">
-		<td><a href=\"databases.php?letter=bysub&subject_id=$myrow[1]\">$myrow[0]</a></td>
+		<td><a href=\"databases.php?letter=bysub&amp;subject_id=" . (int) $myrow[1] . "\">" . htmlspecialchars( (string) $myrow[0], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' ) . "</a></td>
 	</tr>";
 
 			$row_count ++;

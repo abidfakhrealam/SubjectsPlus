@@ -96,7 +96,7 @@ class TabData implements OutputInterface
 
 
     public function fetchTabIdsBySubjectId($subject_id) {
-        $statement = $this->_connection->prepare("SELECT tab_id FROM tab WHERE subject_id = :subject_id");
+        $statement = $this->_connection->prepare("SELECT tab_id FROM tab WHERE subject_id = :subject_id ORDER BY tab_index, tab_id");
         $statement->bindParam ( ":subject_id", $subject_id );
         $statement->execute();
         $tab_ids = $statement->fetchAll();

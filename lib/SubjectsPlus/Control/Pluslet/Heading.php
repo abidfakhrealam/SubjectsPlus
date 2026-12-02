@@ -38,7 +38,7 @@ class Pluslet_Heading extends Pluslet {
             if ($this->_pluslet_id) {
                 $this->_pluslet_id_field = "pluslet-" . $this->_pluslet_id;
                 $this->_pluslet_name_field = "";
-                $this->_title = "<input type=\"text\" class=\"required_field edit-input\" id=\"pluslet-update-title-$this->_pluslet_id\" value=\"$this->_title\" size=\"$title_input_size\" />";
+                $this->_title = "<input type=\"text\" class=\"required_field edit-input\" aria-label=\"" . sp__("Box title") . "\" id=\"pluslet-update-title-$this->_pluslet_id\" value=\"$this->_title\" size=\"$title_input_size\" />";
             } else {
                 $new_id = rand(10000, 100000);
                 $this->_pluslet_bonus_classes = "unsortable";

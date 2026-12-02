@@ -1,18 +1,24 @@
-# SubjectsPlus 4.7
+# SubjectsPlus 4.8
 
 SubjectsPlus is an open-source web application for managing the research-help side of a library website:
-subject and course research guides, an A–Z list of databases and e-resources, a staff directory, FAQs, a
-suggestion box (TalkBack) and in-library videos. It was created at Ithaca College Library and developed for
+subject and course research guides, an A–Z list of databases and e-resources, a staff directory, FAQs,
+events, a suggestion box (TalkBack) and videos. It was created at Ithaca College Library and developed for
 many years at the University of Miami Libraries; it is released under the GNU GPL.
 
-Version **4.7** is the maintained, security-hardened release of the 4.x line, with a guided installer. It runs on current PHP
-(8.1 – 8.4), MySQL 8.0 / 8.4 and MariaDB 10.11+ in strict SQL mode, behind Apache 2.4 or Nginx.
+Version **4.8** is a general-purpose distribution for any academic, public, school or special library or
+research organisation: nothing in the core is specific to one institution. Your identity, logo, colours,
+navigation and footer are set in *Admin → Institution Settings* and *Admin → Themes*; institution-specific
+code belongs in plugins / institution packs (`plugins/`). It runs on PHP 8.2+ with MySQL 8.0 or MariaDB 10.11.
+
+**What changed in 4.8:** [CHANGELOG.md](CHANGELOG.md) · audits: [docs/audit/](docs/audit/) ·
+what is not done yet: [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md) · acceptance: [docs/PRODUCTION-ACCEPTANCE.md](docs/PRODUCTION-ACCEPTANCE.md) ·
+checks to do on your servers: [docs/VERIFICATION-CHECKLISTS.md](docs/VERIFICATION-CHECKLISTS.md)
 
 ## Features
 
 **Research guides**
 - Drag-and-drop guide editor with tabs, sections and 11 column layouts (plus custom widths), top or side tabs
-- Box types: rich text (CKEditor 4.22), link lists, database lists, book lists, RSS, video, FAQs, subject
+- Box types: rich text (Quill 2 editor with visual and HTML modes, image and file upload), link lists, database lists, book lists, RSS, video, FAQs, subject
   specialists, catalogue / discovery search boxes and more; boxes can be shared (linked) between guides
 - Show/hide dates for any box, guide templates, copy a guide, per-guide analytics (views, tab / box / link /
   database clicks) with Excel export
@@ -40,9 +46,14 @@ Version **4.7** is the maintained, security-hardened release of the 4.x line, wi
 - **Audit log** of sign-ins and changes; **System Health** page; **web upgrade wizard** with database backup
 - Optional strict Content-Security-Policy; signed release archives (build-provenance attestation + SBOM)
 
-**Public site**
-- Responsive themes checked against WCAG 2.2 AA (axe-core), configurable branding (logo, colours), optional
-  public-interface translations (a Hindi translation is included as an example)
+**Public site and appearance**
+- Five themes (Modern Academic, Minimal Professional, Contemporary Library, Dark Mode, High Contrast
+  Accessible) on one token-based theme system, Theme Manager with preview, customisation, import/export;
+  visitors can switch to dark or high-contrast display
+- Institution Settings: names, contact details, logo, footer, policies, navigation, social links, homepage
+- Events with calendar, archive, iCalendar feed; recycle bin
+- Plugins and institution packs with review-before-enable and tamper detection
+- Optional public-interface translations (a Hindi translation is included as an example)
 - REST API (JSON / XML) with per-application keys, rate limits and usage statistics; usage statistics for guides,
   databases and vendors
 
@@ -50,9 +61,9 @@ Version **4.7** is the maintained, security-hardened release of the 4.x line, wi
 
 | Component | Supported |
 |---|---|
-| PHP | **8.1, 8.2, 8.3, 8.4** (8.5: syntax-checked in CI) with `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json` (`intl` and `gettext` optional) |
-| Database | **MariaDB 10.11 / 11.x** or **MySQL 8.0 / 8.4**, strict SQL modes supported (`ONLY_FULL_GROUP_BY`, `STRICT_TRANS_TABLES`, `NO_ZERO_DATE`, `NO_ZERO_IN_DATE`) |
-| Web server | **Apache 2.4** (`mod_rewrite`, `mod_headers`; `.htaccess` files included) or **Nginx** (hardened server block in [`docs/server/nginx-subjectsplus.conf`](docs/server/nginx-subjectsplus.conf)) with PHP-FPM |
+| PHP | **8.2+** (8.3 tested) with `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json`, `iconv` (`intl` and `gettext` optional) |
+| Database | **MySQL 8.0** or **MariaDB 10.11** (both tested, strict SQL modes fine); MySQL 8.4 / MariaDB 11 expected to work, not tested |
+| Web server | **Apache 2.4** (`mod_rewrite`, `mod_headers`; `.htaccess` files included; tested) or **Nginx** + PHP-FPM ([`docs/server/nginx-subjectsplus.conf`](docs/server/nginx-subjectsplus.conf); not tested in 4.8) |
 | Browser (staff) | Current Chrome, Edge, Firefox or Safari |
 
 Composer is not needed on the server: the PHP libraries are included in `lib/vendor`.
@@ -61,7 +72,7 @@ Composer is not needed on the server: the PHP libraries are included in `lib/ven
 
 ```sh
 # 1. code
-unzip SubjectsPlus-4.7.1-stable.zip -d /var/www && mv /var/www/SubjectsPlus-4.7.1-stable /var/www/subjectsplus
+unzip SubjectsPlus-4.8.0.zip -d /var/www && mv /var/www/SubjectsPlus-4.8.0 /var/www/subjectsplus
 cd /var/www/subjectsplus
 chown -R www-data:www-data assets/cache assets/users assets/records assets/images/guide_thumbs
 
@@ -74,34 +85,31 @@ chown -R www-data:www-data assets/cache assets/users assets/records assets/image
    The wizard then switches itself off.
 4. Add the daily task `php tools/workflow-daily.php` and check *Admin → System Health*.
 
-Upgrading from 4.7.0: copy the new files over the old ones and open *Admin → Upgrade*.
+Upgrading (from upstream 4.0–4.6 or 4.7.x): **[docs/UPGRADE.md](docs/UPGRADE.md)** — rollback: [docs/ROLLBACK.md](docs/ROLLBACK.md).
 
 Full instructions, upgrades and hardening: **[INSTALL.md](INSTALL.md)**.
 
 ## Documentation
-
-- [INSTALL.md](INSTALL.md) — installation, Apache / Nginx, PHP settings, cron, upgrading, single sign-on,
-  off-campus access, workflow, import / export, languages, branding
-- [CHANGELOG.md](CHANGELOG.md) — what changed in 4.6.0, 4.7.0 and 4.7.1
-- [SECURITY.md](SECURITY.md) — reporting vulnerabilities and the hardening checklist
-- [docs/AUDIT-REPORT.md](docs/AUDIT-REPORT.md) — security, bug and compatibility audit (4.6.0, with the 4.7.0 and 4.7.1 re-tests)
-- [docs/RELEASING.md](docs/RELEASING.md) — publishing to GitHub and building release archives
-- [docs/history/CHANGELOG-upstream.md](docs/history/CHANGELOG-upstream.md) — history of SubjectsPlus up to 4.6
+[INSTALL.md](INSTALL.md) · [docs/UPGRADE.md](docs/UPGRADE.md) · [docs/ROLLBACK.md](docs/ROLLBACK.md) ·
+[docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md) · [docs/THEME-DEVELOPER-GUIDE.md](docs/THEME-DEVELOPER-GUIDE.md) ·
+[docs/PLUGIN-DEVELOPER-GUIDE.md](docs/PLUGIN-DEVELOPER-GUIDE.md) · [docs/API.md](docs/API.md) · [docs/EDITOR.md](docs/EDITOR.md) · [SECURITY.md](SECURITY.md)
 
 ## Development
 
 ```sh
-npm ci && npx playwright install chromium
-npm run build                      # verify the CSS/JS bundles compile
-SP_BASE=http://localhost:8080 SP_ADMIN_EMAIL=admin@library.edu SP_ADMIN_PASS=… npm run test:e2e
-php phpstan.phar analyse           # static analysis (level 1 + baseline; CI runs it on every push)
-bash build/package-release.sh      # dist/SubjectsPlus-<version>-stable.{zip,tar.gz} + SHA256SUMS.txt
+(cd build/dev-tools && composer install)           # PHPUnit, PHPStan, PHP_CodeSniffer (not shipped)
+npm ci && npx playwright install chromium          # browser, accessibility and JS tests (not shipped)
+build/dev-tools/vendor/bin/phpunit                 # unit tests
+build/dev-tools/vendor/bin/phpstan analyse -c build/phpstan.neon
+npm run test:js && npm run lint:js
+php tools/institution-audit.php                    # core stays institution-neutral
+SP_BASE=http://localhost:8080 SP_ADMIN_EMAIL=… SP_ADMIN_PASS=… npx playwright test
+SP_BASE=… SP_ADMIN_EMAIL=… SP_ADMIN_PASS=… SP_STAFF_EMAIL=… SP_STAFF_PASS=… python3 tests/security/http_security_test.py
+UPSTREAM=… SERVERS="mysql8:127.0.0.1:3306" DBUSER=… DBPASS=… tests/db/upgrade-matrix.sh
+bash build/package-release.sh                      # dist/: zip, tar.gz, SHA256SUMS.txt, SBOM
 ```
-
-Verify a downloaded release: `sha256sum -c SHA256SUMS.txt` and
-`gh attestation verify SubjectsPlus-4.7.1-stable.zip --repo abidfakhrealam/SubjectsPlus`.
 
 ## License
 
-GNU General Public License v2.0 or later — see [LICENSE.txt](LICENSE.txt). Bundled libraries (CKEditor,
+GNU General Public License v2.0 or later — see [LICENSE.txt](LICENSE.txt). Bundled libraries (Quill,
 jQuery, HTMLPurifier, PHPMailer, phpseclib, OpenID Connect client …) keep their own licences.

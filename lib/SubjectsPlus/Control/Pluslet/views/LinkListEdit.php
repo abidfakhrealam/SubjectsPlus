@@ -101,7 +101,7 @@ if( (isset($this->_linkText)) && (!empty($this->_linkText)) ) {
                 <button class="pure-button pure-button-outline" id="show-linklist-textarea-btn"><i class="fa fa-pencil" aria-hidden="true"></i>Add Text</button>
 
                 <div id="link-list-textarea-container">                   
-                    <textarea id="link-list-textarea" name="LinkList-extra-textarea" cols="34" rows="7"></textarea>
+                    <?php echo \SubjectsPlus\Core\Editor::render( 'LinkList-extra-textarea', (string) ( $this->_contextHtml ?? '' ), 'text', array( 'id' => 'link-list-textarea', 'label' => 'Link list context', 'height' => 140 ) ); ?>
                     
                     <div class="label-context-options">
                         <label for="top-text-radio">
@@ -145,7 +145,7 @@ if( (isset($this->_linkText)) && (!empty($this->_linkText)) ) {
                         <button class="pure-button pure-button-outline" id="show-record-description-btn"><i class="fa fa-pencil" aria-hidden="true"></i>Add Description</button>
                         
                         <div id="record-description-container">                            
-                            <textarea id="description"></textarea>                           
+                            <?php echo \SubjectsPlus\Core\Editor::render( 'description', '', 'basic', array( 'id' => 'description', 'label' => 'Record description', 'height' => 140 ) ); ?>                           
                         </div>                        
 
                         <button id="add-record" class="pure-button pure-button-primary modal-create-record-btn" type="submit">Create Record</button>
@@ -192,25 +192,12 @@ if( (isset($this->_linkText)) && (!empty($this->_linkText)) ) {
         LinkList();
 
 
-        var linkText = $('#link-text').children().html();
-
-
-        if(CKEDITOR.instances['link-list-textarea']) {
-
-            if( $('#link-text').find('div.link-list-text-top').html() !== undefined ) {
-
-                $('input:radio[name="linkList-text-radio"][value="top"]').prop('checked', true);
-                CKEDITOR.instances['link-list-textarea'].setData( linkText );
-            }
-
-            if( $('#link-text').find('div.link-list-text-bottom').html() !== undefined ) {
-
-                $('input:radio[name="linkList-text-radio"][value="bottom"]').prop('checked', true);
-                CKEDITOR.instances['link-list-textarea'].setData( linkText );
-            }
-
+        // The context text is already in its editor (rendered by PHP); only the position is set here.
+        if ($('#link-text').find('div.link-list-text-top').length) {
+            $('input:radio[name="linkList-text-radio"][value="top"]').prop('checked', true);
+        } else if ($('#link-text').find('div.link-list-text-bottom').length) {
+            $('input:radio[name="linkList-text-radio"][value="bottom"]').prop('checked', true);
         }
-        
 
         $('#link-list-title-input').bind('keypress keyup blur', function() {
             $("input[name='new_pluslet_title']").val($(this).val());
