@@ -195,6 +195,7 @@ if ( ! sp_reset_available() ) {
 	}
 }
 
+/** @var string $AssetPath set in config.php */
 $logo = '<img src="' . sp_h( $AssetPath . 'images/admin/logo_v3_full.png' ) . '" alt="SubjectsPlus" border="0" /><br />';
 ?>
 <!DOCTYPE html>
