@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit(1); }
 if ($argc !== 2 || $argv[1] !== '--inventory') {
     fwrite(STDERR, "Usage: SP_IMAGE_DB_DSN='mysql:host=...;dbname=...' SP_IMAGE_DB_USER=... SP_IMAGE_DB_PASSWORD=... php tools/image-db-inventory.php --inventory > inventory.json\n"); exit(2);
 }
-$dsn = sp_getenv('SP_IMAGE_DB_DSN'); $user = sp_getenv('SP_IMAGE_DB_USER'); $password = sp_getenv('SP_IMAGE_DB_PASSWORD');
+$dsn = getenv('SP_IMAGE_DB_DSN'); $user = getenv('SP_IMAGE_DB_USER'); $password = getenv('SP_IMAGE_DB_PASSWORD');
 if (!$dsn || !str_starts_with($dsn, 'mysql:') || $user === false || $password === false) {
     fwrite(STDERR, "Missing MySQL connection environment.\n"); exit(2);
 }
