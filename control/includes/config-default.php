@@ -512,6 +512,9 @@ $sp_session_idle_minutes = 60;
 // Staff pages require the session's CSRF token on every request that changes data (FALSE: Origin/Referer checks only)
 $sp_csrf_tokens = TRUE;
 
+// Staff can reset a forgotten password by email (control/password-reset.php); needs a mail server ($email_host)
+$sp_password_reset = TRUE;
+
 // Scheduled link checker (tools/link-check.php): seconds per request, links checked per run, days between checks
 $link_check_timeout = 10;
 $link_check_batch = 300;

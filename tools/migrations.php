@@ -465,6 +465,22 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 			),
 		),
+		'2026_12_10_password_reset' => array(
+			'Self-service password reset: single-use links (only a hash of each link is stored)',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_password_reset` (
+					`reset_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`staff_id` INT NOT NULL,
+					`token_hash` CHAR(64) NOT NULL,
+					`created_at` DATETIME NOT NULL,
+					`expires_at` DATETIME NOT NULL,
+					`ip` VARCHAR(45) NOT NULL DEFAULT '',
+					PRIMARY KEY (`reset_id`),
+					UNIQUE KEY `uniq_password_reset_token` (`token_hash`),
+					KEY `idx_password_reset_staff` (`staff_id`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
 	);
 	return $migrations;
 }

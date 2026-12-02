@@ -305,9 +305,11 @@ array('id'=>'sso','type'=>'saml','label'=>'University single sign-on','login_url
 `auth-saml.php` only accepts a sign-in that was started from the login page of the same browser, and never
 reads `HTTP_*` (browser-supplied) variables.
 
-Passwords: there is no self-service reset. The old `control/forgotpassword.php` was removed (its reset
-link was guessable and its form changed passwords without checking the link at all); administrators
-reset passwords in *Admin → Users*.
+Passwords: staff who sign in with an email address and password can reset a forgotten password by email
+(*Forgot your password?* on the sign-in page, `control/password-reset.php`). The link is single-use, works
+for 30 minutes and only a hash of it is stored; requests are rate-limited and written to the audit log. It
+needs a mail server (`$email_host`) and is switched off with `$sp_password_reset = FALSE;` in config.php.
+Administrators can always set a new password in *Admin → Users*.
 
 ## 10. Off-campus access
 
