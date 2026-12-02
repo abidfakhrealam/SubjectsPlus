@@ -128,23 +128,29 @@ class Repo
         
         $xslt->setParameter('', 'responseDate', date('c'));
         $xslt->setParameter('', 'recordDate', date('Y-m-d'));
-        $xslt->setParameter('', 'repositoryName', $this->repositoryName);
-        $xslt->setParameter('', 'baseUrl', $this->baseUrl);
-        $xslt->setParameter('', 'adminEmail', $this->adminEmail);
+        $xslt->setParameter('', 'repositoryName', (string) $this->repositoryName);
+        $xslt->setParameter('', 'baseUrl', (string) $this->baseUrl);
+        $xslt->setParameter('', 'adminEmail', (string) $this->adminEmail);
     }
 
     public function setupDcParams(XSLTProcessor $xslt, Record $record)
     {
-
-        $xslt->setParameter('', 'creator', $record->getCreator());
-        $xslt->setParameter('', 'title', $record->getTitle());
-        $xslt->setParameter('', 'description', $record->getDescription());
-        $xslt->setParameter('', 'date', $record->getDate());
-        $xslt->setParameter('', 'format', $record->getFormat());
-        $xslt->setParameter('', 'language', $record->getLanguage());
-        $xslt->setParameter('', 'publisher', $record->getPublisher());
-        $xslt->setParameter('', 'identifier', $record->getIdentifier());
-        $xslt->setParameter('', 'url', $this->identifierUrl . $record->getIdentifier());
-        $xslt->setParameter('', 'type', $record->getType());
+        // every value as a string: a guide without a description (or owner, or date) passed null, and
+        // XSLTProcessor::setParameter() throws a ValueError for null, so ListRecords crashed (4.8.1)
+        $params = array(
+            'creator'     => $record->getCreator(),
+            'title'       => $record->getTitle(),
+            'description' => $record->getDescription(),
+            'date'        => $record->getDate(),
+            'format'      => $record->getFormat(),
+            'language'    => $record->getLanguage(),
+            'publisher'   => $record->getPublisher(),
+            'identifier'  => $record->getIdentifier(),
+            'url'         => $this->identifierUrl . $record->getIdentifier(),
+            'type'        => $record->getType(),
+        );
+        foreach ($params as $name => $value) {
+            $xslt->setParameter('', $name, (string) $value);
+        }
     }
 }

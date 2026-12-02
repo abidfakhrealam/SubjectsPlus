@@ -95,7 +95,8 @@ if (isset($_POST["submit_record"])) {
         $dupetitleArray = $db->query($qDupe);
      
         if ($dupetitleArray) {
-            echo _("There is already a record with this title: ") . "<a href=\"record.php?record_id=" . $dupetitleArray[0] . "\">" . $dupetitleArray[1] . "</a>.  " . _("Maybe do a search and make sure it doesn't already exist?");
+            // query() returns rows: the first row's id and title (the link pointed at "Array" before)
+            echo _("There is already a record with this title: ") . "<a href=\"record.php?record_id=" . (int) $dupetitleArray[0][0] . "\">" . sp_h($dupetitleArray[0][1]) . "</a>.  " . _("Maybe do a search and make sure it doesn't already exist?");
             return FALSE;
         }
     }

@@ -38,6 +38,13 @@ files over 4.8.0.
 - **`control/update.php`** (no sign-in) now needs a one-time code before it changes the database:
   `php tools/install-code.php --update`.
 
+### Fixed
+- **OAI-PMH:** `ListRecords` (and `GetRecord` for that guide) stopped with a fatal error when a published guide had
+  no description, owner or date (`XSLTProcessor::setParameter()` refuses null), so harvesting failed on most
+  sites; every value is now passed as text.
+- **Records:** the "There is already a record with this title" notice linked to `record_id=Array`; it now
+  links to the existing record.
+
 ## 4.8.0 — 2026-11-14
 
 A general-purpose, institution-independent release built on the 4.7.2-jgu.81 development baseline.

@@ -53,7 +53,8 @@ async function step(name, fn) {
 
 function watch(page) {
   const issues = [];
-  page.on('console', m => { if (m.type() === 'error' && !IGNORE.some(r => r.test(m.text()))) issues.push('console: ' + m.text()); });
+  // match IGNORE against the message and the URL it is about ("Failed to load resource" messages carry no URL)
+  page.on('console', m => { const src = m.text() + ' ' + ((m.location() || {}).url || ''); if (m.type() === 'error' && !IGNORE.some(r => r.test(src))) issues.push('console: ' + m.text()); });
   page.on('pageerror', e => issues.push('pageerror: ' + e.message));
   page.on('response', r => {
     const u = r.url();
