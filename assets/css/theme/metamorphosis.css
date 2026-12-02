@@ -1,11 +1,7 @@
-/* 
-    Document   : metamorphosis
-    Created on : 13-Mar-2011, 1:34:28 PM
-    Author     : agdarby
-    Description:  One of the backgrounds for SubjectdPlus
-*/
-
-
-body {
-    background: url(../../images/admin/bug_bg.jpg) repeat;
+/* Staff page background "Metamorphosis": a soft wash of the theme's primary colour fading into the page colour. */
+html body#controlpage {
+	background-color: var(--sp-color-bg);
+	background-image: linear-gradient(160deg, color-mix(in srgb, var(--sp-color-primary) 12%, var(--sp-color-bg)) 0, var(--sp-color-bg) 55%,
+		color-mix(in srgb, var(--sp-color-accent, var(--sp-color-primary)) 8%, var(--sp-color-bg)) 100%);
+	background-attachment: fixed;
 }

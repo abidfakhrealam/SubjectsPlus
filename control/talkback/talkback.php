@@ -27,14 +27,20 @@ include("../includes/header.php");
 
 // Test our record_id, if it exists; must be integer
 
-$check_id = is_numeric($_GET["talkback_id"]);
+$raw_id = $_POST["talkback_id"] ?? $_GET["talkback_id"] ?? null;
+$check_id = is_scalar($raw_id) && filter_var((string) $raw_id, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]) !== false;
 if ($check_id == TRUE) {
-    $ok_record_id = $_GET["talkback_id"];
+    $ok_record_id = (int) $raw_id;
 } else {
     $ok_record_id = "";
 }
 
-if (isset($_POST["delete_record"]) || isset($_GET["delete_record"])) {
+// Deletion must never be triggered by a link or cross-origin request.
+if (isset($_GET["delete_record"])) {
+    sp_deny(405, 'Use POST to delete a TalkBack record.');
+}
+if (isset($_POST["delete_record"])) {
+    sp_require_same_origin();
     // make sure there's a record_id
 
     if ($ok_record_id != "") {
@@ -52,6 +58,7 @@ if (isset($_POST["delete_record"]) || isset($_GET["delete_record"])) {
 }
 
 if (isset($_POST["submit_record"])) {
+    sp_require_same_origin();
 
     // Submit form
 
@@ -189,9 +196,13 @@ include("../includes/footer.php");
             // see if we're in a popup window, and tweak string accordingly
             var pop_status = <?php print sp_js( ( $_REQUEST["wintype"] ?? "" ) === "pop" ? "pop" : "" ); ?>;
 
-            var delete_url = "talkback.php?talkback_id=" + this_record_id[2] + "&delete_record=true&wintype=" + pop_status;
-
-            window.location.replace(delete_url);
+            // deleting is a POST with the session token (GET is refused, see the top of this file)
+            var form = $('<form method="post"></form>').attr('action', 'talkback.php' + (pop_status ? '?wintype=' + pop_status : ''));
+            form.append($('<input type="hidden" name="talkback_id">').val(this_record_id[2]));
+            form.append($('<input type="hidden" name="delete_record" value="1">'));
+            form.append($('<input type="hidden" name="sp_csrf">').val(<?php print sp_js( sp_csrf_token() ); ?>));
+            $('body').append(form);
+            form.trigger('submit');
 
             return false;
 

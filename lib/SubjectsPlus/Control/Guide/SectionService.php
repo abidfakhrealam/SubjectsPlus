@@ -141,7 +141,8 @@ class SectionService implements OutputInterface {
 		$statement = $this->_connection->prepare( "SELECT * FROM section
     											INNER JOIN tab on section.tab_id = tab.tab_id
 											    INNER JOIN subject on tab.subject_id = subject.subject_id
-												WHERE tab.subject_id = :subject_id" );
+												WHERE tab.subject_id = :subject_id
+												ORDER BY tab.tab_index, tab.tab_id, section.section_index, section.section_id" );
 		$statement->bindParam( ":subject_id", $subject_id );
 		$statement->execute();
 		$section_ids        = $statement->fetchAll();

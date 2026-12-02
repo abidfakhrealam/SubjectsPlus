@@ -1,0 +1,74 @@
+# Upgrading to SubjectsPlus 4.8
+
+Supported starting points (verified on MySQL 8.0 and MariaDB 10.11): upstream SubjectsPlus **4.0.1 – 4.6**
+and **4.7.x** including the 4.7.2-jgu builds. Older 1.x–3.x sites: upgrade to upstream 4.x first.
+PHP 8.2 or newer is required (8.3 tested).
+
+## 1. Before you start
+1. Copy the site to a staging server with the same database server version. Never upgrade production first.
+2. **Back up** the database (*Admin → Upgrade → Download a database backup*, or
+   `mysqldump --single-transaction --routines DB > backup.sql`) and the whole folder, including
+   `control/includes/config.php`, `assets/users/`, `assets/records/`, `assets/images/`, any custom
+   `subjects/themes/<name>/` folders and your own `plugins/` folders.
+3. Test that the backup restores (into a scratch database): `mysql scratch < backup.sql`.
+
+## 2. Install the files
+Unpack the release into a **new folder**, then copy from the old site: `control/includes/config.php`,
+`control/includes/.installed`, `assets/users/`, `assets/records/`, `assets/images/guide_thumbs/`,
+custom `subjects/themes/*`, `subjects/.htaccess` (pretty URLs) and your own plugin folders.
+Empty `assets/cache/`. Point the web server at the new folder (keep the old one for rollback).
+
+## 3. Check, then apply the database updates
+```sh
+sudo -u www-data php tools/migrate.php --preflight   # server, privileges, pending updates, MySQL 1171 guard
+sudo -u www-data php tools/migrate.php --dry-run     # the SQL that will run — review it
+sudo -u www-data php tools/migrate.php               # apply (or Admin → Database Updates)
+sudo -u www-data php tools/migrate.php --verify      # must say: "Schema matches the reference of this release."
+sudo -u www-data php tools/migrate.php --integrity   # orphaned / duplicate rows (report only)
+```
+4.8 adds: `2026_09_30_upstream_4x_schema_alignment` (only does something on sites that started on
+upstream 4.0–4.5), `2026_11_20_platform_core` (settings, plugin registry), `2026_11_21_events_recycle_bin`,
+`2026_11_22_neutral_defaults`, `2026_11_23_recycle_snapshots`, `2026_11_24_guide_versions` (new table
+`sp_guide_version`). None deletes data. A run that stops half-way can simply be repeated.
+
+**Error 1171 "All parts of a PRIMARY KEY must be NOT NULL":** 4.8 refuses such a statement before
+running anything and tells you which table/column it is. If you see it from your *own* SQL, add
+`NOT NULL` to the column definition (fix NULL rows first).
+
+## 4. After the update
+1. Sign in, open *Admin → System Health*.
+2. *Admin → Institution Settings*: your values from `$sp_brand` / `$resource_name` / `$administrator_email`
+   in config.php are used until you save this page; check them and save.
+3. *Admin → Themes*: the default is **Modern Academic**. Preview others before activating.
+   Sites using `$subjects_theme = 'splux'` (or another custom template folder) keep those templates.
+4. Add `"events"` to `$all_ptags` in config.php if staff other than administrators will manage
+   events, then give them the permission in *Admin → Users*.
+5. Add the recycle-bin clean-up to the daily task: `php tools/recycle-bin.php --purge-expired`.
+   Optional: `$sp_guide_versions_keep` (default 50) sets how many versions of each guide are kept.
+6. Run the checks in INSTALL.md §8.
+7. **Themes carry their own pages** (4.8): the public pages are in `assets/themes/<theme>/pages/`;
+   `subjects/<page>.php` only routes to them. Changes you made directly to `subjects/*.php` or
+   `subjects/includes/header.php` / `footer.php` in 4.x are replaced — copy them into your theme's
+   `pages/` instead (`php tools/theme-pages.php new my-library "My Library" --from=<theme>` makes the
+   theme). After **every** later upgrade run `php tools/theme-pages.php status` and `update` for
+   your own themes (see THEME-DEVELOPER-GUIDE.md): fixes to pages reach your copies only this way.
+   Nginx: add the `assets/themes` rules from `docs/server/nginx-subjectsplus.conf`.
+
+## 5. Notes for specific sites
+- **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides
+  link rules): enable the institution pack — *Admin → Plugins → University of Miami Libraries*, or in
+  config.php `$sp_enabled_plugins = array( 'university-of-miami' );`.
+- **Recycle bin:** the database update `2026_11_23_recycle_snapshots` adds the table `sp_recycle_item`.
+- **Guide version history:** the database update `2026_11_24_guide_versions` adds the table `sp_guide_version`. Versions are kept from the first save after the update on; there is no history of earlier changes.
+  Until it is applied, deleting works as before (permanently). Add `php tools/recycle-bin.php --purge-expired`
+  to the daily task.
+- **Editor:** CKEditor is removed; every rich-text field uses the Quill 2 editor (docs/EDITOR.md). Run
+  `php tools/editor-content-report.php` to see which existing content will open in HTML mode (it is
+  kept unchanged). `$CKBasePath` / `$CKPath` in config.php are ignored and can be deleted; delete a
+  leftover `ckeditor/` folder when you upgrade by copying files over an old installation.
+- **4.7.2-jgu sites:** environment flags keep working under their old names (`JGU_*`); the new names are
+  `SP_…`. The `*_QUILL_*` and `*_HTML_SOURCE` editor pilot flags no longer have any effect. Custom code calling `jgu_*()` theme functions should use the
+  `sp_*` names (`sp_page_banner`, `sp_theme_head` …); classes `Jgu*` are aliased. The theme selector
+  values `jgu-modern`, `library-classic`, `clean-light` are replaced by the five 4.8 themes.
+- **Custom templates** that include `includes/header.php` / `footer.php` get the new header and footer.
+  They must keep the wrapper contract described at the top of `subjects/includes/header.php`.

@@ -38,33 +38,27 @@ $this_user = explode("@", (string) $_SESSION["email"]);
   $files = array_merge($fckFiles, $userFiles);
  */
 
-$use_unix_find = TRUE;
 
 // admin can add parameter to see all
 //change dgonzalez v2.0 to use getAssestPath function (dynamic)
-if ((isset($_GET["view"]))) {
-    if ($_GET["view"] == "all") {
-        //$userPath = $root . "/sp/assets/users";
-        $userPath = getAssetPath() . "users";
-    } else {
-        //$userPath = $root . "/sp/assets/users/" . "_" . scrubData($_GET["view"]);
-        $userPath = getAssetPath() . "users" . DIRECTORY_SEPARATOR . "_" . scrubData($_GET["view"]);
-    }
+// SP-SEC-002: ?view= was appended to the path unchecked (directory listing outside assets/users).
+// Admins may list everything or one staff folder; everyone else only their own folder.
+$sp_own_folder = sp_user_folder_name( $_SESSION["email"] ?? '' );
+$sp_view       = (string) ( $_GET["view"] ?? '' );
+if ( ! empty( $_SESSION["admin"] ) && $sp_view === "all" ) {
+    $userPath = getAssetPath() . "users";
+} elseif ( ! empty( $_SESSION["admin"] ) && preg_match( '/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/', $sp_view ) && strpos( $sp_view, '..' ) === false ) {
+    $userPath = getAssetPath() . "users" . DIRECTORY_SEPARATOR . "_" . $sp_view;
 } else {
-    //$userPath = $root . "/sp/assets/users/" . "_" . $this_user[0];
-    $userPath = getAssetPath() . "users" . DIRECTORY_SEPARATOR . "_" . $this_user[0];
+    $userPath = getAssetPath() . "users" . DIRECTORY_SEPARATOR . ( $sp_own_folder !== '' ? $sp_own_folder : '_' );
+}
+if ( ! is_dir( $userPath ) ) {
+    $userPath = '';
 }
 
 // Collect the filenames from the following two locations and their subdirectories
-if (!isset($use_unix_find)) {
-
-    $userFilesCmd = "find " . $userPath . " -type f";
-    $userFiles = shell_exec($userFilesCmd);
-    $userFiles = preg_split('/\n/', $userFiles);
-    $disposable = array_pop($userFiles);
-} else {
-    $userFiles = listdir($userPath);
-}
+// SP-SEC-003: the shell_exec("find " . $path) branch was removed (shell command built from a path).
+$userFiles = $userPath !== '' ? listdir($userPath) : array();
 
 $querier = new Querier;
 
@@ -88,7 +82,7 @@ if ($userFiles) {
         $location_hint = $nameParts[1];
         $linky = $UserPath . $nu[1];
 
-        if (!in_array($shortName, $ignoreMe)) { // can we ignore it?
+        if (!in_array($shortName, $ignoreMe) && $shortName[0] !== '.') { // can we ignore it? (dotfiles such as .gitkeep / .htaccess are never listed)
             $fileInfo = stat($f);
             $fileSizeKb = number_format($fileInfo['size'] / 1000, 0);
 
@@ -167,14 +161,14 @@ if ($userFiles) {
                 $tr = "<tr class=\"zebra\" id=\"item-$rowcount\">";
             }
 
-            $file_list .= $tr . "<td><a class=\"showmedium\" href=\"$linky\">$shortName</a></td><td>$fileSizeKb kb</td><td>$owner</td><td>";
+            $file_list .= $tr . "<td><a class=\"showmedium\" href=\"" . sp_h($linky) . "\">" . sp_h($shortName) . "</a></td><td>$fileSizeKb kb</td><td>" . sp_h($owner) . "</td><td>";
 
             foreach ($guides as $gid => $full) {
-                $file_list .= "<a href='" . $CpanelPath . "guides/guide.php?subject_id=" . $gid . "'>" . $full . "</a><br />";
+                $file_list .= "<a href='" . $CpanelPath . "guides/guide.php?subject_id=" . (int) $gid . "'>" . sp_h($full) . "</a><br />";
             }
 
             $file_list .= "</td>
-            <td><a id=\"delete-$rowcount\" name=\"file-$rowcount-$location_hint-" . urlencode($shortName) . "\"><i class=\"fa fa-trash fa-lg\" alt=\"" . _("Delete Item") . "\"></i></a></td></tr>";
+            <td><a id=\"delete-$rowcount\" href=\"#\" role=\"button\" aria-label=\"" . sp_h(_("Delete") . " " . $shortName) . "\" data-folder=\"" . sp_h($location_hint) . "\" data-file=\"" . sp_h($shortName) . "\" name=\"file-$rowcount\"><i class=\"fa fa-trash fa-lg\" alt=\"" . _("Delete Item") . "\"></i></a></td></tr>";
         }
         $rowcount++;
     }
@@ -195,7 +189,8 @@ $dropdown_intro_text = _("Please check with the guide's owner before modifying")
 
 $all_guides .= "
 <form method=\"get\" action=\"manage_items.php\" name=\"form\">
-<select name=\"subject_id\" size=\"1\">
+<label for=\"sp-manage-guide\">" . _("Guide") . "</label><br>
+<select name=\"subject_id\" id=\"sp-manage-guide\" size=\"1\">
 <option value=\"\">" . _("-- Choose Guide --") . "</option>
 $subs_option_boxes
 </select>
@@ -210,7 +205,7 @@ $all_guides
 <div id=\"test_url\"></div>";
 
 // Uploads Box //
-$uploads_box = "<p>" . _("Highlighted items are orphans.  Pity the orphans!") . "</p>";
+$uploads_box = "<p>" . _("Highlighted items are not used in any guide.") . " " . _("Deleted files go to the Recycle Bin, where they can be restored.") . "</p><p id=\"sp-upload-status\" class=\"sp-meta\" role=\"status\"></p>";
 
 // Allow admin to see all
 if ( isset( $_SESSION["admin"] ) && $_SESSION["admin"] == 1 ) {
@@ -310,51 +305,43 @@ function listdiraux($dir, &$files) {
         });
 
 
-        //Next chunk of code is related to file management functions; not ready yet!
-        $(document).on('click', 'a[id*=delete-]', function(event) {
-
-
-            var delete_id = $(this).attr("id").split("-");
-            var item_id = delete_id[1];
-
-            var confirm_yes = "confirm-yes-" + item_id;
-
-            $("#item-"+item_id).after("<div class=\"confirmer\"><?php print $rusure; ?>  <a id=\"" + confirm_yes + "\"><?php print $textyes; ?></a> | <a id=\"confirm-no-"+item_id+"\"><?php print $textno; ?></a></div>");
-
-            return false;
+        // Delete an upload: confirm in a row under it; the file goes to the Recycle Bin (4.8)
+        $(document).on('click', 'a[id^=delete-]', function (event) {
+            event.preventDefault();
+            var id = $(this).attr('id').split('-')[1];
+            var name = $(this).attr('data-file');
+            $('#confirm-' + id).remove();
+            var row = $('<tr class="sp-confirm-row" id="confirm-' + id + '"><td colspan="5"></td></tr>');
+            row.find('td').append($('<span>').text(<?php echo json_encode( sp__( 'Move this file to the Recycle Bin?' ) ); ?> + ' ' + name + ' '))
+                .append($('<button type="button" class="sp-btn" data-yes>').attr('data-id', id).text(<?php echo json_encode( sp__( 'Move to Recycle Bin' ) ); ?>))
+                .append(' ')
+                .append($('<button type="button" class="sp-btn sp-btn--secondary" data-no>').text(<?php echo json_encode( sp__( 'Cancel' ) ); ?>));
+            $('#item-' + id).after(row);
+            row.find('[data-yes]').trigger('focus');
         });
 
-
-        $(document).on('click', 'a[id*=confirm-yes-]', function(event) {
-
-            var delete_id = $(this).attr("id").split("-");
-            var this_id = delete_id[2];
-
-            var file_path = $('a[name*=file-'+this_id+'-]').attr("name").split("-");
-            // eg   file-1-fckuserfiles-darbyheadshot(1).jpg
-            var file_name = file_path[3];
-            var folder_hint = file_path[2];
-
-            // Remove the confirm zone, and the row from the table
-            $(this).parent().remove();
-            $("#item-"+this_id).remove();
-
-            $(".feedback").load("helpers/guide_bits.php", {type: 'delete_file', path:file_name, folder_hint:folder_hint},
-            function() {
-
-                $(".feedback").fadeIn();
-            });
-
-            return false;
+        $(document).on('click', '.sp-confirm-row [data-yes]', function () {
+            var id = $(this).attr('data-id');
+            var link = $('#delete-' + id);
+            var status = $('#sp-upload-status');
+            $.post('helpers/guide_bits.php', { type: 'delete_file', path: link.attr('data-file'), folder_hint: link.attr('data-folder') })
+                .done(function (msg) {
+                    $('#confirm-' + id).remove();
+                    $('#item-' + id).remove();
+                    status.html($('<span>').text($('<div>').html(msg).text() + ' ')).append($('<a href="../admin/recycle_bin.php">').text(<?php echo json_encode( sp__( 'Open the Recycle Bin' ) ); ?>));
+                })
+                .fail(function (x) {
+                    $('#confirm-' + id).remove();
+                    status.text($('<div>').html(x.responseText || '').text() || <?php echo json_encode( sp__( 'The file could not be deleted.' ) ); ?>);
+                    link.trigger('focus');
+                });
         });
 
-        // Person doesn't wish to change/delete item; remove confirm zone.
-        $(document).on('click', 'a[id*=confirm-no-]', function(event) {
-            $(this).parent().remove();
-            return false;
+        $(document).on('click', '.sp-confirm-row [data-no]', function () {
+            var id = $(this).closest('tr').attr('id').split('-')[1];
+            $(this).closest('tr').remove();
+            $('#delete-' + id).trigger('focus');
         });
-
-
     });
 
 

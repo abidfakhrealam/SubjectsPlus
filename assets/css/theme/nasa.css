@@ -1,15 +1,8 @@
-/* 
-    Document   : nasa
-    Created on : 2014
-    Author     : agdarby
-    Description:  One of the backgrounds for SubjectdPlus
-*/
-
-
-.background {display: block;}
-
-h1 { color: #efefef;}
-
-#maincontent h2 {
-    color: #fff;
+/* Staff page background "Nasa": a faint blueprint grid in the theme's border colour. */
+html body#controlpage {
+	background-color: var(--sp-color-bg);
+	background-image:
+		linear-gradient(color-mix(in srgb, var(--sp-color-border) 70%, transparent) 1px, transparent 1px),
+		linear-gradient(90deg, color-mix(in srgb, var(--sp-color-border) 70%, transparent) 1px, transparent 1px);
+	background-size: 32px 32px;
 }

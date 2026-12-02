@@ -1,4 +1,2 @@
-body {
-        background: #e3e1d9 url(../../images/background.jpg) no-repeat center top;
-}
-
+/* Staff page background "Basic": the theme's plain page colour (Workspace → Page background). */
+html body#controlpage { background-image: none; }

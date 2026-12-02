@@ -1,9 +1,7 @@
-/* 
-    Document   : flocking
-    Created on : 13-Mar-2011, 1:26:39 PM
-    Author     : agdarby
-    Description: one of the backgrounds for sp control
-*/
-
-body {background: url(../../images/admin/bg_tile.gif) repeat;}
-
+/* Staff page background "Flocking": a fine dot pattern in the theme's border colour.
+   Content sits on panels, so text contrast is unchanged; works with dark and high-contrast themes. */
+html body#controlpage {
+	background-color: var(--sp-color-bg);
+	background-image: radial-gradient(var(--sp-color-border) 1.1px, transparent 1.3px);
+	background-size: 18px 18px;
+}

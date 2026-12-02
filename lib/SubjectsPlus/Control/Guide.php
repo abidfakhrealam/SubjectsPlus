@@ -473,7 +473,7 @@ class Guide
 
 		if ($this->_subject_id != "") {
 			if (in_array($_SESSION["staff_id"], $this->_ok_staff) || $_SESSION["admin"] == 1) {
-				$content .= " <input type=\"submit\" name=\"delete_record\" class=\"pure-button delete_button pure-button-warning delete-guide\" value=\"" . sp__("Delete Forever!") . "\" />";
+				$content .= " <input type=\"submit\" name=\"delete_record\" class=\"pure-button delete_button pure-button-warning delete-guide\" value=\"" . sp__("Move to Recycle Bin") . "\" />";
 			}
 		}
 		// get edit history
@@ -903,15 +903,6 @@ class Guide
     public function deleteRecord()
     {
 
-        //if guide has special type pluslets, delete the row in pluslet_section table
-        $special_pluslets = $this->hasSpecialPluslets($this->_subject_id);
-        if( (isset($special_pluslets)) && (!empty($special_pluslets['0'])) ) {
-
-            foreach($special_pluslets as $special_pluslet) {
-                $this->deleteSpecialFromPlusletSection($special_pluslet['pluslet_section_id']);
-            }
-        }
-
         // make sure they're allowed to delete
         //print "<p> session staff = " . $_SESSION["staff_id"] . " -- staff_id = " . $this->_staffers[0][0];
         // print "<pre>";
@@ -932,6 +923,19 @@ class Guide
         if($isParentGuide == true) {
             $this->_message = sp__("This guide cannot be deleted because it is a parent guide. " . "<a class=\"master-feedback-link\" href=\"index.php\">" . sp__("Back to Browse Guides.") . "</a>");
             return FALSE;
+        }
+
+        // Keep everything this delete removes in the recycle bin (Admin -> Recycle Bin).
+        // (4.8: moved below the permission checks, which the box-link deletion used to precede.)
+        $recycled = \SubjectsPlus\Core\RecycleSnapshot::capture('guide', (int) $this->_subject_id, (string) $this->_subject);
+
+        //if guide has special type pluslets, delete the row in pluslet_section table
+        $special_pluslets = $this->hasSpecialPluslets($this->_subject_id);
+        if( (isset($special_pluslets)) && (!empty($special_pluslets['0'])) ) {
+
+            foreach($special_pluslets as $special_pluslet) {
+                $this->deleteSpecialFromPlusletSection($special_pluslet['pluslet_section_id']);
+            }
         }
 
         //is this a child guide? If so, delete the relationship in subject_subject table
@@ -963,10 +967,12 @@ class Guide
             //delete subject
             $q2 = "DELETE subject,staff_subject FROM subject LEFT JOIN staff_subject ON subject.subject_id = staff_subject.subject_id WHERE subject.subject_id = '" . $this->_subject_id . "'";
             $delete_result2 = $db->exec($q2);
-       
+            \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
+
             $this->_debug .= "<p>Del query 2: $q2";
         } else {
             // message
+            \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
             $this->_message = sp__("There was a problem with your delete (stage 1 of 2).");
             return FALSE;
         }
@@ -974,9 +980,9 @@ class Guide
         if (isset($delete_result2)) {
             // message
             if (isset($_GET["wintype"]) && $_GET["wintype"] == "pop") {
-                $this->_message = "<div class=\"master-feedback\" style=\"display:block;\">" . sp__("Thy will be done.  Offending Guide (and associated boxes) deleted. ") . "<a class=\"master-feedback-link\" href=\"index.php\">" . sp__("Back to Browse Guides.") . "</a></div>";
+                $this->_message = "<div class=\"master-feedback\" style=\"display:block;\">" . ($recycled ? sp__("Guide moved to the Recycle Bin (Admin → Recycle Bin), with its tabs and boxes. ") : sp__("Guide (and associated boxes) deleted. ")) . "<a class=\"master-feedback-link\" href=\"index.php\">" . sp__("Back to Browse Guides.") . "</a></div>";
             } else {
-                $this->_message = "<div class=\"master-feedback\" style=\"display:block;\">" . sp__("Thy will be done.  Offending Guide (and associated boxes) deleted. ") . "<a class=\"master-feedback-link\" href=\"index.php\">" . sp__("Back to Browse Guides.") . "</a></div>";
+                $this->_message = "<div class=\"master-feedback\" style=\"display:block;\">" . ($recycled ? sp__("Guide moved to the Recycle Bin (Admin → Recycle Bin), with its tabs and boxes. ") : sp__("Guide (and associated boxes) deleted. ")) . "<a class=\"master-feedback-link\" href=\"index.php\">" . sp__("Back to Browse Guides.") . "</a></div>";
             }
 
             ///////////////////////

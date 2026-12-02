@@ -237,7 +237,7 @@ class Pluslet {
 
     ///////////////////
     // The next two functions are for when the pluslet needs to appear live
-    // without being stored in a variable, for instance, when using ckeditor
+    // without being stored in a variable, for instance, when an editor prints its own markup
     ///////////////////
 
     protected function startPluslet() {
@@ -293,9 +293,10 @@ class Pluslet {
         $helptext = sp__("Help: About this box");
 
         foreach ($titlebar_styles as $key => $value) {
-            $tb_styles .= "<option value=\"$value\" style=\"$value\"";
+            // the label is what staff choose; the class name stays the value (4.8: the class name was shown)
+            $tb_styles .= "<option value=\"" . sp_h( (string) $value ) . "\"";
             if ($this->_titlebar_styling == $value) { $tb_styles .= " selected";}
-            $tb_styles .= ">$value</option>";
+            $tb_styles .= ">" . sp_h( sp__( (string) $key ) ) . "</option>";
         }
 
         $box_settings = "<div class=\"box_settings pure-u-1\">
@@ -365,7 +366,7 @@ class Pluslet {
                 <h3>" . sp__("Styles") . "</h3>
                 <div class=\"titlebar-styling-section\">
                         <div class=\"titlebar-styling-select\">
-                            <select id=\"titlebar-styling-$this->_pluslet_id\" class=\"box-setting-select\">
+                            <select id=\"titlebar-styling-$this->_pluslet_id\" class=\"box-setting-select\" aria-label=\"" . sp__("Title bar style") . "\">
                                 $tb_styles
                             </select>
                         </div>   
@@ -738,7 +739,7 @@ class Pluslet {
             if ($this->_pluslet_id) {
                 $this->_pluslet_id_field = "pluslet-" . $this->_pluslet_id;
                 $this->_pluslet_name_field = "";
-                $this->_title = "<input type=\"text\" class=\"\" id=\"pluslet-update-title-$this->_pluslet_id\" value=\"$this->_title\" size=\"$title_input_size\" />";
+                $this->_title = "<input type=\"text\" class=\"\" aria-label=\"" . sp__("Box title") . "\" id=\"pluslet-update-title-$this->_pluslet_id\" value=\"$this->_title\" size=\"$title_input_size\" />";
                 $this_instance = "pluslet-update-body-$this->_pluslet_id";
             } else {
                 $new_id = rand(10000, 100000);

@@ -61,7 +61,10 @@ function section() {
 				console.log('lstrSelector: ' + lstrSelector);
 				var selectedTab = $('#tabs').tabs('option', 'active');
 
-				var tab_id = $("[aria-controls='tabs-"+ selectedTab +"']").attr("id");
+				// the tab's list item (aria-controls is on the item or, in the guide builder since 4.8, on its link)
+				var tab_id = $('#tabs > ul > li').filter(function () {
+					return ($(this).attr('aria-controls') || $(this).children('a').attr('aria-controls')) === 'tabs-' + selectedTab;
+				}).attr('id');
 				var section_index_value = $('#tabs-' + selectedTab + ' .sp_section').last();
 				var section_index = section_index_value.prevObject.last().index() + 1;
 				var layout = "4-4-4";
@@ -201,7 +204,7 @@ function section() {
 			$('.ui-tabs-nav > li.child-tab').on('click', function() {
 				$("#select_section_message").css('display', 'block');
 				$('#layout_options_container').css('display', 'none');
-				var tabIndex = $(this).attr('aria-controls').split('-')[1];
+				var tabIndex = String($(this).attr('aria-controls') || $(this).children('a').attr('aria-controls') || '').split('-')[1];
 			});
 		},
 		setupHighlights : function() {

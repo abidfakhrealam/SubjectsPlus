@@ -1,0 +1,1 @@
+Quill 2 is NOT bundled. Place verified upstream dist/quill.js and dist/quill.snow.css here. Do not enable the pilot until both files are installed. See docs/history/build-notes/JGU-4715-QUILL-PILOT.md.

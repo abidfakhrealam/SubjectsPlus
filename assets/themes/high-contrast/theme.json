@@ -1,0 +1,67 @@
+{
+  "name": "High Contrast Accessible",
+  "slug": "high-contrast",
+  "version": "1.0.0",
+  "description": "Maximum contrast, larger text, always-underlined links, thick visible focus and no decorative shadows.",
+  "extends": "base",
+  "requires": {
+    "subjectsplus": ">=4.8.0"
+  },
+  "scheme": "light",
+  "contrast": "high",
+  "tokens": {
+    "--sp-color-bg": "#ffffff",
+    "--sp-color-surface": "#ffffff",
+    "--sp-color-surface-alt": "#ffffff",
+    "--sp-color-text": "#000000",
+    "--sp-color-muted": "#000000",
+    "--sp-color-border": "#000000",
+    "--sp-color-primary": "#000000",
+    "--sp-color-on-primary": "#ffffff",
+    "--sp-color-accent": "#000000",
+    "--sp-color-on-accent": "#ffffff",
+    "--sp-color-link": "#0000c8",
+    "--sp-color-link-hover": "#000000",
+    "--sp-color-focus": "#000000",
+    "--sp-color-focus-ring": "#ffdd00",
+    "--sp-color-header-bg": "#000000",
+    "--sp-color-header-fg": "#ffffff",
+    "--sp-color-nav-bg": "#ffffff",
+    "--sp-color-nav-fg": "#000000",
+    "--sp-color-nav-active": "#000000",
+    "--sp-color-footer-bg": "#000000",
+    "--sp-color-footer-fg": "#ffffff",
+    "--sp-color-footer-link": "#ffff00",
+    "--sp-color-success": "#005a00",
+    "--sp-color-warning": "#5c3d00",
+    "--sp-color-danger": "#a00000",
+    "--sp-color-info": "#0000c8",
+    "--sp-color-row-alt": "#ffffff",
+    "--sp-font-body": "Atkinson Hyperlegible, Verdana, \"DejaVu Sans\", Tahoma, sans-serif",
+    "--sp-font-heading": "Atkinson Hyperlegible, Verdana, \"DejaVu Sans\", Tahoma, sans-serif",
+    "--sp-font-size-base": "18px",
+    "--sp-line-height": "1.7",
+    "--sp-border-width": "2px",
+    "--sp-shadow": "none",
+    "--sp-shadow-lg": "none",
+    "--sp-radius": "0px",
+    "--sp-radius-lg": "0px",
+    "--sp-focus-width": "4px",
+    "--sp-link-decoration": "underline",
+    "--sp-hero-bg": "#000000",
+    "--sp-hero-fg": "#ffffff"
+  },
+  "stylesheets": [
+    "css/base.css",
+    "css/layouts.css",
+    "css/theme.css"
+  ],
+  "standalone": true,
+  "head_scripts": [
+    "js/display.js"
+  ],
+  "scripts": [
+    "js/layouts.js"
+  ],
+  "preview": "images/preview.png"
+}

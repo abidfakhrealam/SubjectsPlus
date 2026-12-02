@@ -15,6 +15,8 @@ $page_title = "Talk Back Admin";
 $default_limit = 25; // # of items to show by default; you can change this!
 
 include("../includes/header.php");
+print '<div class="sp-page sp-section-page">' . sp_section_head( sp__( 'TalkBack' ), sp__( 'TalkBack' ), sp__( 'Questions and comments sent through the public TalkBack form: answer them here.' ) ); // 4.8: page head and layout
+
 
 /////////////////
 // See if a filter has been added
@@ -189,6 +191,7 @@ print "</div>"; // close pure-u-1-3
 print "</div>"; // close pure-g
 
 
+print '</div>'; // .sp-section-page
 include("../includes/footer.php");
 
 /////////////////
@@ -254,13 +257,13 @@ function genTalkBacks($tbArray, $show_response = 1) {
             <div style=\"clear: both; float: left;  padding: 3px 5px; width: 98%;\" class=\"striper $row_colour\">
                 <div style=\"float: left; width: 32px; max-width: 5%;\"><a class=\"showmedium-reloader\" style=\"color: #333;\" href=\"talkback.php?talkback_id=$value[0]&amp;wintype=pop\"><i class=\"fa fa-pencil fa-lg\" alt=\"" . _("Edit") . "\"></i></a></div>
                 <div style=\"float: left; width: $first_div_width;\">
-                 $tb_tagger<strong>Q:</strong> $short_question <span style=\"color: #666; font-size: 10px;\">($q_from, $value[date_formatted])</span>
+                 $tb_tagger<strong>Q:</strong> $short_question <span class=\"sp-meta\" style=\" font-size: 10px;\">($q_from, $value[date_formatted])</span>
                  $cattags
                 </div>";
 
     if (isset($show_response) && $show_response == 1) {
       $tb_answer .= "<div style=\"float: left; width: 45%; margin-left: 4%;\">
-                 <strong>A:</strong> $short_answer <span style=\"color: #666; font-size: 10px;\">$mod_line</span>
+                 <strong>A:</strong> $short_answer <span class=\"sp-meta\" style=\" font-size: 10px;\">$mod_line</span>
                 </div>
             ";
     }

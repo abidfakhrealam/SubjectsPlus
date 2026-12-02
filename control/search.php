@@ -147,8 +147,8 @@ if (isset($_GET["searchterm"]) && strlen(trim($_GET["searchterm"])) > 0) {
 		// Now build our display
 		$search_types = array("records", "guides", "pluslets", "faq", "staff", "talkback");
 
-		$colour1 = "#fff";
-		$colour2 = "#F6E3E7";
+		$colour1 = "oddrow"; // classes: colours come from the active theme
+		$colour2 = "evenrow";
 		$colour3 = "highlight";
 
 		$search_result = '';
@@ -164,7 +164,7 @@ if (isset($_GET["searchterm"]) && strlen(trim($_GET["searchterm"])) > 0) {
 
 				foreach ($$currentArray as $value) {
 					$row_colour = ($row_count % 2) ? $colour1 : $colour2;
-					$search_result .= "<div style=\"background-color:$row_colour ; padding: 2px;\" class=\"striper\">
+					$search_result .= "<div class=\"striper $row_colour\" style=\"padding: 2px;\">
 	&nbsp;&nbsp;<img src=\"$IconPath/required.png\" alt=\"bullet\" /> " . $value . "</div>";
 					$row_count++;
 				}

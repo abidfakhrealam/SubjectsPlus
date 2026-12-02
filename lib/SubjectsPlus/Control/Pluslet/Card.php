@@ -45,23 +45,7 @@ class Pluslet_Card extends Pluslet
 
 
 
-        global $CKPath;
-        global $CKBasePath;
-
-        include ($CKPath);
-        global $BaseURL;
-
-
-        $oCKeditor = new CKEditor($CKBasePath);
-        $oCKeditor->timestamp = time();
-        //$oCKeditor->config['ToolbarStartExpanded'] = true;
-        $config['toolbar'] = 'ImageOnly';
-        $config['height'] = '300';
-        $config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-        $this_instance = "cardEditor";
-        $this->_editor = $oCKeditor->editor($this_instance, $this->_body, $config);
-
+        $this->_editor = '';
         $this->_body = $this->loadHtml(__DIR__ . '/views/CardEdit.php');
 
     }

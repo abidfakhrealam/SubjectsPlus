@@ -62,10 +62,11 @@ class Record
         $globalVars['baseurl'] = $BaseURL;
 
         global $institution_name;
-        if(!is_null($institution_name)) {
+        if(!empty($institution_name)) {
             $globalVars['publisher'] = $institution_name;
         } else {
-            $globalVars['publisher'] = "University of Miami Libraries";
+            // SP-INST-003: publisher was hard-coded to one institution for every site
+            $globalVars['publisher'] = function_exists( 'sp_site_name' ) ? sp_site_name() : '';
         }
 
         global $language;

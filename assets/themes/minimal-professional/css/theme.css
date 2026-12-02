@@ -1,0 +1,8 @@
+/* Minimal Professional: flat, hairline borders, header separated by a rule rather than colour. */
+.sp-site-header { border-bottom: 1px solid var(--sp-color-border); }
+.sp-site-nav { border-bottom: 1px solid var(--sp-color-border); }
+.sp-public .pluslet { border-width: 0 0 1px; border-radius: 0; }
+.sp-public .pluslet .titlebar { background: transparent; border-bottom: 0; padding-left: 0; }
+.sp-public .pluslet_body { padding-left: 0; padding-right: 0; }
+.sp-public .sp-page-banner { background: transparent; border: 0; border-left: 3px solid var(--sp-color-primary); border-radius: 0; padding: var(--sp-space-2) var(--sp-space-4); }
+.sp-site-footer__bottom { border-top-color: var(--sp-color-border); }

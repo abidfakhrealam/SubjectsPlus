@@ -47,6 +47,8 @@ if ( ! function_exists( 'sp_is_same_origin_request' ) ) {
 	 * modern browser omit all three.
 	 */
 	function sp_is_same_origin_request() {
+		// A cross-site Fetch Metadata value must not be overridden by a forged Origin.
+		// Reject unrecognised values rather than treating them as proof of same origin.
 		$site = strtolower( (string) ( $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '' ) );
 		if ( $site !== '' ) {
 			return $site === 'same-origin' || $site === 'none';
@@ -69,6 +71,19 @@ if ( ! function_exists( 'sp_is_same_origin_request' ) ) {
 		}
 
 		return true;
+	}
+}
+
+if ( ! function_exists( 'sp_has_origin_signal' ) ) {
+	/** Did the browser send any header that identifies where the request came from? */
+	function sp_has_origin_signal() {
+		foreach ( array( 'HTTP_SEC_FETCH_SITE', 'HTTP_ORIGIN', 'HTTP_REFERER' ) as $h ) {
+			if ( isset( $_SERVER[ $h ] ) && (string) $_SERVER[ $h ] !== '' ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }
 
@@ -107,6 +122,13 @@ if ( ! function_exists( 'sp_require_same_origin' ) ) {
 			error_log( 'SubjectsPlus: cross-site request refused for ' . ( $_SERVER['REQUEST_URI'] ?? '' ) );
 			sp_deny( 403, 'Cross-site request refused.' );
 		}
+		// SP-SEC-004: a state-changing request that carries no Fetch-Metadata, Origin or Referer
+		// header at all used to be accepted. Current browsers always send one of them, so such a
+		// request now needs the session token (form field sp_csrf or header X-CSRF-Token).
+		if ( sp_is_state_changing_request() && ! sp_has_origin_signal() && ! sp_csrf_valid() ) {
+			error_log( 'SubjectsPlus: state-changing request without origin headers or CSRF token refused for ' . ( $_SERVER['REQUEST_URI'] ?? '' ) );
+			sp_deny( 403, 'Cross-site request refused.' );
+		}
 	}
 }
 
@@ -142,6 +164,18 @@ if ( ! function_exists( 'sp_safe_local_redirect' ) ) {
 
 		return $fallback;
 	}
+}
+
+/** Strict CSRF boundary for migrated endpoints: requires a session token. */
+if ( ! function_exists( 'sp_require_csrf_token' ) ) {
+    function sp_require_csrf_token() {
+        if ( PHP_SAPI === 'cli' ) { return; }
+        if ( ! sp_is_state_changing_request() ) { return; }
+        sp_require_same_origin();
+        if ( ! sp_csrf_valid() ) {
+            sp_deny( 403, 'Invalid CSRF token.' );
+        }
+    }
 }
 
 /* ------------------------------------------------------------------ roles */
@@ -385,3 +419,47 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 	}
 }
 
+
+/* ------------------------------------------------------------------ staff file storage (SP-SEC-001) */
+
+if ( ! function_exists( 'sp_user_folder_name' ) ) {
+	/** The per-user upload folder name ("_" + local part of the email), or '' if it cannot be derived safely. */
+	function sp_user_folder_name( $email ) {
+		$local = explode( '@', (string) $email )[0];
+
+		return preg_match( '/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/', $local ) ? '_' . $local : '';
+	}
+}
+
+if ( ! function_exists( 'sp_resolve_user_file' ) ) {
+	/**
+	 * Resolve a file inside the staff upload root (assets/users) without allowing traversal.
+	 * Returns the real path, or null when the folder or file name is not acceptable, the file
+	 * does not exist, it is not a regular file, or it lies outside $root.
+	 * Non-administrators may only address their own folder ($ownFolder).
+	 */
+	function sp_resolve_user_file( $root, $folder, $name, $isAdmin, $ownFolder ) {
+		$folder = (string) $folder;
+		$name   = (string) $name;
+		if ( ! preg_match( '/^_[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/', $folder ) || strpos( $folder, '..' ) !== false ) {
+			return null;
+		}
+		if ( ! $isAdmin && ( $ownFolder === '' || ! hash_equals( (string) $ownFolder, $folder ) ) ) {
+			return null;
+		}
+		if ( $name === '' || $name !== basename( $name ) || $name[0] === '.' || preg_match( '/[\x00-\x1F\x7F\/\\\\]/', $name ) ) {
+			return null;
+		}
+		$realRoot = realpath( (string) $root );
+		if ( $realRoot === false ) {
+			return null;
+		}
+		$path = realpath( $realRoot . DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR . $name );
+		if ( $path === false || ! is_file( $path ) || is_link( $realRoot . DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR . $name ) ) {
+			return null;
+		}
+		$prefix = $realRoot . DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR;
+
+		return strncmp( $path, $prefix, strlen( $prefix ) ) === 0 ? $path : null;
+	}
+}

@@ -136,18 +136,12 @@ foreach ( $pluslets_activated as $lstrPluslet ) {
 		$lstrObj = "SubjectsPlus\Control\Pluslet_" . $lstrPluslet;
 		
 		if (method_exists ( $lstrObj, 'getMenuIcon' )) {
-			$all_boxes .= "<li class=\"box-item draggable\" id=\"pluslet-id-$lstrPluslet\" ckclass='" . call_user_func ( array (
-					$lstrObj,
-					'getCkPluginName' 
-			) ) . "'>" . call_user_func ( array (
+			$all_boxes .= "<li class=\"box-item draggable\" id=\"pluslet-id-$lstrPluslet\">" . call_user_func ( array (
 					$lstrObj,
 					'getMenuIcon' 
 			) ) . "</li>";
 		} else {
-			$all_boxes .= "<li class=\"box-item draggable\" id=\"pluslet-id-$lstrPluslet\" ckclass='" . call_user_func ( array (
-					$lstrObj,
-					'getCkPluginName' 
-			) ) . "'>" . $lstrPluslet . "</li>";
+			$all_boxes .= "<li class=\"box-item draggable\" id=\"pluslet-id-$lstrPluslet\">" . $lstrPluslet . "</li>";
 		}
 	}
 }
@@ -183,7 +177,7 @@ $all_boxes .= "</div></ul>";
 
 // END DRAGGABLE //
 // print_r($_SESSION);
-// Let's set some cookies to be used by ckeditor
+// Cookies read by manage_items.php (the guide's file manager)
 setcookie ( "our_guide", $subject_name, 0, '/', $_SERVER ['HTTP_HOST'] );
 setcookie ( "our_guide_id", $postvar_subject_id, 0, '/', $_SERVER ['HTTP_HOST'] );
 setcookie ( "our_shortform", $shortform, 0, '/', $_SERVER ['HTTP_HOST'] );
@@ -205,11 +199,10 @@ ob_end_flush ();
 <div class="guide-parent-wrap" id="guide-parent-wrap" data-staff-id="<?php echo $_SESSION['staff_id']; ?>" data-subject-id="<?php echo (int) $_GET["subject_id"]; // was echoed unescaped ?>">
 
 	<div class="panel-wrap">
-		<div id="hide_header">
-			<img src="<?php print $AssetPath; ?>images/icons/menu-26.png"
-				title="<?php print _("Show/Hide Header"); ?>"
-				alt="<?php print _("Show/Hide Header"); ?>" />
-		</div>
+		<button type="button" id="hide_header" class="sp-box-tool" aria-controls="header" aria-expanded="true"
+			aria-label="<?php echo sp_h( sp__( 'Hide the staff menu' ) ); ?>" title="<?php echo sp_h( sp__( 'Hide the staff menu' ) ); ?>">
+			<img src="<?php print $AssetPath; ?>images/icons/menu-26.png" alt="" />
+		</button>
 	</div>
 	<!--end .panel-wrap-->
 
@@ -250,6 +243,8 @@ ob_end_flush ();
 								title="<?php print _("Edit Guide Metadata"); ?>"></i></a></li>
 						<li><a href="#" id="find-trigger"><i class="fa fa-search"
 								title="<?php print _("Find in Guide"); ?>"></i></a></li>
+						<li><a href="<?php print sp_h( $CpanelPath . "guides/history.php?subject_id=" . (int) $subject_id ); ?>" aria-label="<?php print sp_h( _( "Version history" ) ); ?>"><i class="fa fa-history"
+								title="<?php print _("Version history"); ?>" aria-hidden="true"></i></a></li>
 					</ul>
 				</div>
 				<!-- end pure 1-8-->
@@ -324,8 +319,8 @@ ob_end_flush ();
 		<form class="pure-form pure-form-aligned">
 			<fieldset class="ui-helper-reset">
 				<div class="pure-control-group">
-					<label for="tab_title"><?php print _("New Title"); ?></label> <input
-						type="text" name="rename_tab_title" id="tab_title" value=""
+					<label for="rename_tab_title"><?php print _("New Title"); ?></label> <input
+						type="text" name="rename_tab_title" id="rename_tab_title" value=""
 						class="ui-widget-content ui-corner-all" />
 				</div>
 				<div class="pure-control-group">
@@ -495,9 +490,14 @@ echo "<span id=\"shortform\" data-shortform=\"{$sform[0][0]}\" />";
 </div>
 <!--end .guide-parent-wrap-->
 
-<script src="../../ckeditor/ckeditor.js"></script>
+<?php
+// Editor assets (printed already if a box in edit mode rendered an editor; needed for boxes added later).
+echo \SubjectsPlus\Core\Editor::assets();
+?>
 
 <script src="<?php echo getControlURL(); ?>includes/js_custom.php<?php echo sp_asset_v(); ?>" type="text/javascript"></script>
+<script src="<?php echo sp_h( $AssetPath ); ?>js/admin/guide-a11y.js<?php echo sp_asset_v(); ?>"></script>
+<script src="<?php echo sp_h( $AssetPath ); ?>js/admin/guide-ui.js<?php echo sp_asset_v(); ?>"></script>
 
 <script>
 

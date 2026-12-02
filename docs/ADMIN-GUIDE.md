@@ -1,0 +1,123 @@
+# Administrator guide (4.8 features)
+
+All pages are under **Admin** in the staff area. Changes are recorded in *Admin → Audit Log*.
+
+## Institution Settings
+Identity (institution, library, organization type, website, contact e-mail, phone, address, time zone,
+default language), logo and favicon, footer text and copyright, accessibility / privacy / terms links (or
+an accessibility statement published at `subjects/accessibility.php`), main navigation (up to 12 links:
+a page of the public site such as `databases.php`, or an `https://` address), footer links, social
+media, homepage introduction and sections. Invalid values are refused field by field and nothing is
+saved until all are valid. *Restore* buttons remove saved values per group.
+
+## Rich-text editor
+Every rich-text field (guide boxes, records, FAQs, TalkBack, videos, staff biographies) uses the same
+editor with a *Visual* and an *HTML* mode. Content the visual mode cannot keep exactly (tables, embedded
+video, inline styles …) opens in HTML mode and is saved unchanged. *Institution Settings → Editing*
+decides who may use HTML mode: everyone who can edit the content (default), administrators only, or
+nobody. `php tools/editor-content-report.php` lists the content that opens in HTML mode. Details:
+[EDITOR.md](EDITOR.md).
+
+## Themes (Theme Manager)
+- **Activate** a theme for everyone, or **Preview** it: only you see it, on every page, with a banner
+  to end the preview.
+- **Customise**: primary and secondary colour (text colours are corrected automatically for
+  contrast), typefaces (system font stacks; no external font services), base text size, header
+  layout (standard / centred / compact), corner style, and whether visitors may switch to dark or
+  high-contrast display. Dark and High Contrast themes keep their own palettes.
+- **Export / Import** theme, colours, logo, navigation, footer and homepage options as a JSON file
+  (to copy between sites or keep a backup); imports are validated and refused as a whole if anything is wrong.
+- **Restore defaults** for the appearance options.
+
+Themes: Modern Academic, Minimal Professional, Contemporary Library, Dark Mode, High Contrast Accessible.
+
+## Plugins
+Lists plugins and institution packs found in `plugins/`, with type, author, requirements and the
+permissions they ask for. Enabling requires ticking "I have reviewed this plugin". If a plugin's files
+change after it was enabled, it is switched off until you review it again. Plugins have full access to
+SubjectsPlus — install only plugins you trust.
+
+## Events
+Create events with category, summary, description, speakers, start/end, all-day, weekly or monthly
+repetition (until a date), in-person / online / hybrid location, registration link and capacity.
+Status: draft (never shown), published (optionally from a "publish on" date), cancelled (stays visible
+with a note). Public pages: `events.php` (upcoming, calendar, past; search and filters), `event.php`,
+and the iCalendar feed `events-ics.php` people can subscribe to. Permission: administrators and staff
+with the `events` tag.
+
+## Recycle Bin
+Deleted **guides** (with their tabs, sections, boxes, editors and database listings), **records** (with
+their locations, guide listings and uploaded custom-field files), **FAQs**, **videos**, **TalkBack
+comments** and **events** go to *Admin → Recycle Bin*. The delete buttons now say *Move to Recycle Bin*.
+
+- **Restore** puts the item back with its original ID, address and links. If something it was linked to
+  was deleted in the meantime (for example a guide editor's staff account), that link is left out and
+  the page says how many. If the ID or a guide's short form is taken by something newer, nothing is
+  changed and the page says what to rename.
+- Who sees an item: people with the content type's permission (guides: administrators; records:
+  *eresource_mgr*; FAQs: *faq*; videos: *videos*; TalkBack: *talkback*; events: *events*) and the person
+  who deleted it. Only administrators delete permanently.
+- Items are purged after `$sp_recycle_retention_days` (default 30; 0 = keep until purged by hand) by
+  `php tools/recycle-bin.php --purge-expired` (add it to the daily task). `--list` shows the bin.
+- **Guide boxes** removed in the guide editor (the box's delete button, or a box that disappears when the
+  guide is saved because its section or tab was removed) also go to the bin. Restored boxes return to
+  the same tab and column, at the end of the column. If the guide itself is deleted, restore it first.
+- Not covered: staff accounts, and content types added by plugins unless they register with the
+  `recycle_bin.providers` filter.
+
+## Staff menu and Workspace
+- The menu at the top has one entry per section. Point at it, or use the small arrow button next to it
+  (Enter/Space; Escape closes), to see everything in that section, including its settings for
+  administrators (e.g. *Records → Settings → Sources*). On a phone, use **Menu**.
+- **Display** (Standard / Dark / High contrast) and your own menu (profile, *View public site*, log out)
+  are at the right of the bar.
+- The **Workspace** (staff home) has shortcuts to the sections you can use, your account, quick
+  *Create* links, recent activity and a **Page background** choice that is saved for you.
+
+## Recycle Bin for uploads
+Deleting a file in **Guides → Manage Files** moves it to **Admin → Recycle Bin** (type *Uploaded file*).
+Restore puts it back in the same folder; if a new file with the same name was uploaded since, restore
+refuses — rename or delete that file first. Files are removed for good after the retention period, or
+with *Delete permanently* (administrators).
+
+## Saving a guide
+- The bar at the top of the guide builder shows the state: **Save changes** (something is not saved) or
+  **All changes saved**. Ctrl+S (Cmd+S on a Mac) saves too.
+- Moving boxes, sections or tabs and adding, renaming or deleting tabs are saved straight away. Box
+  content and box settings are saved with **Save changes**.
+- If a save fails (connection, session expired), the bar says so and the changes stay unsaved: save again.
+- Leaving the page with unsaved changes asks first.
+- The staff menu is shown above the guide; the menu button at the top left hides it (remembered in this
+  browser).
+
+## Moving and adding boxes without the mouse
+- Every box has a **Move box** button (arrows icon) in its title bar. It opens a dialog: **Move up** /
+  **Move down** within the column, or **Move to** any column of any section on any tab, at the top or the
+  bottom. The guide is saved straight away, as after dragging.
+- In the guide tools flyout (the arrow button at the left edge), each box type is a button: press Enter or
+  Space to add that box at the top of the first section.
+- **Sections:** the move handle (arrows icon) of a section opens a dialog with **Move up** / **Move down**.
+- **Tabs:** in the guide tools flyout, open **Tabs**: each tab has **Move up** / **Move down** buttons;
+  choose **Save Tab Order** to keep the new order (it is recorded in the version history).
+
+## Guide version history
+Every save in the guide builder keeps a version of the guide (tabs, sections, where each box is, box
+titles and content). Open it from the **Version history** link (clock icon) at the top of the guide builder.
+
+- **Compare with now** shows what changed since that version: tabs added, removed or reordered; boxes
+  added, removed, moved or changed, with the changed words marked (removed text struck through, new text
+  underlined). A change of formatting only is named as such.
+- **Restore** makes the guide look as it did in that version. The current state is kept first, so you can
+  undo a restore by restoring the entry just below it. Boxes added after that version go to the Recycle
+  Bin, so they can be brought back.
+- Saves that change nothing are not kept twice. The first time a guide is changed after the update, its
+  state before the change is kept as *Before the first change*.
+- 50 versions per guide are kept (`$sp_guide_versions_keep` in config.php, minimum 5); older ones are
+  removed automatically.
+- Who can use it: the guide's editors and administrators.
+- A box shared by several guides has one content: restoring a guide also restores the content of such a
+  box, which then shows in the other guides too.
+
+## Database tools (command line)
+`php tools/migrate.php --preflight | --dry-run | --verify | --integrity | --status`,
+`php tools/institution-audit.php`, `php tools/recycle-bin.php --list`.

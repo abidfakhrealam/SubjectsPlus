@@ -19,7 +19,7 @@ function subjectSpecialist() {
         },
 
         hideTextarea : function () {
-            $("textarea[name=editor-specialist]").hide();
+            // The description is a SubjectsPlus editor (assets/js/editor/sp-editor.js); nothing to hide.
         },
 
         removeItems : function () {

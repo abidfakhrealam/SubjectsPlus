@@ -66,6 +66,13 @@ switch ($_POST["flag"] ?? "") {
         break;
 }
 
+// keep the guide's original in its version history before its first change (4.8)
+if (in_array($_POST["flag"] ?? "", array("update", "settings", "insert", "delete"), true)) {
+    foreach (array_unique(array_filter(array((int) $our_subject_id, (int) ($_POST["subject_id"] ?? 0), (int) ($_POST["this_subject_id"] ?? 0)))) as $sp_versioned_guide) {
+        \SubjectsPlus\Core\GuideVersions::baseline($sp_versioned_guide);
+    }
+}
+
 /////////////////////////
 // Route Request
 /////////////////////////
@@ -154,8 +161,21 @@ switch ($_POST["flag"]) {
         $delete_id = scrubData($_POST["delete_id"], "int");
         $subject_id = scrubData($_POST["subject_id"], "int");
 
+        // keep the box in the recycle bin with its place in the guide (4.8)
+        $place = $db->query("SELECT p.title, t.label AS tab_label, t.tab_index, sec.section_index, ps.pcolumn, s.subject AS guide_name
+            FROM pluslet p JOIN pluslet_section ps ON ps.pluslet_id = p.pluslet_id JOIN section sec ON sec.section_id = ps.section_id
+            JOIN tab t ON t.tab_id = sec.tab_id JOIN subject s ON s.subject_id = t.subject_id
+            WHERE p.pluslet_id = " . (int) $delete_id . " AND s.subject_id = " . (int) $subject_id . " AND p.type != 'Special' LIMIT 1");
+        $recycled = null;
+        if (is_array($place) && !empty($place[0])) {
+            $recycled = \SubjectsPlus\Core\RecycleSnapshot::capture('box', (int) $delete_id, trim(strip_tags(html_entity_decode((string) $place[0]['title'], ENT_QUOTES, 'UTF-8'))), array(
+                'subject_id' => (int) $subject_id, 'guide' => (string) $place[0]['guide_name'], 'tab' => (string) $place[0]['tab_label'],
+                'tab_index' => (int) $place[0]['tab_index'], 'section_index' => (int) $place[0]['section_index'], 'pcolumn' => (int) $place[0]['pcolumn'],
+            ));
+        }
         $q = "DELETE FROM `pluslet` where pluslet_id = '$delete_id' AND type != 'Special'";
         $r = $db->exec($q);
+        \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
 
     	//added by dgonzalez because if pluslet is special, no deletetion so need to manually delete relationship
     	if( $r === 0 ) // exec() returns a row count (count() of an int is a TypeError on PHP 8)
@@ -179,7 +199,9 @@ switch ($_POST["flag"]) {
 */      
   //print $q2;
 
-        print _("<div class=\"feedback\" style=\"display: block;\">Box Removed</div>");
+        print !empty($recycled) && \SubjectsPlus\Core\RecycleSnapshot::kept($recycled)
+            ? _("<div class=\"feedback\" style=\"display: block;\">Box moved to the Recycle Bin</div>")
+            : _("<div class=\"feedback\" style=\"display: block;\">Box Removed</div>");
         break;
 }
 

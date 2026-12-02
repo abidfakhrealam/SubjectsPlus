@@ -2,248 +2,237 @@
 namespace SubjectsPlus\Control;
 
 /**
- *   @file sp_BuildNav
- *   @brief
+ * Staff header (4.8): one navigation bar with mega menus.
  *
- *   @author adarby
- *   @date
- *   @todo don't show guides autosearch if user lacks credentials
+ * Each section menu holds everything about that section, including its administrator pages
+ * (e.g. FAQ Collections under FAQs, Sources and Record Settings under Records). Every link carries the
+ * permission it needs, so a person only sees what they can open; administrator pages of a section the
+ * person cannot otherwise use are listed under Admin instead.
+ *
+ * The menus open on hover and on keyboard focus; a button next to each section opens it for touch and
+ * screen-reader users (aria-expanded), Escape closes it (assets/js/admin/staff-nav.js). The display
+ * preference (Standard / Dark / High contrast), search and the person's own menu are in the same bar.
  */
 #[\AllowDynamicProperties] // PHP 8.2+ compatibility
 class BuildNav {
 
-  public function displayNav() {
-    global $AssetPath;
-    global $CpanelPath;
-    global $subcat;
-    global $is_um;
-    global $stats_enabled;
-    global $lti_enabled;
+	/** @return array<string, array{label: string, url: string, perm: string, sub: string, groups: array<int, array{title: string, links: array<int, array{0: string, 1: string, 2: string, 3?: string}>}>}> */
+	public static function menus(): array {
+		global $CpanelPath, $stats_enabled, $lti_enabled, $is_um;
+		$c = (string) $CpanelPath;
+		$t = function ( $s ) { return function_exists( 'sp__' ) ? sp__( $s ) : $s; };
 
-    $headshot = getHeadshot($_SESSION["email"], "smaller", "");
-    $headshot_lg = getHeadshot($_SESSION["email"], "", "");
-    $staff_page = $CpanelPath . "admin/profile.php";
-    
-    
-    if ($_SESSION["fname"]) {
-      $name = $_SESSION["fname"];
-      
-    } else {
-      $name = $_SESSION["email"];
-    }
-    
-    print "
-      <ul id=\"topnav\">
-      <li id=\"logospot\"><a href=\"$CpanelPath" . "index.php\"><img src=\"$AssetPath" . "images/admin/logo_v3_full.png\" /></a>
-      <div>$headshot_lg
-      <p> Hi $name </p>
-      <br style=\"clear: both\" />
-      <ul>
-      <li><a href=\"$staff_page\">" . _("Edit Your Profile") . "</a></li>
-      <li><a href=\"$CpanelPath" . "logout.php\">" . _("Log Out") . "</a></li>
-      </ul>
-      </div>
-      </li>
-      ";
-    ///////////////
-    // RECORDS
-    // records and guides use same authentication credential
-    ///////////////
-    if (isset($_SESSION["records"]) && $_SESSION["records"] == 1) {
+		// [label, url, permission, short description]; permission: records|faq|talkback|videos|admin
+		$guides = array(
+			array( $t( 'New Guide' ), $c . 'guides/metadata.php', 'records', $t( 'Start a guide' ) ),
+			array( $t( 'Browse Guides' ), $c . 'guides/', 'records', $t( 'All guides you can edit' ) ),
+			array( $t( 'Manage Files' ), $c . 'guides/manage.php', 'records', $t( 'Uploads used in guides' ) ),
+		);
+		$guideTools = array(
+			array( $t( 'Link Checker' ), $c . 'guides/link_checker.php', 'records', $t( 'Find broken links in a guide' ) ),
+			array( $t( 'Guide Health' ), $c . 'guides/guide_health.php', 'records', $t( 'Reviews and accessibility' ) ),
+		);
+		if ( ! empty( $stats_enabled ) ) {
+			$guideTools[] = array( $t( 'Guide Statistics' ), $c . 'guides/stats.php', 'records', $t( 'Views per guide and tab' ) );
+		}
+		if ( ! empty( $lti_enabled ) ) {
+			$guideTools[] = array( $t( 'Course Integration Codes' ), $c . 'guides/sp_bb_codes.php', 'records', $t( 'Codes for the learning management system' ) );
+		}
+		$records = array(
+			array( $t( 'New Record' ), $c . 'records/record.php', 'records', $t( 'Add a database or resource' ) ),
+			array( $t( 'Browse Items' ), $c . 'records/index.php', 'records', $t( 'All records A–Z' ) ),
+			array( $t( 'Find & Bulk Edit' ), $c . 'records/bulk.php', 'records', $t( 'Change many records at once' ) ),
+			array( $t( 'Import & Export' ), $c . 'records/import_export.php', 'records', $t( 'CSV and other formats' ) ),
+			array( $t( 'Databases by Subject' ), $c . 'records/subject_databases.php', 'records', $t( 'Ranking per subject' ) ),
+		);
+		if ( ! empty( $is_um ) ) {
+			$records[] = array( $t( 'Reference Statistics' ), $c . 'stats/', 'records', $t( 'Overview and new transactions' ) );
+		}
 
-      print "
-	     <li";
-      if ($subcat == "records") {
-        print " class=\"selected\"";
-      }
-      print "><a href=\"$CpanelPath" . "records/\">" . _("Records") . "</a>
-        <div>
-         <ul>
-            <li><a href=\"$CpanelPath" . "records/record.php\">" . _("New Record") . "</a></li>
-            <li><a href=\"$CpanelPath" . "records/index.php\">" . _("Browse Items") . "</a></li>
-            <li><a href=\"$CpanelPath" . "records/bulk.php\">" . _("Find & Bulk Edit") . "</a></li>
-            <li><a href=\"$CpanelPath" . "records/import_export.php\">" . _("Import & Export") . "</a></li>";
+		return array(
+			'records'  => array( 'label' => $t( 'Records' ), 'url' => $c . 'records/', 'perm' => 'records', 'sub' => 'records', 'groups' => array(
+				array( 'title' => $t( 'Records' ), 'links' => $records ),
+				array( 'title' => $t( 'Settings' ), 'links' => array(
+					array( $t( 'Sources' ), $c . 'admin/sources.php', 'admin', $t( 'Source types for records' ) ),
+					array( $t( 'Record Settings' ), $c . 'admin/record_settings.php', 'admin', $t( 'Fields, formats and defaults' ) ),
+					array( $t( 'Workflow' ), $c . 'admin/workflow.php', 'admin', $t( 'Statuses and who may change them' ) ),
+					array( $t( 'Off-campus Access' ), $c . 'admin/access.php', 'admin', $t( 'Proxy for licensed resources' ) ),
+				) ),
+			) ),
+			'guides'   => array( 'label' => $t( 'Guides' ), 'url' => $c . 'guides/', 'perm' => 'records', 'sub' => 'guides', 'groups' => array(
+				array( 'title' => $t( 'Guides' ), 'links' => $guides ),
+				array( 'title' => $t( 'Tools' ), 'links' => $guideTools ),
+				array( 'title' => $t( 'Settings' ), 'links' => array(
+					array( $t( 'Manage Guides' ), $c . 'admin/manage_guides.php', 'admin', $t( 'Owners, types and visibility' ) ),
+					array( $t( 'Guide Collections' ), $c . 'admin/guide_collections.php', 'admin', $t( 'Groups of guides' ) ),
+				) ),
+			) ),
+			'faq'      => array( 'label' => $t( 'FAQs' ), 'url' => $c . 'faq/', 'perm' => 'faq', 'sub' => 'faq', 'groups' => array(
+				array( 'title' => $t( 'FAQs' ), 'links' => array(
+					array( $t( 'New FAQ' ), $c . 'faq/faq.php', 'faq', $t( 'Write a question and answer' ) ),
+					array( $t( 'Browse by Subject' ), $c . 'faq/browse_faq.php?type=subject', 'faq', '' ),
+					array( $t( 'Browse by Collection' ), $c . 'faq/browse_faq.php?type=holding', 'faq', '' ),
+				) ),
+				array( 'title' => $t( 'Settings' ), 'links' => array(
+					array( $t( 'FAQ Collections' ), $c . 'admin/faq_collections.php', 'admin', $t( 'Groups of FAQs' ) ),
+				) ),
+			) ),
+			'talkback' => array( 'label' => $t( 'TalkBack' ), 'url' => $c . 'talkback/', 'perm' => 'talkback', 'sub' => 'talkback', 'groups' => array() ),
+			'videos'   => array( 'label' => $t( 'Videos' ), 'url' => $c . 'videos/', 'perm' => 'videos', 'sub' => 'videos', 'groups' => array(
+				array( 'title' => $t( 'Videos' ), 'links' => array(
+					array( $t( 'List Current' ), $c . 'videos/', 'videos', '' ),
+					array( $t( 'Find/Ingest' ), $c . 'videos/ingest.php', 'videos', $t( 'From YouTube or Vimeo' ) ),
+					array( $t( 'Manually Enter' ), $c . 'videos/video.php', 'videos', '' ),
+				) ),
+			) ),
+			'admin'    => array( 'label' => $t( 'Admin' ), 'url' => $c . 'admin/', 'perm' => 'admin', 'sub' => 'admin', 'groups' => array(
+				array( 'title' => $t( 'Site' ), 'links' => array(
+					array( $t( 'Institution Settings' ), $c . 'admin/institution.php', 'admin', $t( 'Name, contact, logo' ) ),
+					array( $t( 'Themes' ), $c . 'admin/themes.php', 'admin', $t( 'Look of the public site' ) ),
+					array( $t( 'Plugins' ), $c . 'admin/plugins.php', 'admin', '' ),
+					array( $t( 'Events' ), $c . 'admin/events.php', 'admin', $t( 'Workshops and sessions' ) ),
+					array( $t( 'Config Site' ), $c . 'edit-config.php', 'admin', $t( 'Advanced settings' ) ),
+				) ),
+				array( 'title' => $t( 'People' ), 'links' => array(
+					array( $t( 'Add New User' ), $c . 'admin/user.php', 'admin', '' ),
+					array( $t( 'Manage Users' ), $c . 'admin/user.php?browse', 'admin', $t( 'Accounts and permissions' ) ),
+					array( $t( 'Departments' ), $c . 'admin/departments.php', 'admin', $t( 'Staff directory groups' ) ),
+				) ),
+				array( 'title' => $t( 'Content' ), 'links' => array(
+					array( $t( 'Recycle Bin' ), $c . 'admin/recycle_bin.php', 'admin', $t( 'Restore deleted items' ) ),
+					array( $t( 'Usage Statistics' ), $c . 'admin/stats.php', 'admin', '' ),
+				) ),
+				array( 'title' => $t( 'System' ), 'links' => array(
+					array( $t( 'System Health' ), $c . 'admin/health.php', 'admin', '' ),
+					array( $t( 'Audit Log' ), $c . 'admin/audit_log.php', 'admin', '' ),
+					array( $t( 'API Clients' ), $c . 'admin/api_clients.php', 'admin', '' ),
+					array( $t( 'Database Updates' ), $c . 'admin/database_updates.php', 'admin', '' ),
+					array( $t( 'Upgrade' ), $c . 'admin/upgrade.php', 'admin', '' ),
+				) ),
+			) ),
+		);
+	}
 
-      if (isset($_SESSION["admin"]) || (isset($_SESSION["records"]))) {
-          print "<li><a href=\"$CpanelPath" . "records/subject_databases.php\">" . _("Databases by Subject") . "</a></li>";
-      }
+	private static function can( string $perm ): bool {
+		return isset( $_SESSION[ $perm ] ) && (int) $_SESSION[ $perm ] === 1;
+	}
 
-         print "</ul>
-		  </div></li>";
+	/**
+	 * Menus this person may see. Administrator pages stay in their section when the person can use that
+	 * section; otherwise they go to Admin (e.g. an administrator without the FAQ permission).
+	 *
+	 * @return array<string, array>
+	 */
+	public static function visibleMenus(): array {
+		$menus    = self::menus();
+		$orphaned = array();
+		foreach ( $menus as $key => &$m ) {
+			if ( $key === 'admin' ) {
+				continue;
+			}
+			$sectionOk = self::can( $m['perm'] );
+			foreach ( $m['groups'] as $gi => $g ) {
+				$keep = array();
+				foreach ( $g['links'] as $l ) {
+					if ( ! self::can( $l[2] ) ) {
+						continue;
+					}
+					if ( $sectionOk ) {
+						$keep[] = $l;
+					} elseif ( $l[2] === 'admin' ) {
+						$orphaned[] = $l;
+					}
+				}
+				$m['groups'][ $gi ]['links'] = $keep;
+			}
+			$m['groups'] = array_values( array_filter( $m['groups'], function ( $g ) { return $g['links'] !== array(); } ) );
+			if ( ! $sectionOk ) {
+				unset( $menus[ $key ] );
+			}
+		}
+		unset( $m );
+		if ( ! self::can( 'admin' ) ) {
+			unset( $menus['admin'] );
+		} elseif ( $orphaned ) {
+			$menus['admin']['groups'][] = array( 'title' => function_exists( 'sp__' ) ? sp__( 'Section settings' ) : 'Section settings', 'links' => $orphaned );
+		}
 
-      ///////////////
-      // GUIDES
-      //////////////
-      print "<li";
-      if ($subcat == "guides") {
-        print " class=\"selected\"";
-      }
+		return $menus;
+	}
 
-      $stats_menu_option = "";
+	public function displayNav() {
+		global $CpanelPath, $AssetPath, $PublicPath, $subcat;
 
-      if ($stats_enabled){
-          $stats_menu_option = "<li><a href=\"$CpanelPath" . "guides/stats.php\">" . _("Stats") . "</a></li> ";
-      }
+		$h     = function ( $s ) { return function_exists( 'sp_h' ) ? sp_h( (string) $s ) : htmlspecialchars( (string) $s, ENT_QUOTES ); };
+		$t     = function ( $s ) { return function_exists( 'sp__' ) ? sp__( $s ) : $s; };
+		$name  = ! empty( $_SESSION['fname'] ) ? (string) $_SESSION['fname'] : (string) ( $_SESSION['email'] ?? '' );
+		$photo = function_exists( 'getHeadshot' ) ? getHeadshot( (string) ( $_SESSION['email'] ?? '' ), 'smaller', 'sp-staff-nav__photo' ) : '';
+		$site  = function_exists( 'sp_site_name' ) ? sp_site_name() : 'SubjectsPlus';
 
-      if ($lti_enabled){
-          $course_codes_menu_option = "<li><a href=\"$CpanelPath" . "guides/sp_bb_codes.php\">" . _("Blackboard Special Integration Codes") . "</a></li> ";
-      }else{
-          $course_codes_menu_option = "";
-      }
+		$out  = '<nav class="sp-staff-nav" aria-label="' . $h( $t( 'Staff' ) ) . '">';
+		$out .= '<a class="sp-staff-nav__brand" href="' . $h( $CpanelPath . 'index.php' ) . '"><img src="' . $h( $AssetPath . 'images/admin/logo_v3_full.png' )
+		      . '" alt="' . $h( $site . ' — ' . $t( 'staff home' ) ) . '"></a>';
+		$out .= '<button type="button" class="sp-staff-nav__menu-toggle" aria-expanded="false" aria-controls="sp-staff-menu">'
+		      . '<span aria-hidden="true">☰</span> ' . $h( $t( 'Menu' ) ) . '</button>';
+		$out .= '<ul id="sp-staff-menu" class="sp-staff-nav__list">';
+		foreach ( self::visibleMenus() as $key => $m ) {
+			$current = $subcat === $m['sub'];
+			$panel   = 'sp-mega-' . $key;
+			$out    .= '<li class="sp-staff-nav__item' . ( $current ? ' is-current' : '' ) . ( $m['groups'] ? ' has-mega' : '' ) . '">';
+			$out    .= '<a class="sp-staff-nav__link" href="' . $h( $m['url'] ) . '"' . ( $current ? ' aria-current="true"' : '' ) . '>' . $h( $m['label'] ) . '</a>';
+			if ( $m['groups'] ) {
+				$out .= '<button type="button" class="sp-staff-nav__open" aria-expanded="false" aria-controls="' . $panel . '">'
+				      . '<span class="sp-visually-hidden">' . $h( sprintf( $t( '%s menu' ), $m['label'] ) ) . '</span><span aria-hidden="true">▾</span></button>';
+				$out .= '<div class="sp-mega" id="' . $panel . '"><div class="sp-mega__inner">';
+				foreach ( $m['groups'] as $gi => $g ) {
+					$gid  = $panel . '-g' . $gi;
+					$out .= '<section class="sp-mega__group" aria-labelledby="' . $gid . '"><h2 class="sp-mega__title" id="' . $gid . '">' . $h( $g['title'] ) . '</h2><ul>';
+					foreach ( $g['links'] as $l ) {
+						$out .= '<li><a href="' . $h( $l[1] ) . '"><span class="sp-mega__label">' . $h( $l[0] ) . '</span>'
+						      . ( ! empty( $l[3] ) ? '<span class="sp-mega__desc">' . $h( $l[3] ) . '</span>' : '' ) . '</a></li>';
+					}
+					$out .= '</ul></section>';
+				}
+				$out .= '</div></div>';
+			}
+			$out .= '</li>';
+		}
+		$out .= '</ul>';
 
-      print "><a href=\"$CpanelPath" . "guides/\">" . _("Guides") . "</a>
-      <div>
-       <ul>
-          <li><a href=\"$CpanelPath" . "guides/metadata.php\">" . _("New Guide") . "</a></li>
-          <li><a href=\"$CpanelPath" . "guides/\">" . _("Browse Guides") . "</a></li>
-          <li><a href=\"$CpanelPath" . "guides/manage.php\">" . _("Manage Files") . "</a></li>
-          <!--<li><a href=\"$CpanelPath" . "guides/delish_url.php\">" . _("Delicious Builder") . "</a></li>-->
-          <li><a href=\"$CpanelPath" . "guides/link_checker.php\">" . _("Link Checker") . "</a></li>
-          <li><a href=\"$CpanelPath" . "guides/guide_health.php\">" . _("Guide Health (reviews, accessibility)") . "</a></li>
-          $stats_menu_option
-          $course_codes_menu_option
-       </ul>
-      </div></li>";
-    }
+		// search, display preference, the person's own menu
+		$out .= '<div class="sp-staff-nav__tools">';
+		$out .= '<div class="sp-staff-nav__search">' . $this->searchBox() . '</div>';
+		if ( function_exists( 'sp_display_preferences' ) ) {
+			$out .= sp_display_preferences();
+		}
+		$out .= '<div class="sp-staff-nav__item sp-staff-nav__user has-mega">'
+		      . '<button type="button" class="sp-staff-nav__open sp-staff-nav__user-btn" aria-expanded="false" aria-controls="sp-mega-user">'
+		      . $photo . '<span class="sp-staff-nav__user-name">' . $h( $name ) . '</span><span aria-hidden="true">▾</span></button>'
+		      . '<div class="sp-mega sp-mega--small" id="sp-mega-user"><div class="sp-mega__inner"><ul>'
+		      . '<li><a href="' . $h( $CpanelPath . 'admin/profile.php' ) . '">' . $h( $t( 'Edit Your Profile' ) ) . '</a></li>'
+		      . '<li><a href="' . $h( $PublicPath ) . '" target="_blank" rel="noopener">' . $h( $t( 'View public site' ) ) . '<span class="sp-visually-hidden"> ' . $h( $t( '(opens in a new tab)' ) ) . '</span></a></li>'
+		      . '<li><a href="' . $h( $CpanelPath . 'logout.php' ) . '">' . $h( $t( 'Log Out' ) ) . '</a></li>'
+		      . '</ul></div></div></div>';
+		$out .= '</div></nav>';
 
-    //////////
-    // FAQs
-    //////////
-    if (isset($_SESSION["faq"]) && $_SESSION["faq"] == 1) {
-      print "
-        <li";
-      if ($subcat == "faq") {
-        print " class=\"selected\"";
-      }
-      print"><a href=\"$CpanelPath" . "faq/\">" . _("FAQs") . "</a>
-      <div>
-        <ul>
-          <li><a href=\"$CpanelPath" . "faq/faq.php\">" . _("New FAQ") . "</a></li>
-          <li><a href=\"$CpanelPath" . "faq/browse_faq.php?type=subject\">" . _("Browse by Subject") . "</a></li>
-          <li><a href=\"$CpanelPath" . "faq/browse_faq.php?type=holding\">" . _("Browse by Collection") . "</a></li>
-        </ul>
-      </div>
-      </li>";
-    }
+		print $out;
+	}
 
-    // TalkBack tab
-    if (isset($_SESSION["talkback"]) && $_SESSION["talkback"] == 1) {
-      print "
-	<li";
-      if ($subcat == "talkback") {
-        print " class=\"selected\"";
-      }
+	private function searchBox(): string {
+		global $CpanelPath, $subcat;
+		$map = array(
+			'records'  => array( 'Search records', 'record.php?record_id=' ),
+			'guides'   => array( 'Search guides', '../guides/guide.php?subject_id=' ),
+			'faq'      => array( 'Search faqs', 'faq.php?faq_id=' ),
+			'home'     => array( 'Search all', '../control/guides/guide.php?subject_id=' ),
+			'talkback' => array( 'Search talkback', 'talkback.php?talkback_id=' ),
+			'admin'    => array( 'Search users', 'user.php?staff_id=' ),
+		);
+		$m   = $map[ (string) $subcat ] ?? array( 'Search all', 'guide.php?subject_id=' );
+		$box = new CompleteMe( 'sp_search', $CpanelPath . 'search.php', $m[1], function_exists( 'sp__' ) ? sp__( $m[0] ) : $m[0], (string) $subcat, '', 'private' );
+		ob_start();
+		$box->displayBox();
 
-      print "><a href=\"$CpanelPath" . "talkback/\">" . _("TalkBack") . "</a></li>";
-    }
-
-    // Videos tab
-    if (isset($_SESSION["videos"]) && $_SESSION["videos"] == 1) {
-      print "
-            <li><a href=\"$CpanelPath" . "videos/\"";
-      if ($subcat == "videos") {
-        print " class=\"selected\"";
-      }
-      print ">" . _("Videos") . "</a>
-      <div>
-        <ul>
-          <li><a href=\"$CpanelPath" . "videos/\">" . _("List Current") . "</a></li>
-          <li><a href=\"$CpanelPath" . "videos/ingest.php\">" . _("Find/Ingest") . "</a></li>
-          <li><a href=\"$CpanelPath" . "videos/video.php\">" . _("Manually Enter") . "</a></li>
-        </ul>
-       </div></li>";
-    }
-
-    // Stats tab
-if ($is_um == TRUE) {
-    if (isset($_SESSION["records"]) && $_SESSION["records"] == 1) {
-      print "
-            <li><a href=\"$CpanelPath" . "stats/\"";
-      if ($subcat == "stats") {
-        print " class=\"selected\"";
-      }
-      print ">" . _("Stats") . "</a>
-      <div>
-        <ul>
-          <li><a href=\"$CpanelPath" . "stats/\">" . _("Overview") . "</a></li>
-          <li><a href=\"$CpanelPath" . "stats/ref_stats.php\">" . _("Add Transaction") . "</a></li>
-        </ul>
-       </div></li>";
-    }
-}
-
-    // Admin tab
-    if (isset($_SESSION["admin"]) && $_SESSION["admin"] == 1) {
-      print "
-	<li";
-      if ($subcat == "admin") {
-        print " class=\"selected\"";
-      }
-      print "><a href=\"$CpanelPath" . "admin/\">" . _("Admin") . "</a>
-      <div>
-    		<ul>
-    			<li><a href=\"$CpanelPath" . "admin/user.php\">" . _("Add New User") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/user.php?browse\">" . _("Manage Users") . "</a></li>
-    			<li><a href=\"$CpanelPath" . "admin/manage_guides.php\">" . _("Manage Guides") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/guide_collections.php\">" . _("Guide Collections") . "</a></li>
-    			<li><a href=\"$CpanelPath" . "admin/departments.php\">" . _("Departments") . "</a></li>
-    			<li><a href=\"$CpanelPath" . "admin/sources.php\">" . _("Sources") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/faq_collections.php\">" . _("FAQ Collections") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/record_settings.php\">" . _("Record Settings") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/workflow.php\">" . _("Workflow") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/access.php\">" . _("Off-campus Access") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/stats.php\">" . _("Usage Statistics") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/api_clients.php\">" . _("API Clients") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/audit_log.php\">" . _("Audit Log") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/health.php\">" . _("System Health") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/database_updates.php\">" . _("Database Updates") . "</a></li>
-          <li><a href=\"$CpanelPath" . "admin/upgrade.php\">" . _("Upgrade") . "</a></li>
-    			<li><a href=\"$CpanelPath" . "edit-config.php\">" . _("Config Site") . "</a></li>    			
-    		</ul>
-      </div>
-	   </li>";
-    }
-
-    // determine our default search/search box text
-    switch ($subcat) {
-      case "records":
-        $input_text = _("Search records");
-        $target_url = "record.php?record_id=";
-        break;
-      case "guides":
-        $input_text = _("Search guides");
-        $target_url = "../guides/guide.php?subject_id=";
-        break;
-      case "faq":
-        $input_text = _("Search faqs");
-        $target_url = "faq.php?faq_id=";
-        break;
-      case "home":
-	      $input_text = _("Search all");
-        $target_url = "../control/guides/guide.php?subject_id=";
-	      break;
-      case "talkback":
-        $input_text = _("Search talkback");
-        $target_url = "talkback.php?talkback_id=";
-        break;
-      case "admin":
-        $input_text = _("Search users");
-        $target_url = "user.php?staff_id=";
-        break;
-      default:
-        $input_text = _("Search all");
-        $target_url = "guide.php?subject_id=";
-        break;
-    }
-
-    print "
-    <li class=\"nohover\">";
-    $input_box = new CompleteMe("sp_search", $CpanelPath . "search.php", $target_url, $input_text, $subcat, "", "private");
-    $input_box->displayBox();
-    print "
-    </li>";
-
-
-  }
-
+		return (string) ob_get_clean();
+	}
 }

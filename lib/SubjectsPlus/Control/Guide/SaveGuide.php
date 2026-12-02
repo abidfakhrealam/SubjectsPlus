@@ -35,12 +35,13 @@ class SaveGuide {
 		
 		// Remove all existing entries for that guide from intervening table
 		$subject_id = (int) $this->_input["this_subject_id"];
+		\SubjectsPlus\Core\GuideVersions::baseline( $subject_id ); // keep the original if the guide has no history yet
 
 		$qs  = "SELECT tab_id FROM tab WHERE subject_id = '$subject_id'";
 		$drs = $db->query( $qs );
 
 		// list all pluslets associated with guide before save that aren't special
-		$qp = "SELECT p.pluslet_id
+		$qp = "SELECT p.pluslet_id, p.title, t.label AS tab_label, t.tab_index, sec.section_index, ps.pcolumn, s.subject AS guide_name
 FROM pluslet p
 INNER JOIN pluslet_section ps
 ON p.pluslet_id = ps.pluslet_id
@@ -150,9 +151,17 @@ AND p.type != 'Special'";
 		// delete all pluslets that are not being used anymore to avoid orphans
 		foreach ( $lobjBeforePluslets as $lobjPluslet ) {
 			if ( ! in_array( $lobjPluslet ['pluslet_id'], $lobjAfterPluslets ) ) {
-				$q = "DELETE FROM pluslet WHERE pluslet_id = {$lobjPluslet['pluslet_id']}";
+				$q = "DELETE FROM pluslet WHERE pluslet_id = " . (int) $lobjPluslet['pluslet_id'];
 
-				if ( $db->exec( $q ) === false ) {
+				// keep the removed box in the recycle bin, with its place in the guide (4.8)
+				$recycled = \SubjectsPlus\Core\RecycleSnapshot::capture( 'box', (int) $lobjPluslet['pluslet_id'], trim( strip_tags( html_entity_decode( (string) $lobjPluslet['title'], ENT_QUOTES, 'UTF-8' ) ) ), array(
+					'subject_id' => $subject_id, 'guide' => (string) $lobjPluslet['guide_name'], 'tab' => (string) $lobjPluslet['tab_label'],
+					'tab_index' => (int) $lobjPluslet['tab_index'], 'section_index' => (int) $lobjPluslet['section_index'], 'pcolumn' => (int) $lobjPluslet['pcolumn'],
+				) );
+				$deleted = $db->exec( $q );
+				\SubjectsPlus\Core\RecycleSnapshot::confirm( $recycled );
+
+				if ( $deleted === false ) {
 					print "Error could not remove pluslet orphans!";
 					exit ();
 				}
@@ -165,6 +174,8 @@ AND p.type != 'Special'";
 		// //////////////////
 
 		// $updateChangeTable = changeMe("guide", "update", $_COOKIE["our_guide_id"], $_COOKIE["our_guide"], $_SESSION['staff_id']);
+
+		\SubjectsPlus\Core\GuideVersions::capture( $subject_id, 'Saved in the guide builder' );
 
 		print  _( "Thy Will Be Done:  Guide Updated." );
 	}

@@ -8,7 +8,7 @@
 namespace SubjectsPlus\Control;
 
 
-use RichterLibrary\Helpers\CatalogMigrator;
+use SubjectsPlus\Control\Import\LinkRewriter;
 
 // HTMLPurifier is autoloaded by Composer (the old path here was also missing a slash)
 
@@ -42,7 +42,7 @@ class LGImport
         return '';
     }
 
-    public function __construct($lib_guides_xml_path, Logger $log, Querier $db, CatalogMigrator $cm)
+    public function __construct($lib_guides_xml_path, Logger $log, Querier $db, LinkRewriter $cm)
     {
         $msg = self::missingMessage($lib_guides_xml_path);
         if ($msg !== '') {

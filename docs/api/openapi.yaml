@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info:
+  title: SubjectsPlus REST API
+  version: "1.0"
+  description: Read-only API of SubjectsPlus 4.x (documented from lib/SubjectsPlus/API). Enable with $api_enabled = TRUE.
+servers:
+  - url: https://library.example.org/api
+security:
+  - apiKey: []
+  - bearer: []
+components:
+  securitySchemes:
+    apiKey: { type: apiKey, in: header, name: X-API-Key }
+    bearer: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: object, properties: { status: { type: integer }, message: { type: string } } }
+  headers:
+    RateLimit-Limit: { schema: { type: integer }, description: X-RateLimit-Limit }
+    RateLimit-Remaining: { schema: { type: integer }, description: X-RateLimit-Remaining }
+paths:
+  /database/{param}/{value}:
+    get:
+      summary: A–Z database records
+      parameters:
+        - { name: param, in: path, required: true, schema: { type: string, enum: [letter, search, subject_id, type, vendor, max] } }
+        - { name: value, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Records (JSON by default; append /output/xml for XML) }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /guides/{param}/{value}:
+    get:
+      summary: Research guides
+      parameters:
+        - { name: param, in: path, required: true, schema: { type: string, enum: [subject_id, shortform, subject, type, active, author, collection, course_guide, topic_guide, max] } }
+        - { name: value, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Guides }
+        "403": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /staff/{param}/{value}:
+    get:
+      summary: Staff shown in the public directory
+      parameters:
+        - { name: param, in: path, required: true, schema: { type: string, enum: [email, department, personnel, max] } }
+        - { name: value, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Staff }
+        "403": { $ref: "#/components/responses/Error" }
+  /faq/{param}/{value}:
+    get:
+      summary: FAQs
+      parameters:
+        - { name: param, in: path, required: true, schema: { type: string, enum: [department, email, max] } }
+        - { name: value, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: FAQs }
+  /talkback/{param}/{value}:
+    get:
+      summary: Answered TalkBack comments
+      parameters:
+        - { name: param, in: path, required: true, schema: { type: string, enum: [tag, startdate, enddate, max] } }
+        - { name: value, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Comments }

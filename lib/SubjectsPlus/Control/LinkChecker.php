@@ -412,7 +412,6 @@ class LinkChecker {
 	{
 		global $AssetPath;
 
-		$cookie_file = dirname( dirname( dirname( dirname(__FILE__) ) ) ) . DIRECTORY_SEPARATOR .  "assets" . DIRECTORY_SEPARATOR . "cookies.txt";
 		$error['message'] = '';
 		$error['row_style'] = '';
 		$rscCurl = curl_init($lstrURL);
@@ -422,8 +421,9 @@ class LinkChecker {
 			CURLOPT_HEADER => true,
 			CURLOPT_SSL_VERIFYPEER => false,
 			CURLOPT_COOKIESESSION => true,
-			CURLOPT_COOKIEFILE => $cookie_file,
-			CURLOPT_COOKIEJAR=> $cookie_file,
+			// 4.8: cookies are kept in memory for the redirects of this check; they were written to
+			// assets/cookies.txt, inside the public folder (and failed where it is not writable)
+			CURLOPT_COOKIEFILE => '',
 			CURLOPT_TIMEOUT => $this->_timeout
 		));
 		$lstrResponse = curl_exec($rscCurl);

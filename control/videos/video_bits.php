@@ -36,14 +36,14 @@ switch ($_REQUEST["type"]) {
       $rcheck = $db->query($qcheck);
       
       if (count($rcheck) == 0) {
-        $qinsert = "INSERT INTO video (title, description, source, foreign_id, duration, date, display) VALUES (\"" .
-            $_POST["title"] . "\",\""  .
-            $_POST["description"] . "\",\"" .
-            $_POST["source"] . "\",\"" .
-            $_POST["foreign_id"] . "\",\"" .
-            $_POST["duration"] . "\",\"" .
-            date("Y-m-d", strtotime($_POST["upload_date"])) . "\",\"" .
-            1 . "\")";
+        // Build 18: quote every value; never interpolate provider metadata into SQL.
+        $qinsert = "INSERT INTO video (title, description, source, foreign_id, duration, date, display) VALUES (" .
+            $db->quote(scrubData($_POST['title'] ?? '')) . "," .
+            $db->quote(scrubData($_POST['description'] ?? '', 'richtext')) . "," .
+            $db->quote(scrubData($_POST['source'] ?? '')) . "," .
+            $db->quote(scrubData($_POST['foreign_id'] ?? '')) . "," .
+            $db->quote(scrubData($_POST['duration'] ?? '')) . "," .
+            $db->quote(date('Y-m-d', strtotime($_POST['upload_date'] ?? 'now'))) . ",1)";
 
        //   print_r ($qinsert);
         $rinsert = $db->exec($qinsert);
@@ -68,7 +68,7 @@ switch ($_REQUEST["type"]) {
 
           $rupdate = $db->exec($qupdate);
 
-          $video_idq = "SELECT video_id FROM video WHERE foreign_id =" . $db->quote($our_id) . "LIMIT 1";
+          $video_idq = "SELECT video_id FROM video WHERE foreign_id =" . $db->quote($our_id) . " LIMIT 1";
           $video_q_result = $db->query($video_idq);
           $video_q_result_array = $video_q_result[0];
           $video_id = $video_q_result_array[0];

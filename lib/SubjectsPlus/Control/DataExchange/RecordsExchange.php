@@ -479,7 +479,7 @@ class RecordsExchange {
 								$v = $d;
 							}
 							if ( ( $f['type'] === 'number' || $f['type'] === 'money' ) && $v !== '' ) {
-								$v = str_replace( array( ',', '₹', 'Rs.', 'Rs', 'INR', ' ' ), '', $v );
+								$v = preg_replace( '/[^0-9.\-]/', '', str_replace( ',', '', $v ) ); // any currency sign or code ("€ 1,200.50", "USD 30", "Rs. 500")
 							}
 							if ( $f['type'] === 'checkboxes' ) {
 								$parts = $v === '' ? array() : preg_split( '/\s*;\s*/', $v );

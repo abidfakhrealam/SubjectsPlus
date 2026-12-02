@@ -27,7 +27,8 @@
 
 	<div id="drag_drop_tabs_lists">
 
-		<h3><?php echo _('Drag & drop tabs to create new guide.'); ?></h3>
+		<h3><?php echo _('Create a new guide from tabs'); ?></h3>
+		<p><?php echo _('Drag tabs into the new guide, or use the + and − buttons.'); ?></p>
 		<div class='source-news'>
             <p><?php echo _('Some content types cannot be copied: '); ?><?php echo _('All Items by Source'); ?>, <?php echo _('Key to Icons'); ?>,  <?php echo _('FAQs'); ?>, <?php echo _('Books'); ?>.</p>
 			<ul id="categories-source" class='news-list categories-sortable flyout-tabs new-guide-tabs panel-list'>
@@ -36,7 +37,7 @@
 		</div>
 
 		<div id="new_guide_tabs_container">
-			<h4><?php echo _('New Guide (drop tabs below)'); ?></h4>
+			<h4><?php echo _('Tabs in the new guide'); ?></h4>
 			<div class='interested-in '>
 				<ul id="categories-chosen" class='news-list interested categories-sortable new-guide-tabs panel-list'>
 

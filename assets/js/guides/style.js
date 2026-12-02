@@ -19,28 +19,30 @@ function style() {
         	myStyle.hideControlHeader();
         },
         init: function () {
-            /** Since we are in the guide creation interface we'll need to hide the bar at the top */
-            myStyle.settings.globalHeader.hide();
+            // 4.8: the staff menu stays visible unless the person hid it (remembered per browser)
+            var hidden = false;
+            try { hidden = window.localStorage.getItem('sp.guide.staffMenu') === 'hidden'; } catch (e) { hidden = false; }
+            myStyle.setHeader(!hidden);
             myStyle.fixFlashFOUC();
             myStyle.bindUiActions();
         },
         fixFlashFOUC: function () {
             $(".guidewrapper").css("display", "inline-block");
             $("#main-options").css("display", "block");
-        }, 
+        },
+        setHeader: function (show) {
+            myStyle.settings.globalHeader.toggle(show);
+            var label = show ? 'Hide the staff menu' : 'Show the staff menu';
+            $('#hide_header').attr({ 'aria-expanded': String(show), 'aria-label': label, title: label });
+            $(document).trigger('sp:guide-layout');
+        },
         hideControlHeader : function () {
-        	
-        	 $('#hide_header').click(function(event) {
-        	   $("#header, #subnavcontainer").toggle('fast');
-               $("#header").toggleClass("toggle_header_fix");
-               $("#guide-parent-wrap").toggleClass("toggle_header_margin");
-               $("#response").toggleClass("toggle_response_margin");
-        	  });
+            $('#hide_header').on('click', function () {
+                var show = !$('#header').is(':visible');
+                myStyle.setHeader(show);
+                try { window.localStorage.setItem('sp.guide.staffMenu', show ? 'shown' : 'hidden'); } catch (e) { /* private mode */ }
+            });
         }
-   
-       
-        
-
     };
     return myStyle;
 }

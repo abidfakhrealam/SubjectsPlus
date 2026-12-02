@@ -61,8 +61,11 @@ function pluslet() {
 
                 var pluslet_id = $(this).parent().parent().parent().parent().attr('id');
 
-                if ($('#' + pluslet_id).attr('name').indexOf('modified-pluslet-') == -1) {
-                    $('#' + pluslet_id).attr('name', 'modified-pluslet-' + $('#' + pluslet_id).attr('name'));
+                // 4.8: a new (unsaved) box is saved whole as new; renaming it "modified-…" made the
+                // save fail with a script error and nothing in the guide was saved
+                var plusletName = $('#' + pluslet_id).attr('name') || '';
+                if (plusletName.indexOf('modified-pluslet-') == -1 && plusletName.indexOf('new-pluslet') == -1) {
+                    $('#' + pluslet_id).attr('name', 'modified-pluslet-' + plusletName);
                 }
 
                 $('#response').hide();

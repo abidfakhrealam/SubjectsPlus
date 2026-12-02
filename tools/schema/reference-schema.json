@@ -1,0 +1,3377 @@
+{
+    "tables": {
+        "access_provider": {
+            "columns": {
+                "provider_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "kind": {
+                    "type": "varchar(30)",
+                    "nullable": false,
+                    "default": "custom",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "link_template": {
+                    "type": "varchar(1000)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "portal_url": {
+                    "type": "varchar(1000)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "note": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "is_default": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "active": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "provider_id"
+            ],
+            "indexes": []
+        },
+        "access_rule": {
+            "columns": {
+                "rule_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "provider_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "domain": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:provider_id": true,
+                "unique:domain": true
+            },
+            "primary": [
+                "rule_id"
+            ]
+        },
+        "api_client": {
+            "columns": {
+                "client_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(150)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "key_prefix": {
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "key_hash": {
+                    "type": "char(64)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "rate_limit": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "services": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "active": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                },
+                "created_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "last_used_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "client_id"
+            ],
+            "indexes": {
+                "unique:key_hash": true
+            }
+        },
+        "api_usage": {
+            "columns": {
+                "day": {
+                    "type": "date",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "client_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "service": {
+                    "type": "varchar(30)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "status": {
+                    "type": "smallint",
+                    "nullable": false,
+                    "default": "200",
+                    "auto": false,
+                    "charset": null
+                },
+                "hits": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "day",
+                "client_id",
+                "service",
+                "status"
+            ],
+            "indexes": []
+        },
+        "audit_log": {
+            "columns": {
+                "audit_id": {
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "staff_email": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "ip": {
+                    "type": "varchar(45)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "action": {
+                    "type": "varchar(60)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "object_type": {
+                    "type": "varchar(40)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "object_id": {
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "summary": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "details": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                }
+            },
+            "indexes": {
+                "key:action,created_at": true,
+                "key:created_at": true,
+                "key:object_type,object_id": true,
+                "key:staff_id,created_at": true
+            },
+            "primary": [
+                "audit_id"
+            ]
+        },
+        "chchchanges": {
+            "columns": {
+                "chchchanges_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "ourtable": {
+                    "type": "varchar(50)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "record_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "record_title": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "message": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "date_added": {
+                    "type": "timestamp",
+                    "nullable": false,
+                    "default": "current_timestamp",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "chchchanges_id"
+            ],
+            "indexes": []
+        },
+        "collection": {
+            "columns": {
+                "collection_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "shortform": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "primary": [
+                "collection_id"
+            ],
+            "indexes": []
+        },
+        "collection_subject": {
+            "columns": {
+                "collection_subject_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "collection_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "sort": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "collection_subject_id"
+            ],
+            "indexes": []
+        },
+        "department": {
+            "columns": {
+                "department_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "department_sort": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "telephone": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "email": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "url": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:name": true
+            },
+            "primary": [
+                "department_id"
+            ]
+        },
+        "discipline": {
+            "columns": {
+                "discipline_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "discipline": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "sort": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "unique:discipline": true
+            },
+            "primary": [
+                "discipline_id"
+            ]
+        },
+        "faq": {
+            "columns": {
+                "faq_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "question": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "answer": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "keywords": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "primary": [
+                "faq_id"
+            ],
+            "indexes": []
+        },
+        "faq_faqpage": {
+            "columns": {
+                "faq_faqpage_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "faq_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "faqpage_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:faq_id": true,
+                "key:faqpage_id": true
+            },
+            "primary": [
+                "faq_faqpage_id"
+            ]
+        },
+        "faq_subject": {
+            "columns": {
+                "faq_subject_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "faq_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:faq_id": true,
+                "key:subject_id": true
+            },
+            "primary": [
+                "faq_subject_id"
+            ]
+        },
+        "faqpage": {
+            "columns": {
+                "faqpage_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "primary": [
+                "faqpage_id"
+            ],
+            "indexes": []
+        },
+        "format": {
+            "columns": {
+                "format_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "format": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "sort_order": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "active": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "format_id"
+            ],
+            "indexes": []
+        },
+        "guide_review": {
+            "columns": {
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "interval_months": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "last_reviewed": {
+                    "type": "date",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "reviewed_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "last_reminded": {
+                    "type": "date",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "subject_id"
+            ],
+            "indexes": []
+        },
+        "jgu_schema_migration": {
+            "columns": {
+                "id": {
+                    "type": "varchar(191)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "applied_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "id"
+            ],
+            "indexes": []
+        },
+        "link_check": {
+            "columns": {
+                "url_hash": {
+                    "type": "char(40)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "url": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "status": {
+                    "type": "smallint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "result": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "pending",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "message": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "final_url": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "fail_count": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "first_failed_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "checked_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "ignored": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:result,checked_at": true
+            },
+            "primary": [
+                "url_hash"
+            ]
+        },
+        "link_check_source": {
+            "columns": {
+                "url_hash": {
+                    "type": "char(40)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "source_type": {
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "source_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "detail": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                }
+            },
+            "indexes": {
+                "key:source_type,source_id": true
+            },
+            "primary": [
+                "url_hash",
+                "source_type",
+                "source_id"
+            ]
+        },
+        "location": {
+            "columns": {
+                "location_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "format": {
+                    "type": "bigint",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "call_number": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "location": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "access_restrictions": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "eres_display": {
+                    "type": "varchar(1)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "display_note": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "helpguide": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "citation_guide": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "ctags": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "record_status": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "trial_start": {
+                    "type": "date",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "trial_end": {
+                    "type": "date",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "eres_display_saved": {
+                    "type": "varchar(1)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:access_restrictions": true,
+                "key:format": true
+            },
+            "primary": [
+                "location_id"
+            ]
+        },
+        "location_title": {
+            "columns": {
+                "location_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:location_id": true,
+                "key:title_id": true
+            },
+            "primary": [
+                "location_id",
+                "title_id"
+            ]
+        },
+        "login_attempt": {
+            "columns": {
+                "login_attempt_id": {
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "email": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "ip": {
+                    "type": "varchar(45)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "success": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "attempted_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:email,attempted_at": true,
+                "key:ip,attempted_at": true
+            },
+            "primary": [
+                "login_attempt_id"
+            ]
+        },
+        "pluslet": {
+            "columns": {
+                "pluslet_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "body": {
+                    "type": "longtext",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "local_file": {
+                    "type": "varchar(100)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "clone": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "type": {
+                    "type": "varchar(50)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "extra": {
+                    "type": "mediumtext",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "hide_titlebar": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "collapse_body": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "titlebar_styling": {
+                    "type": "varchar(100)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "favorite_box": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "master": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "target_blank_links": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:body": true
+            },
+            "primary": [
+                "pluslet_id"
+            ]
+        },
+        "pluslet_schedule": {
+            "columns": {
+                "pluslet_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "show_from": {
+                    "type": "date",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "hide_after": {
+                    "type": "date",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "pluslet_id"
+            ],
+            "indexes": []
+        },
+        "pluslet_section": {
+            "columns": {
+                "pluslet_section_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "pluslet_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "section_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "pcolumn": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "prow": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:pluslet_id": true,
+                "key:section_id": true
+            },
+            "primary": [
+                "pluslet_section_id"
+            ]
+        },
+        "rank": {
+            "columns": {
+                "rank_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "rank": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "source_id": {
+                    "type": "bigint",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "description_override": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "dbbysub_active": {
+                    "type": "tinyint",
+                    "nullable": true,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:source_id": true,
+                "key:subject_id": true,
+                "key:title_id": true
+            },
+            "primary": [
+                "rank_id"
+            ]
+        },
+        "rate_limit": {
+            "columns": {
+                "bucket": {
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "window_start": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "hits": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "bucket",
+                "window_start"
+            ],
+            "indexes": []
+        },
+        "record_field": {
+            "columns": {
+                "field_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "label": {
+                    "type": "varchar(150)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "type": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "text",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "options": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "help": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "required": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "is_public": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "currency": {
+                    "type": "varchar(3)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "sort_order": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "active": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "field_id"
+            ],
+            "indexes": []
+        },
+        "record_field_value": {
+            "columns": {
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "field_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "value": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:field_id": true
+            },
+            "primary": [
+                "title_id",
+                "field_id"
+            ]
+        },
+        "record_status_option": {
+            "columns": {
+                "status_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "stage": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "active",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "is_public": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "is_initial": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "color": {
+                    "type": "varchar(7)",
+                    "nullable": false,
+                    "default": "#777777",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "sort_order": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "active": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "status_id"
+            ],
+            "indexes": {
+                "unique:name": true
+            }
+        },
+        "resource_request": {
+            "columns": {
+                "request_id": {
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(150)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "email": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "department": {
+                    "type": "varchar(150)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "justification": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:title_id": true
+            },
+            "primary": [
+                "request_id"
+            ]
+        },
+        "restrictions": {
+            "columns": {
+                "restrictions_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "restrictions": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "behaviour": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "proxy",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "sort_order": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "active": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "restrictions_id"
+            ],
+            "indexes": []
+        },
+        "section": {
+            "columns": {
+                "section_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "section_index": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "layout": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "4-4-4",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "tab_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:tab_id": true
+            },
+            "primary": [
+                "section_id"
+            ]
+        },
+        "source": {
+            "columns": {
+                "source_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "source": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "rs": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "source_id"
+            ],
+            "indexes": []
+        },
+        "sp_event": {
+            "columns": {
+                "event_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title": {
+                    "type": "varchar(200)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "slug": {
+                    "type": "varchar(220)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "summary": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "description": {
+                    "type": "mediumtext",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "category_id": {
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "starts_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "ends_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "all_day": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "location_type": {
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "default": "physical",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "location_name": {
+                    "type": "varchar(200)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "location_address": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "online_url": {
+                    "type": "varchar(1000)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "registration_url": {
+                    "type": "varchar(1000)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "speakers": {
+                    "type": "varchar(1000)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "capacity": {
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "status": {
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "default": "draft",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "publish_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "recurrence": {
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "default": "none",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "recurrence_until": {
+                    "type": "date",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "cancellation_note": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "created_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "deleted_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "deleted_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:category_id": true,
+                "key:deleted_at,status,starts_at": true,
+                "unique:slug": true
+            },
+            "primary": [
+                "event_id"
+            ]
+        },
+        "sp_event_category": {
+            "columns": {
+                "category_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "slug": {
+                    "type": "varchar(110)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                }
+            },
+            "primary": [
+                "category_id"
+            ],
+            "indexes": {
+                "unique:slug": true
+            }
+        },
+        "sp_guide_version": {
+            "columns": {
+                "version_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "subject_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "note": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "summary": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "content_hash": {
+                    "type": "char(64)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "snapshot": {
+                    "type": "longtext",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                }
+            },
+            "indexes": {
+                "key:subject_id,version_id": true
+            },
+            "primary": [
+                "version_id"
+            ]
+        },
+        "sp_plugin": {
+            "columns": {
+                "slug": {
+                    "type": "varchar(64)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "version": {
+                    "type": "varchar(32)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "enabled": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "checksum": {
+                    "type": "char(64)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "settings": {
+                    "type": "mediumtext",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "enabled_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "enabled_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "slug"
+            ],
+            "indexes": []
+        },
+        "sp_recycle_item": {
+            "columns": {
+                "item_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "type": {
+                    "type": "varchar(30)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "object_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "title": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "summary": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "snapshot": {
+                    "type": "longtext",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "deleted_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "deleted_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:deleted_at": true,
+                "key:type,object_id": true
+            },
+            "primary": [
+                "item_id"
+            ]
+        },
+        "sp_setting": {
+            "columns": {
+                "setting_key": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "setting_value": {
+                    "type": "mediumtext",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "updated_by": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "setting_key"
+            ],
+            "indexes": []
+        },
+        "sp_state": {
+            "columns": {
+                "name": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "value": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "name"
+            ],
+            "indexes": []
+        },
+        "staff": {
+            "columns": {
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "lname": {
+                    "type": "varchar(765)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "fname": {
+                    "type": "varchar(765)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "title": {
+                    "type": "varchar(765)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "tel": {
+                    "type": "varchar(45)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "department_id": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "staff_sort": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "email": {
+                    "type": "varchar(765)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "ip": {
+                    "type": "varchar(300)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "access_level": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "user_type_id": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "password": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "active": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "ptags": {
+                    "type": "varchar(765)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "extra": {
+                    "type": "varchar(765)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "bio": {
+                    "type": "blob",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "position_number": {
+                    "type": "varchar(30)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "job_classification": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "room_number": {
+                    "type": "varchar(60)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "supervisor_id": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "emergency_contact_name": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "emergency_contact_relation": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "emergency_contact_phone": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "street_address": {
+                    "type": "varchar(512)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "city": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "state": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "zip": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "home_phone": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "cell_phone": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "fax": {
+                    "type": "varchar(60)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "intercom": {
+                    "type": "varchar(30)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "lat_long": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "social_media": {
+                    "type": "mediumtext",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:department_id": true,
+                "key:lname,fname": true,
+                "key:supervisor_id": true,
+                "key:user_type_id": true
+            },
+            "primary": [
+                "staff_id"
+            ]
+        },
+        "staff_department": {
+            "columns": {
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "department_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "staff_id"
+            ],
+            "indexes": []
+        },
+        "staff_subject": {
+            "columns": {
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "staff_guide_order": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:staff_id": true,
+                "key:subject_id": true
+            },
+            "primary": [
+                "staff_id",
+                "subject_id"
+            ]
+        },
+        "stats": {
+            "columns": {
+                "stats_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "http_referer": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "query_string": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "remote_address": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "guide_page": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "date": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "page_title": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "user_agent": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "subject_short_form": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "event_type": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "tab_name": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "link_url": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "link_title": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "in_tab": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "in_pluslet": {
+                    "type": "varchar(200)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:date": true,
+                "key:title_id": true
+            },
+            "primary": [
+                "stats_id"
+            ]
+        },
+        "subject": {
+            "columns": {
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "subject": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "active": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "shortform": {
+                    "type": "varchar(50)",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "redirect_url": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "header": {
+                    "type": "varchar(45)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "keywords": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "type": {
+                    "type": "varchar(20)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "last_modified": {
+                    "type": "timestamp",
+                    "nullable": true,
+                    "default": "current_timestamp",
+                    "auto": false,
+                    "charset": null
+                },
+                "background_link": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "extra": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "course_code": {
+                    "type": "varchar(45)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "instructor": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:subject,shortform,description,keywords": true
+            },
+            "primary": [
+                "subject_id"
+            ]
+        },
+        "subject_discipline": {
+            "columns": {
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "discipline_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:discipline_id": true,
+                "key:subject_id": true
+            },
+            "primary": [
+                "subject_id",
+                "discipline_id"
+            ]
+        },
+        "subject_subject": {
+            "columns": {
+                "id_subject_subject": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "subject_parent": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "subject_child": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "date": {
+                    "type": "timestamp",
+                    "nullable": false,
+                    "default": "current_timestamp",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:subject_child": true,
+                "key:subject_parent": true
+            },
+            "primary": [
+                "id_subject_subject"
+            ]
+        },
+        "tab": {
+            "columns": {
+                "tab_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "subject_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "label": {
+                    "type": "varchar(120)",
+                    "nullable": false,
+                    "default": "main",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "tab_index": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "external_url": {
+                    "type": "varchar(500)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "visibility": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                },
+                "parent": {
+                    "type": "varchar(500)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "children": {
+                    "type": "varchar(500)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "extra": {
+                    "type": "varchar(500)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:subject_id": true
+            },
+            "primary": [
+                "tab_id"
+            ]
+        },
+        "talkback": {
+            "columns": {
+                "talkback_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "question": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "q_from": {
+                    "type": "varchar(100)",
+                    "nullable": true,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "date_submitted": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": "0000-00-00 00:00:00",
+                    "auto": false,
+                    "charset": null
+                },
+                "answer": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "a_from": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "display": {
+                    "type": "varchar(11)",
+                    "nullable": false,
+                    "default": "no",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "last_revised_by": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "tbtags": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": "main",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "cattags": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:a_from": true,
+                "key:question,answer": true
+            },
+            "primary": [
+                "talkback_id"
+            ]
+        },
+        "title": {
+            "columns": {
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "alternate_title": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "internal_notes": {
+                    "type": "mediumtext",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "pre": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "last_modified_by": {
+                    "type": "varchar(50)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "last_modified": {
+                    "type": "timestamp",
+                    "nullable": false,
+                    "default": "current_timestamp",
+                    "auto": false,
+                    "charset": null
+                },
+                "vendor": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:title,alternate_title,description": true,
+                "key:vendor": true
+            },
+            "primary": [
+                "title_id"
+            ]
+        },
+        "user_type": {
+            "columns": {
+                "user_type_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "user_type": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "public_directory": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "sort_order": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "user_type_id"
+            ],
+            "indexes": []
+        },
+        "video": {
+            "columns": {
+                "video_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "description": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "source": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "foreign_id": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "duration": {
+                    "type": "varchar(50)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "date": {
+                    "type": "date",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "display": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "vtags": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                }
+            },
+            "indexes": {
+                "key:title,description": true
+            },
+            "primary": [
+                "video_id"
+            ]
+        },
+        "workflow_history": {
+            "columns": {
+                "history_id": {
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "from_status": {
+                    "type": "varchar(100)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "to_status": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "via": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "staff",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "comment": {
+                    "type": "text",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:title_id,created_at": true
+            },
+            "primary": [
+                "history_id"
+            ]
+        },
+        "workflow_rule": {
+            "columns": {
+                "rule_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "name": {
+                    "type": "varchar(150)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "status_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "date_source": {
+                    "type": "varchar(40)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "offset_days": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "to_status_id": {
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "notify": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                },
+                "notify_emails": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "active": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:status_id": true,
+                "key:to_status_id": true
+            },
+            "primary": [
+                "rule_id"
+            ]
+        },
+        "workflow_rule_log": {
+            "columns": {
+                "rule_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "title_id": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "fired_for": {
+                    "type": "date",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "fired_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "rule_id",
+                "title_id",
+                "fired_for"
+            ],
+            "indexes": []
+        },
+        "workflow_transition": {
+            "columns": {
+                "transition_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "from_status_id": {
+                    "type": "int unsigned",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "to_status_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "label": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "role": {
+                    "type": "varchar(30)",
+                    "nullable": false,
+                    "default": "records",
+                    "auto": false,
+                    "charset": "utf8mb3"
+                },
+                "require_comment": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "notify": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "sort_order": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:from_status_id": true,
+                "key:to_status_id": true
+            },
+            "primary": [
+                "transition_id"
+            ]
+        }
+    }
+}

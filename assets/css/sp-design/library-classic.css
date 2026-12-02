@@ -1,0 +1,6 @@
+/* library-classic: palette only; all pages share design-system.css */
+:root{--sp-primary:#651126;--sp-accent:#bd8c31;--sp-bg:#faf7ef;--sp-panel:#fffdf8;--sp-text:#33221f;--sp-line:#d9cfb9}
+#header,.site-navbar-slim-nosliver{border-bottom:4px solid var(--sp-accent)}
+
+.sp-theme-toolbar{border-top:3px solid var(--sp-accent)}
+#body_inner_wrap{border:1px solid var(--sp-line);box-shadow:var(--sp-shadow)}

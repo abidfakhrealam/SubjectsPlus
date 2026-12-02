@@ -258,8 +258,6 @@ class Staff {
 	public function outputForm( $wintype = "" ) {
 
 		global $wysiwyg_desc;
-		global $CKPath;
-		global $CKBasePath;
 		global $IconPath;
 		global $all_ptags;
 		global $tel_prefix;
@@ -1349,6 +1347,10 @@ class Staff {
 		$name_id             = explode( "@", (string) $email );
 		$lib_image           = "_" . $name_id[0];
 		$this->_headshot_loc = $AssetPath . "users/$lib_image/headshot.jpg";
+		$sp_fs = dirname( __DIR__, 3 ) . "/assets/users/$lib_image/headshot.jpg";
+		if ( function_exists( 'sp_is_legacy_default_headshot' ) && sp_is_legacy_default_headshot( $sp_fs ) ) {
+			$this->_headshot_loc = $AssetPath . 'images/headshot.jpg'; // not the old logo copied as a "photo"
+		}
 
 		if ( $email != "" ) {
 			$headshot = "<img id=\"headshot\" src=\"" . $this->_headshot_loc . "\" alt=\"$this->_fullname\" title=\"$this->_fullname\"";
@@ -1371,27 +1373,15 @@ class Staff {
 	}
 
 	function outputBioForm() {
-
-		global $wysiwyg_desc;
-		global $CKPath;
-		global $CKBasePath;
-
-		if ( $wysiwyg_desc == 1 ) {
-			include( $CKPath );
-			global $BaseURL;
-
-			$oCKeditor                      = new CKEditor( $CKBasePath );
-			$oCKeditor->timestamp           = time();
-			$config['toolbar']              = 'Basic';// Default shows a much larger set of toolbar options
-			$config['height']               = '300';
-			$config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-			echo $oCKeditor->editor( 'bio', $this->_bio, $config );
-			echo "<br />";
-		} else {
-			echo "<textarea name=\"answer\" rows=\"6\" cols=\"70\">" . stripslashes( (string) $this->_answer ) . "</textarea>";
-		}
-	}
+        global $wysiwyg_desc;
+        $bio = (string) ($this->_bio ?? '');
+        if ($wysiwyg_desc == 1) {
+            echo \SubjectsPlus\Core\Editor::render('bio', $bio, 'basic', array('label' => _('Biography'), 'height' => 260));
+        } else {
+            echo '<textarea name="bio" id="bio" rows="6" cols="70" aria-label="' . sp_h(_('Biography')) . '">'
+                . htmlspecialchars($bio, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</textarea>';
+        }
+    }
 
 	function outputSocialMediaForm() {
 		$socialMediaForm = "";

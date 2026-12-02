@@ -1,0 +1,15 @@
+# Plugin folders: only files under <plugin>/assets/ are served, and never as code.
+Options -Indexes -ExecCGI
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .pht
+<FilesMatch ".*">
+    Require all denied
+</FilesMatch>
+<If "%{REQUEST_URI} =~ m#/plugins/[a-z0-9-]+/assets/[^/]+.*\.(css|js|png|jpe?g|gif|webp|svg|woff2?|ico)$#">
+    Require all granted
+</If>
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>

@@ -1,0 +1,15 @@
+{
+  "slug": "university-of-miami",
+  "name": "University of Miami Libraries (institution pack)",
+  "version": "1.0.0",
+  "type": "institution",
+  "description": "Site chrome and rules of the University of Miami Libraries, moved out of the SubjectsPlus core in 4.8: guide header types um, um-new, chc and med, the UM search box, staff profile URLs, the placeholder-photo rule and the LibGuides catalogue link rewriter. Enable it only on a University of Miami site.",
+  "author": "University of Miami Libraries / SubjectsPlus contributors",
+  "license": "GPL-2.0-or-later",
+  "requires": { "subjectsplus": "^4.8", "php": ">=8.2" },
+  "entry": "plugin.php",
+  "permissions": ["hooks:public"],
+  "settings": {
+    "profile_urls": { "type": "bool", "label": "Use /subjects/profile/<name> staff profile addresses" }
+  }
+}

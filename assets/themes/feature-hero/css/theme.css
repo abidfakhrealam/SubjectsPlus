@@ -1,0 +1,3 @@
+/* Feature Hero */
+.sp-site-header { border-bottom: 1px solid var(--sp-color-border); }
+.sp-feature-band { border-radius: 0; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: max(var(--sp-space-5), calc(50vw - 36rem)); padding-right: max(var(--sp-space-5), calc(50vw - 36rem)); }

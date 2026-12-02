@@ -30,7 +30,7 @@ class Pluslet_5 extends Pluslet {
 
         // public vs. admin
         parent::establishView($view);
-        // example form action:  http://icarus.ithaca.edu/cgi-bin/Pwebrecon.cgi?
+        // example form action:  https://catalog.library.example.org/search?
         $this->_body = '
             <div class="book-search">
             <form action="" method="get" name="querybox" id="querybox" class="pure-form" target="_blank">

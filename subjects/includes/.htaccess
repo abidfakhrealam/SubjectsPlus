@@ -1,0 +1,7 @@
+# Server-side include fragments: only the two endpoints below are requested by browsers (SP-SEC-006).
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(autocomplete_data|feedme)\.php$">
+    Require all granted
+</FilesMatch>

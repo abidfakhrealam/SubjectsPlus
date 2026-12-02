@@ -102,8 +102,6 @@ class RefStat {
   public function outputForm($wintype="") {
 
     global $wysiwyg_desc;
-    global $CKPath;
-    global $CKBasePath;
     global $IconPath;
     global $PublicPath;
     global $guide_types;

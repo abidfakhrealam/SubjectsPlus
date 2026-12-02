@@ -13,6 +13,8 @@ $subcat = "faq";
 $page_title = "FAQ Admin";
 
 include("../includes/header.php");
+print '<div class="sp-page sp-section-page">' . sp_section_head( sp__( 'FAQs' ), sp__( 'Frequently asked questions' ), sp__( 'Questions and answers shown on the public FAQ page and in guides.' ), array( array( sp__( 'New FAQ' ), 'faq.php', true ), array( sp__( 'Browse by collection' ), 'browse_faq.php?type=holding' ) ) ); // 4.8: page head and layout
+
 
 try {
   } catch (Exception $e) {
@@ -57,8 +59,8 @@ if ($faqArray) {
     $faq_list .= "
             <div class=\"striper faq_wrapper $row_colour1\">
                 <div class=\"faq_tools\">
-                <a href=\"faq.php?faq_id=$value[0]&amp;wintype=pop\" class=\"showmedium-reloader\"><i class=\"fa fa-pencil fa-lg\" alt=\"" . _("Edit") . "\"></i></a>
-                &nbsp; &nbsp;<a href=\"" . $FAQPath . "?faq_id=$value[0]\" target=\"_blank\"><i class=\"fa fa-eye fa-lg\" alt=\"" . _("View Live") . "\"></i></a>
+                <a href=\"faq.php?faq_id=$value[0]&amp;wintype=pop\" class=\"showmedium-reloader\" aria-label=\"" . _("Edit") . "\"><i class=\"fa fa-pencil fa-lg\" aria-hidden=\"true\"></i></a>
+                &nbsp; &nbsp;<a href=\"" . $FAQPath . "?faq_id=$value[0]\" target=\"_blank\" rel=\"noopener\" aria-label=\"" . _("View Live") . " (" . _("opens in a new tab") . ")\"><i class=\"fa fa-eye fa-lg\" aria-hidden=\"true\"></i></a>
                 </div>
                 <div class=\"faq_question\">
                  $short_question <span class=\"faq-short-question\">($last_revised_line)</span>
@@ -117,6 +119,7 @@ $faq_body .= "</strong></p>" . $faq_list;
 
 </div>
 <?php
+print '</div>'; // .sp-section-page
 include("../includes/footer.php");
 ?>
 

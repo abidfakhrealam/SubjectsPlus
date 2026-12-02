@@ -1,0 +1,305 @@
+<?php
+if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // theme page: runs only through subjects/<page>.php
+/**
+ * Homepage layouts (theme.json "layout": { "home": … }). Data comes from SubjectsPlus\Core\HomeData
+ * and Admin → Institution Settings; every value is escaped here. Interactive parts (type tabs,
+ * "Expand all", the guide filter) are progressive: without JavaScript every list is visible.
+ */
+
+use SubjectsPlus\Core\HomeData;
+use SubjectsPlus\Core\Html;
+use SubjectsPlus\Core\Settings;
+
+if ( ! function_exists( 'sp_render_home' ) ) {
+
+	function sp_home_e( string $s ): string {
+		return Html::e( sp_lt( $s ) );
+	}
+
+	/** Site search form; $scopes adds the category chips of the "cards" layout. */
+	function sp_home_search( string $publicPath, string $id, string $label, bool $scopes = false, string $class = '' ): string {
+		$base = rtrim( $publicPath, '/' ) . '/';
+		$out  = '<form class="sp-home-search pure-form ' . Html::e( $class ) . '" role="search" method="get" action="' . Html::e( $base . 'search.php' ) . '">'
+		      . '<label class="sp-home-search__label" for="' . Html::e( $id ) . '">' . sp_home_e( $label ) . '</label>';
+		if ( $scopes ) {
+			$out .= '<div class="sp-scopes" role="radiogroup" aria-label="' . sp_home_e( 'Search in' ) . '">';
+			foreach ( array( 'all' => 'Everything', 'guides' => 'Guides', 'records' => 'Databases', 'faq' => 'FAQs' ) as $v => $t ) {
+				$out .= '<label class="sp-scope"><input type="radio" name="category" value="' . $v . '"' . ( $v === 'all' ? ' checked' : '' ) . '><span>' . sp_home_e( $t ) . '</span></label>';
+			}
+			$out .= '</div>';
+		}
+
+		return $out . '<span class="sp-home-search__row"><input type="search" name="searchterm" id="' . Html::e( $id ) . '" autocomplete="off" placeholder="' . sp_home_e( 'Guides, databases, FAQs…' ) . '">'
+			. '<button type="submit" class="sp-button sp-button--accent">' . sp_home_e( 'Search' ) . '</button></span></form>';
+	}
+
+	/** One guide in a list; a guide with child guides becomes a collapsible group. */
+	function sp_home_guide_item( array $g, bool $describe = false ): string {
+		if ( $g['children'] ) {
+			$n   = count( $g['children'] );
+			$out = '<li class="sp-guide-group"><details><summary><span class="sp-guide-group__title">' . Html::e( $g['title'] ) . '</span> <span class="sp-count" title="' . Html::e( sprintf( sp_lt( '%d related guides' ), $n ) ) . '">' . $n . '<span class="sp-visually-hidden"> ' . sp_home_e( 'related guides' ) . '</span></span></summary><ul>';
+			foreach ( $g['children'] as $c ) {
+				$out .= '<li><a href="' . Html::e( $c['url'] ) . '">' . Html::e( $c['title'] ) . '</a></li>';
+			}
+
+			return $out . '</ul><p class="sp-guide-group__open"><a href="' . Html::e( $g['url'] ) . '">' . Html::e( sprintf( sp_lt( 'Open the %s guide' ), $g['title'] ) ) . '</a></p></details></li>';
+		}
+
+		return '<li><a href="' . Html::e( $g['url'] ) . '">' . Html::e( $g['title'] ) . '</a>'
+			. ( $describe && $g['description'] !== '' ? '<p class="sp-guide-desc">' . Html::e( strip_tags( $g['description'] ) ) . '</p>' : '' ) . '</li>';
+	}
+
+	function sp_home_guide_list( array $guides, bool $describe = false, string $class = 'sp-guide-list' ): string {
+		if ( ! $guides ) {
+			return '<p class="sp-empty">' . sp_home_e( 'No guides yet.' ) . '</p>';
+		}
+		$out = '<ul class="' . Html::e( $class ) . '">';
+		foreach ( $guides as $g ) {
+			$out .= sp_home_guide_item( $g, $describe );
+		}
+
+		return $out . '</ul>';
+	}
+
+	/**
+	 * Guide types as tabs (ARIA tab pattern, keyboard: arrows, Home, End). $style: pills | tabs.
+	 * $body: list | cards. Collections get the last tab.
+	 */
+	function sp_home_type_tabs( string $style = 'pills', string $body = 'list', string $heading = 'Research guides' ): string {
+		$types = HomeData::guideTypes();
+		$colls = HomeData::collections();
+		$out   = '<section class="sp-typetabs sp-typetabs--' . Html::e( $style ) . '" data-sp-tabs aria-labelledby="sp-guides-h" id="guides">'
+		       . '<div class="sp-typetabs__head"><h2 id="sp-guides-h">' . sp_home_e( $heading ) . '</h2>'
+		       . '<button type="button" class="sp-button sp-button--secondary sp-expand-all" data-sp-expand-all aria-pressed="false" hidden>' . sp_home_e( 'Expand all' ) . '</button></div>';
+		if ( ! $types && ! $colls ) {
+			return $out . '<p class="sp-empty">' . sp_home_e( 'No guides yet.' ) . '</p></section>';
+		}
+		$out .= '<div class="sp-typetabs__list" role="tablist" aria-label="' . sp_home_e( 'Guide types' ) . '">';
+		$i    = 0;
+		foreach ( $types as $t ) {
+			$out .= '<button type="button" role="tab" id="sp-tab-' . Html::e( $t['key'] ) . '" aria-controls="sp-guides-' . Html::e( $t['key'] ) . '" aria-selected="' . ( $i === 0 ? 'true' : 'false' ) . '" tabindex="' . ( $i === 0 ? '0' : '-1' ) . '">'
+				. Html::e( sp_lt( $t['type'] ) ) . ' <span class="sp-count">' . (int) $t['count'] . '</span></button>';
+			$i++;
+		}
+		if ( $colls ) {
+			$out .= '<button type="button" role="tab" id="sp-tab-collections" aria-controls="sp-guides-collections" aria-selected="' . ( $i === 0 ? 'true' : 'false' ) . '" tabindex="' . ( $i === 0 ? '0' : '-1' ) . '">' . sp_home_e( 'Collections' ) . ' <span class="sp-count">' . count( $colls ) . '</span></button>';
+		}
+		$out .= '</div>';
+		$i    = 0;
+		foreach ( $types as $t ) {
+			$guides = HomeData::guides( $t['type'] );
+			$out   .= '<div class="sp-typetabs__panel' . ( $i === 0 ? ' is-active' : '' ) . '" role="tabpanel" id="sp-guides-' . Html::e( $t['key'] ) . '" aria-labelledby="sp-tab-' . Html::e( $t['key'] ) . '" tabindex="0">'
+			        . '<h3 class="sp-typetabs__panel-title">' . Html::e( sp_lt( $t['type'] ) ) . '</h3>'
+			        . ( $body === 'cards' ? sp_home_guide_cards( $guides ) : sp_home_guide_list( $guides, false, 'sp-guide-list sp-guide-list--cols' ) ) . '</div>';
+			$i++;
+		}
+		if ( $colls ) {
+			$out .= '<div class="sp-typetabs__panel' . ( $i === 0 ? ' is-active' : '' ) . '" role="tabpanel" id="sp-guides-collections" aria-labelledby="sp-tab-collections" tabindex="0"><h3 class="sp-typetabs__panel-title">' . sp_home_e( 'Collections' ) . '</h3><ul class="sp-guide-list sp-guide-list--cols">';
+			foreach ( $colls as $c ) {
+				$out .= '<li><a href="' . Html::e( $c['url'] ) . '">' . Html::e( $c['title'] ) . '</a>' . ( $c['description'] !== '' ? '<p class="sp-guide-desc">' . Html::e( $c['description'] ) . '</p>' : '' ) . '</li>';
+			}
+			$out .= '</ul></div>';
+		}
+
+		return $out . '</section>';
+	}
+
+	/** Guides as cards (title, description, number of related guides). */
+	function sp_home_guide_cards( array $guides ): string {
+		if ( ! $guides ) {
+			return '<p class="sp-empty">' . sp_home_e( 'No guides yet.' ) . '</p>';
+		}
+		$out = '<ul class="sp-guide-cards">';
+		foreach ( $guides as $g ) {
+			$desc = trim( strip_tags( $g['description'] ) );
+			$out .= '<li class="sp-guide-card"><span class="sp-guide-card__mark" aria-hidden="true">' . Html::e( mb_strtoupper( mb_substr( $g['title'], 0, 1 ) ) ) . '</span>'
+				. '<h4 class="sp-guide-card__title"><a href="' . Html::e( $g['url'] ) . '">' . Html::e( $g['title'] ) . '</a></h4>'
+				. ( $desc !== '' ? '<p>' . Html::e( mb_strimwidth( $desc, 0, 140, '…' ) ) . '</p>' : '' )
+				. ( $g['children'] ? '<p class="sp-meta">' . Html::e( sprintf( sp_lt( '%d related guides' ), count( $g['children'] ) ) ) . '</p>' : '' ) . '</li>';
+		}
+
+		return $out . '</ul>';
+	}
+
+	/** A titled box with a list of links ([title, url, extra]). */
+	function sp_home_box( string $title, array $links, string $class = '', string $more = '', string $moreUrl = '' ): string {
+		if ( ! $links ) {
+			return '';
+		}
+		$id  = 'sp-box-' . substr( md5( $title . $class ), 0, 8 );
+		$out = '<section class="sp-card sp-home-box ' . Html::e( $class ) . '" aria-labelledby="' . $id . '"><div class="sp-card__title"><h2 id="' . $id . '">' . sp_home_e( $title ) . '</h2></div><div class="sp-card__body"><ul class="sp-link-list">';
+		foreach ( $links as $l ) {
+			$out .= '<li><a href="' . Html::e( $l[1] ) . '">' . Html::e( $l[0] ) . '</a>' . ( ! empty( $l[2] ) ? ' <span class="sp-tag">' . Html::e( $l[2] ) . '</span>' : '' ) . '</li>';
+		}
+		$out .= '</ul>';
+		if ( $more !== '' ) {
+			$out .= '<p class="sp-home-box__more"><a class="sp-button sp-button--secondary" href="' . Html::e( $moreUrl ) . '">' . sp_home_e( $more ) . '</a></p>';
+		}
+
+		return $out . '</div></section>';
+	}
+
+	function sp_home_new_resources( string $publicPath, string $class = '', int $n = 5 ): string {
+		$links = array();
+		foreach ( HomeData::newResources( $n ) as $r ) {
+			$links[] = array( $r['title'], $r['url'], sp_lt( 'New' ) );
+		}
+
+		return sp_home_box( 'New resources', $links, 'sp-home-new ' . $class, 'See all databases', rtrim( $publicPath, '/' ) . '/databases.php?letter=All' );
+	}
+
+	function sp_home_newest_guides( string $class = '' ): string {
+		$links = array();
+		foreach ( HomeData::newestGuides( 5 ) as $g ) {
+			$links[] = array( $g['title'], $g['url'] );
+		}
+
+		return sp_home_box( 'Newest guides', $links, $class );
+	}
+
+	function sp_home_popular( string $class = '' ): string {
+		$links = array();
+		foreach ( HomeData::popularGuides( 5 ) ?: HomeData::recentlyUpdated( 5 ) as $g ) {
+			$links[] = array( $g['title'], $g['url'] );
+		}
+
+		return sp_home_box( HomeData::popularGuides( 1 ) ? 'Popular guides' : 'Recently updated guides', $links, $class );
+	}
+
+	/** Subject experts: photo, name, main subject; title and subject count revealed on hover / focus. */
+	function sp_home_experts( string $publicPath, string $style = 'grid' ): string {
+		$list = HomeData::experts( $style === 'cards' ? 4 : 6 );
+		if ( ! $list ) {
+			return '';
+		}
+		$out = '<section class="sp-experts sp-experts--' . Html::e( $style ) . '" aria-labelledby="sp-experts-h"><h2 id="sp-experts-h">' . sp_home_e( $style === 'cards' ? 'Your librarians' : 'Ask a subject expert' ) . '</h2><ul>';
+		foreach ( $list as $p ) {
+			$img  = function_exists( 'getHeadshot' ) ? (string) getHeadshot( $p['email'], 'medium', 'sp-experts__photo', false, '' ) : '';
+			if ( strpos( $img, '<img' ) === false ) { // no photo: initials
+				$ini = '';
+				foreach ( preg_split( '/\s+/u', $p['name'] ) ?: array() as $part ) {
+					$ini .= mb_strtoupper( mb_substr( $part, 0, 1 ) );
+				}
+				$img = '<span class="sp-expert__initials" aria-hidden="true">' . Html::e( mb_substr( $ini, 0, 2 ) ) . '</span>';
+			}
+			$out .= '<li class="sp-expert"><div class="sp-expert__img">' . $img . '</div><a class="sp-expert__name" href="' . Html::e( $p['url'] ) . '">' . Html::e( $p['name'] ) . '</a>'
+				. '<span class="sp-expert__subject">' . Html::e( $p['subject'] ) . '</span>'
+				. ( $p['title'] !== '' ? '<span class="sp-expert__title">' . Html::e( $p['title'] ) . '</span>' : '' ) . '</li>';
+		}
+
+		return $out . '</ul><p><a class="sp-button sp-button--secondary" href="' . Html::e( rtrim( $publicPath, '/' ) . '/staff.php?letter=Subject%20Librarians%20A-Z' ) . '">' . sp_home_e( 'See all experts' ) . '</a></p></section>';
+	}
+
+	/** All public guides grouped by first letter, with a client-side filter. */
+	function sp_home_az( string $publicPath ): string {
+		$by = array();
+		foreach ( HomeData::guideTypes() as $t ) {
+			foreach ( HomeData::guides( $t['type'] ) as $g ) {
+				$g['type'] = $t['type'];
+				$l         = mb_strtoupper( mb_substr( $g['title'], 0, 1 ) );
+				$l         = preg_match( '/^[A-Z]$/u', $l ) ? $l : '#';
+				$by[ $l ][] = $g;
+			}
+		}
+		ksort( $by );
+		$out = '<section class="sp-az" aria-labelledby="sp-az-h" id="guides"><h2 id="sp-az-h">' . sp_home_e( 'Guides A–Z' ) . '</h2>'
+		     . '<div class="sp-az__filter" hidden><label for="sp-az-filter">' . sp_home_e( 'Filter guides' ) . '</label><input type="search" id="sp-az-filter" data-sp-filter="#sp-az-groups" autocomplete="off"><span class="sp-az__count" role="status" aria-live="polite"></span></div>'
+		     . '<nav class="sp-az__letters" aria-label="' . sp_home_e( 'Jump to letter' ) . '"><ul>';
+		foreach ( array_merge( range( 'A', 'Z' ), array( '#' ) ) as $l ) {
+			$out .= isset( $by[ $l ] ) ? '<li><a href="#sp-az-' . ( $l === '#' ? 'num' : $l ) . '">' . $l . '</a></li>' : '<li><span aria-hidden="true">' . $l . '</span></li>';
+		}
+		$out .= '</ul></nav><div class="sp-az__groups" id="sp-az-groups">';
+		foreach ( $by as $l => $guides ) {
+			$out .= '<section class="sp-az__group" id="sp-az-' . ( $l === '#' ? 'num' : Html::e( $l ) ) . '" aria-label="' . Html::e( $l ) . '"><h3>' . Html::e( $l ) . '</h3><ul class="sp-guide-list">';
+			foreach ( $guides as $g ) {
+				$item = sp_home_guide_item( $g );
+				$out .= preg_replace( '/<\/li>$/', ' <span class="sp-tag">' . Html::e( sp_lt( $g['type'] ) ) . '</span></li>', $item, 1 );
+			}
+			$out .= '</ul></section>';
+		}
+
+		return $out . '</div></section>';
+	}
+
+	/** Render the homepage body for $layout ("standard" is handled by index.php itself). */
+	function sp_render_home( string $layout, string $publicPath ): string {
+		$w    = sp_home_widgets( $publicPath ); // introduction and upcoming events (Institution Settings)
+		$name = sp_site_name();
+		switch ( $layout ) {
+			case 'tabs-sidebar':
+				return '<div class="sp-home sp-home--tabs-sidebar"><div class="sp-home-hero">' . sp_home_search( $publicPath, 'sp-home-q', 'Find a guide, database or FAQ' ) . '</div>' . $w
+					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_type_tabs( 'pills' ) . '</div>'
+					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'New and updated' ) . '">' . sp_home_new_resources( $publicPath, 'sp-home-box--dark' ) . sp_home_newest_guides() . '</aside></div></div>';
+
+			case 'tabs-tips':
+				return '<div class="sp-home sp-home--tabs-tips"><div class="sp-letterhead">' . sp_home_search( $publicPath, 'sp-home-q', 'Search research guides' ) . '</div>' . $w
+					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_type_tabs( 'tabs' ) . '</div>'
+					. '<aside class="sp-home__aside sp-tips" aria-label="' . sp_home_e( 'Tips' ) . '">' . sp_home_new_resources( $publicPath ) . sp_home_newest_guides() . sp_home_popular() . '</aside></div></div>';
+
+			case 'browse-experts':
+				return '<div class="sp-home sp-home--browse-experts">' . sp_home_search( $publicPath, 'sp-home-q', 'Search guides and databases', false, 'sp-home-search--inline' ) . $w
+					. sp_home_type_tabs( 'pills', 'list', 'Browse by' ) . sp_home_experts( $publicPath, 'grid' )
+					. '<div class="sp-home__row">' . sp_home_new_resources( $publicPath ) . sp_home_newest_guides() . '</div></div>';
+
+			case 'feature':
+				return '<div class="sp-home sp-home--feature"><div class="sp-feature-band"><p class="sp-feature-band__title">' . sp_home_e( 'Find guides, databases and answers' ) . '</p>' . sp_home_search( $publicPath, 'sp-home-q', 'Search guides, databases and FAQs' )
+					. '<p class="sp-feature-band__links"><a href="' . Html::e( rtrim( $publicPath, '/' ) . '/search.php' ) . '">' . sp_home_e( 'Advanced search' ) . '</a></p></div>' . $w
+					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_type_tabs( 'pills' ) . '</div><aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">'
+					. sp_home_popular( 'sp-home-box--light' ) . sp_home_new_resources( $publicPath, 'sp-home-box--light' ) . '</aside></div>' . sp_home_experts( $publicPath, 'cards' ) . '</div>';
+
+			case 'dashboard':
+				$stats = '<ul class="sp-dash-stats">';
+				foreach ( HomeData::guideTypes() as $t ) {
+					$top    = array_slice( HomeData::guides( $t['type'] ), 0, 3 );
+					$stats .= '<li class="sp-card sp-dash-stat"><a class="sp-dash-stat__n" href="#sp-guides-' . Html::e( $t['key'] ) . '" data-sp-tab-link="sp-tab-' . Html::e( $t['key'] ) . '"><span class="sp-dash-stat__count">' . (int) $t['count'] . '</span> <span>' . Html::e( sprintf( sp_lt( '%s guides' ), sp_lt( $t['type'] ) ) ) . '</span></a><ul>';
+					foreach ( $top as $g ) {
+						$stats .= '<li><a href="' . Html::e( $g['url'] ) . '">' . Html::e( $g['title'] ) . '</a></li>';
+					}
+					$stats .= '</ul></li>';
+				}
+				$stats  .= '</ul>';
+				$updated = array();
+				foreach ( HomeData::recentlyUpdated( 6 ) as $g ) {
+					$updated[] = array( $g['title'], $g['url'], substr( $g['updated'], 0, 10 ) );
+				}
+
+				return '<div class="sp-home sp-home--dashboard"><div class="sp-card sp-dash-welcome">' . sp_home_search( $publicPath, 'sp-home-q', 'Search everything' ) . '</div>' . $stats
+					. '<div class="sp-home__grid">' . sp_home_box( 'Recently updated guides', $updated ) . '<div>' . $w . sp_home_new_resources( $publicPath ) . '</div></div>' . sp_home_type_tabs( 'tabs' ) . '</div>';
+
+			case 'cards':
+				return '<div class="sp-home sp-home--cards"><div class="sp-search-hero"><p class="sp-search-hero__title">' . sp_home_e( 'What are you researching?' ) . '</p>' . sp_home_search( $publicPath, 'sp-home-q', 'Search', true ) . '</div>' . $w
+					. sp_home_type_tabs( 'pills', 'cards', 'Browse guides' ) . '<div class="sp-home__row">' . sp_home_new_resources( $publicPath ) . sp_home_popular() . '</div></div>';
+
+			case 'az-index':
+				return '<div class="sp-home sp-home--az-index">' . $w . sp_home_az( $publicPath ) . '<div class="sp-home__row">' . sp_home_new_resources( $publicPath ) . sp_home_newest_guides() . '</div></div>';
+
+			case 'bento':
+				$base  = rtrim( $publicPath, '/' ) . '/';
+				$types = '<ul class="sp-bento-types">';
+				foreach ( HomeData::guideTypes() as $t ) {
+					$types .= '<li><a href="#sp-guides-' . Html::e( $t['key'] ) . '" data-sp-tab-link="sp-tab-' . Html::e( $t['key'] ) . '">' . Html::e( sp_lt( $t['type'] ) ) . ' <span class="sp-count">' . (int) $t['count'] . '</span></a></li>';
+				}
+				$types .= '</ul>';
+				$contact = '';
+				$s       = Settings::all();
+				if ( $s['institution.contact_email'] !== '' ) {
+					$contact .= '<p><a href="mailto:' . Html::e( $s['institution.contact_email'] ) . '">' . Html::e( $s['institution.contact_email'] ) . '</a></p>';
+				}
+				if ( $s['institution.phone'] !== '' ) {
+					$contact .= '<p>' . Html::e( $s['institution.phone'] ) . '</p>';
+				}
+
+				return '<div class="sp-home sp-home--bento"><div class="sp-bento">'
+					. '<div class="sp-bento__tile sp-bento__tile--search">' . sp_home_search( $publicPath, 'sp-home-q', 'Find resources' ) . '</div>'
+					. '<section class="sp-bento__tile sp-bento__tile--ask" aria-labelledby="sp-bt-ask"><h2 id="sp-bt-ask">' . sp_home_e( 'Ask a librarian' ) . '</h2>' . $contact . '<p><a class="sp-button" href="' . Html::e( $base . 'talkback.php' ) . '">' . sp_home_e( 'Ask a question' ) . '</a></p></section>'
+					. '<section class="sp-bento__tile sp-bento__tile--faq" aria-labelledby="sp-bt-faq"><h2 id="sp-bt-faq">' . sp_home_e( 'Quick answers' ) . '</h2><p><a href="' . Html::e( $base . 'faq.php' ) . '">' . sp_home_e( 'Browse the FAQs' ) . '</a></p><p><a href="' . Html::e( $base . 'events.php' ) . '">' . sp_home_e( 'Workshops and events' ) . '</a></p></section>'
+					. '<div class="sp-bento__tile sp-bento__tile--wide">' . sp_home_popular() . '</div>'
+					. '<div class="sp-bento__tile">' . sp_home_new_resources( $publicPath, '', 4 ) . '</div>'
+					. '<div class="sp-bento__tile">' . sp_home_newest_guides() . '</div>'
+					. '<section class="sp-bento__tile sp-bento__tile--wide" aria-labelledby="sp-bt-types"><h2 id="sp-bt-types">' . sp_home_e( 'Guide types' ) . '</h2>' . $types . '</section>'
+					. '</div>' . $w . sp_home_type_tabs( 'pills' ) . '</div>';
+		}
+
+		return '';
+	}
+}

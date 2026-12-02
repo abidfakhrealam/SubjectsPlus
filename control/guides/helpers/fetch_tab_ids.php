@@ -14,6 +14,8 @@ use SubjectsPlus\Control\Querier;
 use SubjectsPlus\Control\Guide\TabData;
 
 header('Content-Type: application/json');
+// only people who may edit this guide (4.8; it answered for any guide)
+\SubjectsPlus\Control\Guide\GuideAccess::requireGuide( (int) ( $_GET['subject_id'] ?? 0 ), true );
 
 
 $db = new Querier;

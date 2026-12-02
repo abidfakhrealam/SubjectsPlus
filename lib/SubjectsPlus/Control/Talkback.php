@@ -106,8 +106,6 @@ class Talkback {
   public function outputForm($wintype="") {
 
     global $wysiwyg_desc;
-    global $CKPath;
-    global $CKBasePath;
     global $IconPath;
     global $guide_types;
     global $all_tbtags;
@@ -137,27 +135,17 @@ class Talkback {
       <div class=\"pluslet_body\">
 
 <label for=\"question\">" . _("Question") . "</label>
-<textarea name=\"question\" rows=\"4\" cols=\"50\" class=\"required_field\">" . stripslashes((string) $this->_question) . "</textarea>
+<textarea name=\"question\" id=\"question\" rows=\"4\" cols=\"50\" class=\"required_field\">" . stripslashes((string) $this->_question) . "</textarea>
 
-<label for=\"a_from\">" . _("Question By") . "</label>
-<input type=\"text\" name=\"q_from\" size=\"20\" class=\"required_field\" value=\"" . $this->_q_from . "\">
+<label for=\"q_from\">" . _("Question By") . "</label>
+<input type=\"text\" name=\"q_from\" id=\"q_from\" size=\"20\" class=\"required_field\" value=\"" . $this->_q_from . "\">
 
 <label for=\"answer\">" . _("Answer") . "</label>";
 
     if ($wysiwyg_desc == 1) {
-    	include($CKPath);
-    	global $BaseURL;
-
-    	$oCKeditor = new CKEditor($CKBasePath);
-    	$oCKeditor->timestamp = time();
-    	$config['toolbar'] = 'SubsPlus_Narrow';// Default shows a much larger set of toolbar options
-    	$config['height'] = '200';
-    	$config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-    	echo $oCKeditor->editor('answer', $this->_answer, $config);
-		echo "<br />";
+      echo \SubjectsPlus\Core\Editor::render('answer', (string) $this->_answer, 'full', array('label' => _("Answer"), 'height' => 200));
     } else {
-      echo "<textarea name=\"answer\" rows=\"3\" cols=\"70\">" . stripslashes((string) $this->_answer) . "</textarea>";
+      echo "<textarea name=\"answer\" id=\"answer\" rows=\"3\" cols=\"70\">" . htmlspecialchars(stripslashes((string) $this->_answer), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</textarea>";
     }
 
 /////////////////////
@@ -186,16 +174,16 @@ class Talkback {
 // Is Live
 ////////////////////
 
-    $is_live = "<label=\"display\"></label>
-<input name=\"display\" type=\"radio\" value=\"1\"";
+    $is_live = "<fieldset class=\"sp-radio-group\"><legend>" . _("Show on the public page?") . "</legend>
+<label><input name=\"display\" type=\"radio\" value=\"1\"";
     if ($this->_display == 1) {
       $is_live .= " checked=\"checked\"";
     }
-    $is_live .= " /> " . _("Yes") . " &nbsp;&nbsp;&nbsp; <input name=\"display\" type=\"radio\" value=\"0\"";
+    $is_live .= " /> " . _("Yes") . "</label> &nbsp;&nbsp;&nbsp; <label><input name=\"display\" type=\"radio\" value=\"0\"";
     if ($this->_display == 0) {
       $is_live .= " checked=\"checked\"";
     }
-    $is_live .= " /> " . _("No") . "
+    $is_live .= " /> " . _("No") . "</label></fieldset>
 <br class=\"clear-both\" /><br />";
 
 /////////////////////
@@ -271,7 +259,7 @@ $last_mod = _("Last modified: ") . lastModded("talkback", $this->_talkback_id);
     // if a) it's not a new record, and  b) we're an admin or c) we are listed as a librarian for this guide, show delete button
     if ($this->_talkback_id != "") {
       if (isset($_SESSION["admin"]) && $_SESSION["admin"] == "1") {
-        echo "<input type=\"submit\" name=\"delete_record\" class=\"button pure-button delete_button  pure-button-warning\" value=\"" . _("Delete Forever!") . "\" />";
+        echo "<input type=\"submit\" name=\"delete_record\" class=\"button pure-button delete_button  pure-button-warning\" value=\"" . _("Move to Recycle Bin") . "\" />";
       } 
 
     }
@@ -301,16 +289,18 @@ makePluslet(_("Topic Tags (relevant topics)"), $cat_tags, "no_overflow");
     // Delete the records from talkback table
     $q = "DELETE FROM talkback WHERE talkback_id = '" . $this->_talkback_id . "'";
 
+    $recycled = \SubjectsPlus\Core\RecycleSnapshot::capture('talkback', (int) $this->_talkback_id, strip_tags(html_entity_decode((string) $this->_question, ENT_QUOTES, 'UTF-8')));
     $delete_result = $db->exec($q);
+    \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
 
     //$this->_debug = "<p>Del query: $q";
 
     if (isset($delete_result)) {
       // message
       if (isset($_GET["wintype"]) && $_GET["wintype"] == "pop") {
-        $this->_message = _("Thy will be done.  Offending Talkback deleted.  Close window to continue.");
+        $this->_message = ($recycled ? _("TalkBack comment moved to the Recycle Bin (Admin → Recycle Bin).  Close window to continue.") : _("TalkBack comment deleted.  Close window to continue."));
       } else {
-        $this->_message = _("Thy will be done.  Offending Talkback deleted.");
+        $this->_message = ($recycled ? _("TalkBack comment moved to the Recycle Bin (Admin → Recycle Bin).") : _("TalkBack comment deleted."));
       }
 
       // /////////////////////

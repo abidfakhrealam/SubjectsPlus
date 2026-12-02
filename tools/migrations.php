@@ -13,9 +13,22 @@ if ( PHP_SAPI !== 'cli' && isset( $_SERVER['SCRIPT_FILENAME'] ) && realpath( $_S
 	exit;
 }
 
+require_once __DIR__ . '/lib/schema-tools.php';
+
 function sp_migrations() {
 	/** Ordered list of migrations: id => [description, list of SQL statements] */
 	$migrations = array(
+
+		// SP-DB-001 / SP-DB-002: sites upgraded from upstream SubjectsPlus 4.0 – 4.5 lack columns that
+		// 4.6 added (record_status, dbbysub_active, staff_guide_order, course_code …). The later
+		// migrations failed on 4.0 ("Unknown column record_status") and silently left 4.1 – 4.4 sites
+		// without columns the code reads. This step adds what is missing and widens the 4.6 BIGINT
+		// keys, always with NOT NULL (MySQL 8 error 1171 otherwise). Computed from the live schema,
+		// so it does nothing on sites that already have the 4.6 layout.
+		'2026_09_30_upstream_4x_schema_alignment' => array(
+			'Bring databases from upstream SubjectsPlus 4.0 – 4.5 to the 4.6 layout (missing columns, BIGINT keys)',
+			array( 'sp_migration_upstream_alignment' ),
+		),
 	
 		'2026_10_01_login_attempt' => array(
 			'Table for login throttling (failed-login lockout)',
@@ -341,8 +354,254 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 			),
 		),
+
+		'2026_11_20_platform_core' => array(
+			'4.8 platform: institution/theme settings, plugin registry',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_setting` (
+					`setting_key` VARCHAR(100) NOT NULL,
+					`setting_value` MEDIUMTEXT NULL,
+					`updated_by` INT NULL DEFAULT NULL,
+					`updated_at` DATETIME NOT NULL,
+					PRIMARY KEY (`setting_key`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+				"CREATE TABLE IF NOT EXISTS `sp_plugin` (
+					`slug` VARCHAR(64) NOT NULL,
+					`version` VARCHAR(32) NOT NULL,
+					`enabled` TINYINT(1) NOT NULL DEFAULT 0,
+					`checksum` CHAR(64) NOT NULL DEFAULT '',
+					`settings` MEDIUMTEXT NULL,
+					`enabled_by` INT NULL DEFAULT NULL,
+					`enabled_at` DATETIME NULL DEFAULT NULL,
+					`updated_at` DATETIME NOT NULL,
+					PRIMARY KEY (`slug`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+
+		'2026_11_21_events_recycle_bin' => array(
+			'Events (categories, locations, recurrence, scheduling, cancellation) and the recycle bin',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_event_category` (
+					`category_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`name` VARCHAR(100) NOT NULL,
+					`slug` VARCHAR(110) NOT NULL,
+					PRIMARY KEY (`category_id`),
+					UNIQUE KEY `uq_event_category_slug` (`slug`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+				"CREATE TABLE IF NOT EXISTS `sp_event` (
+					`event_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`title` VARCHAR(200) NOT NULL,
+					`slug` VARCHAR(220) NOT NULL,
+					`summary` VARCHAR(500) NOT NULL DEFAULT '',
+					`description` MEDIUMTEXT NULL,
+					`category_id` INT UNSIGNED NULL DEFAULT NULL,
+					`starts_at` DATETIME NOT NULL,
+					`ends_at` DATETIME NULL DEFAULT NULL,
+					`all_day` TINYINT(1) NOT NULL DEFAULT 0,
+					`location_type` VARCHAR(10) NOT NULL DEFAULT 'physical',
+					`location_name` VARCHAR(200) NOT NULL DEFAULT '',
+					`location_address` VARCHAR(500) NOT NULL DEFAULT '',
+					`online_url` VARCHAR(1000) NOT NULL DEFAULT '',
+					`registration_url` VARCHAR(1000) NOT NULL DEFAULT '',
+					`speakers` VARCHAR(1000) NOT NULL DEFAULT '',
+					`capacity` INT UNSIGNED NULL DEFAULT NULL,
+					`status` VARCHAR(10) NOT NULL DEFAULT 'draft',
+					`publish_at` DATETIME NULL DEFAULT NULL,
+					`recurrence` VARCHAR(10) NOT NULL DEFAULT 'none',
+					`recurrence_until` DATE NULL DEFAULT NULL,
+					`cancellation_note` VARCHAR(500) NOT NULL DEFAULT '',
+					`created_by` INT NULL DEFAULT NULL,
+					`updated_by` INT NULL DEFAULT NULL,
+					`created_at` DATETIME NOT NULL,
+					`updated_at` DATETIME NOT NULL,
+					`deleted_at` DATETIME NULL DEFAULT NULL,
+					`deleted_by` INT NULL DEFAULT NULL,
+					PRIMARY KEY (`event_id`),
+					UNIQUE KEY `uq_event_slug` (`slug`),
+					KEY `idx_event_public` (`deleted_at`, `status`, `starts_at`),
+					KEY `idx_event_category` (`category_id`),
+					CONSTRAINT `fk_event_category` FOREIGN KEY (`category_id`) REFERENCES `sp_event_category` (`category_id`) ON DELETE SET NULL
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+
+		'2026_11_22_neutral_defaults' => array(
+			'Neutral defaults: custom money fields no longer default to one currency',
+			array( "ALTER TABLE `record_field` ALTER `currency` SET DEFAULT ''" ),
+		),
+		'2026_11_23_recycle_snapshots' => array(
+			'Recycle bin for guides, records, FAQs, videos and TalkBack (deleted items are kept as snapshots)',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_recycle_item` (
+					`item_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`type` VARCHAR(30) NOT NULL,
+					`object_id` INT NOT NULL,
+					`title` VARCHAR(255) NOT NULL DEFAULT '',
+					`summary` VARCHAR(255) NOT NULL DEFAULT '',
+					`snapshot` LONGTEXT NOT NULL,
+					`deleted_at` DATETIME NOT NULL,
+					`deleted_by` INT NULL DEFAULT NULL,
+					PRIMARY KEY (`item_id`),
+					KEY `idx_recycle_type_object` (`type`, `object_id`),
+					KEY `idx_recycle_deleted_at` (`deleted_at`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+		'2026_11_24_guide_versions' => array(
+			'Version history of guide content (tabs, sections, boxes)',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_guide_version` (
+					`version_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`subject_id` INT NOT NULL,
+					`created_at` DATETIME NOT NULL,
+					`staff_id` INT NULL DEFAULT NULL,
+					`note` VARCHAR(255) NOT NULL DEFAULT '',
+					`summary` VARCHAR(255) NOT NULL DEFAULT '',
+					`content_hash` CHAR(64) NOT NULL,
+					`snapshot` LONGTEXT NOT NULL,
+					PRIMARY KEY (`version_id`),
+					KEY `idx_guide_version_subject` (`subject_id`, `version_id`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
 	);
 	return $migrations;
+}
+
+/**
+ * Expand a migration's steps into SQL: plain strings are used as they are; a step that names a
+ * function (sp_migration_*) is called with the connection and returns the statements needed for
+ * this particular database (an empty list when nothing is needed).
+ */
+function sp_migrate_expand( PDO $pdo, array $steps ) {
+	$out = array();
+	foreach ( $steps as $step ) {
+		if ( is_string( $step ) && strncmp( $step, 'sp_migration_', 13 ) === 0 && function_exists( $step ) ) {
+			foreach ( (array) call_user_func( $step, $pdo ) as $sql ) {
+				$out[] = $sql;
+			}
+		} else {
+			$out[] = $step;
+		}
+	}
+
+	return $out;
+}
+
+/** Live column facts: lower(table) => column => [type, nullable, extra]. */
+function sp_migrate_columns( PDO $pdo ) {
+	$out = array();
+	foreach ( $pdo->query( "SELECT LOWER(table_name), column_name, LOWER(column_type), is_nullable, LOWER(extra)
+		FROM information_schema.columns WHERE table_schema = DATABASE()" )->fetchAll( PDO::FETCH_NUM ) as $r ) {
+		$out[ $r[0] ][ $r[1] ] = array( 'type' => $r[2], 'nullable' => $r[3] === 'YES', 'extra' => $r[4] );
+	}
+
+	return $out;
+}
+
+/** Statements that bring an upstream 4.0 – 4.5 schema to the 4.6 layout (see the migration above). */
+function sp_migration_upstream_alignment( PDO $pdo ) {
+	$cols = sp_migrate_columns( $pdo );
+	$sql  = array();
+	$add  = array(
+		// table => column => definition (4.6 installer)
+		'title'         => array( 'internal_notes' => 'MEDIUMTEXT NULL DEFAULT NULL' ),
+		'rank'          => array( 'dbbysub_active' => "TINYINT(1) NULL DEFAULT '1'" ),
+		'location'      => array( 'record_status' => 'VARCHAR(255) NULL DEFAULT NULL', 'trial_start' => 'DATE NULL DEFAULT NULL', 'trial_end' => 'DATE NULL DEFAULT NULL' ),
+		'subject'       => array( 'course_code' => 'VARCHAR(45) NULL DEFAULT NULL', 'instructor' => 'VARCHAR(255) NULL DEFAULT NULL' ),
+		'staff_subject' => array( 'staff_guide_order' => "INT(11) NULL DEFAULT '0'" ),
+		'stats'         => array( 'link_title' => 'VARCHAR(200) NULL DEFAULT NULL', 'in_tab' => 'VARCHAR(200) NULL DEFAULT NULL', 'in_pluslet' => 'VARCHAR(200) NULL DEFAULT NULL' ),
+	);
+	foreach ( $add as $table => $columns ) {
+		if ( ! isset( $cols[ $table ] ) ) {
+			continue;
+		}
+		$parts = array();
+		foreach ( $columns as $c => $def ) {
+			if ( ! isset( $cols[ $table ][ $c ] ) ) {
+				$parts[] = "ADD COLUMN `$c` $def";
+			}
+		}
+		if ( $parts ) {
+			$sql[] = "ALTER TABLE `$table` " . implode( ', ', $parts );
+		}
+	}
+	if ( isset( $cols['location']['location'] ) && strpos( $cols['location']['location']['type'], 'varchar' ) === 0 ) {
+		$sql[] = 'ALTER TABLE `location` MODIFY `location` TEXT NULL DEFAULT NULL';
+	}
+	// 4.6 widened these keys to BIGINT. Every definition keeps NOT NULL: they are primary-key
+	// (or foreign-key) columns. Foreign keys between them are checked again once all are widened.
+	$widen = array(
+		'pluslet'            => array( 'pluslet_id' => 'BIGINT(20) NOT NULL AUTO_INCREMENT' ),
+		'tab'                => array( 'tab_id' => 'BIGINT(20) NOT NULL AUTO_INCREMENT' ),
+		'section'            => array( 'section_id' => 'BIGINT(20) NOT NULL AUTO_INCREMENT', 'tab_id' => 'BIGINT(20) NOT NULL' ),
+		'pluslet_section'    => array( 'pluslet_id' => "BIGINT(20) NOT NULL DEFAULT '0'", 'section_id' => 'BIGINT(20) NOT NULL' ),
+		'collection_subject' => array( 'subject_id' => 'BIGINT(20) NOT NULL' ),
+	);
+	$widenSql = array();
+	foreach ( $widen as $table => $columns ) {
+		$parts = array();
+		foreach ( $columns as $c => $def ) {
+			if ( isset( $cols[ $table ][ $c ] ) && strpos( $cols[ $table ][ $c ]['type'], 'bigint' ) !== 0 ) {
+				$parts[] = "MODIFY `$c` $def";
+			}
+		}
+		if ( $parts ) {
+			$widenSql[] = "ALTER TABLE `$table` " . implode( ', ', $parts );
+		}
+	}
+	if ( isset( $cols['collection_subject']['sort'] ) && $cols['collection_subject']['sort']['nullable'] === false ) {
+		$sql[] = "ALTER TABLE `collection_subject` MODIFY `sort` INT(11) NULL DEFAULT '0'";
+	}
+	// MySQL (3780) and MariaDB (1833) refuse to change the type of a column used in a foreign key,
+	// even with foreign_key_checks off. Drop the foreign keys that involve a widened column, widen,
+	// then add the foreign keys back. The keys SubjectsPlus itself defines are restored from the
+	// definitions below whenever they are missing, so a run that stopped half-way is repaired by the
+	// next run; any other foreign key found on these columns is restored from its live definition.
+	$pinned = array(
+		'fk_section_tab'   => array( 'section', 'tab_id', 'tab', 'tab_id', 'CASCADE', 'CASCADE' ),
+		'fk_pt_section_id' => array( 'pluslet_section', 'section_id', 'section', 'section_id', 'CASCADE', 'CASCADE' ),
+	);
+	$liveFks = array();
+	foreach ( $pdo->query( "SELECT k.constraint_name, LOWER(k.table_name), k.column_name, LOWER(k.referenced_table_name), k.referenced_column_name,
+			r.delete_rule, r.update_rule
+		FROM information_schema.key_column_usage k
+		JOIN information_schema.referential_constraints r ON r.constraint_schema = k.constraint_schema AND r.constraint_name = k.constraint_name
+		WHERE k.table_schema = DATABASE() AND k.referenced_table_name IS NOT NULL" )->fetchAll( PDO::FETCH_NUM ) as $r ) {
+		$liveFks[ $r[0] ] = array( $r[1], $r[2], $r[3], $r[4], $r[5], $r[6] );
+	}
+	if ( $widenSql ) {
+		$touched = array();
+		foreach ( $widen as $table => $columns ) {
+			foreach ( $columns as $c => $def ) {
+				$touched[ "$table.$c" ] = true;
+			}
+		}
+		$dropped = array();
+		foreach ( $liveFks as $name => $fk ) {
+			if ( isset( $touched[ $fk[0] . '.' . $fk[1] ] ) || isset( $touched[ $fk[2] . '.' . $fk[3] ] ) ) {
+				$sql[]            = "ALTER TABLE `{$fk[0]}` DROP FOREIGN KEY `$name`";
+				$dropped[ $name ] = $fk;
+			}
+		}
+		foreach ( $widenSql as $w ) {
+			$sql[] = $w;
+		}
+		foreach ( $dropped as $name => $fk ) {
+			if ( ! isset( $pinned[ $name ] ) ) {
+				$sql[] = "ALTER TABLE `{$fk[0]}` ADD CONSTRAINT `$name` FOREIGN KEY (`{$fk[1]}`) REFERENCES `{$fk[2]}` (`{$fk[3]}`) ON DELETE {$fk[4]} ON UPDATE {$fk[5]}";
+			}
+		}
+	}
+	foreach ( $pinned as $name => $fk ) {
+		$missing = ! isset( $liveFks[ $name ] ) || ( $widenSql && isset( $dropped[ $name ] ) );
+		if ( $missing && isset( $cols[ $fk[0] ][ $fk[1] ], $cols[ $fk[2] ][ $fk[3] ] ) ) {
+			$sql[] = "ALTER TABLE `{$fk[0]}` ADD CONSTRAINT `$name` FOREIGN KEY (`{$fk[1]}`) REFERENCES `{$fk[2]}` (`{$fk[3]}`) ON DELETE {$fk[4]} ON UPDATE {$fk[5]}";
+		}
+	}
+
+	return $sql;
 }
 
 /** Opens a PDO connection from the values in config.php (exceptions on). */
@@ -402,7 +661,17 @@ function sp_migrate_apply( PDO $pdo, $log ) {
 		call_user_func( $log, "Applying $id: {$m[0]} ..." );
 		// MySQL DDL auto-commits, so each statement is applied individually; the migration
 		// is only recorded once all of its statements have succeeded.
-		foreach ( $m[1] as $sql ) {
+		$statements = sp_migrate_expand( $pdo, $m[1] );
+		if ( function_exists( 'sp_schema_nullable_pk_problems' ) ) {
+			$pkProblems = sp_schema_nullable_pk_problems( $pdo, $statements );
+			if ( $pkProblems ) {
+				foreach ( $pkProblems as $p ) {
+					call_user_func( $log, "  REFUSED: $p" );
+				}
+				throw new RuntimeException( "Migration $id would make a primary-key column nullable; nothing was changed." );
+			}
+		}
+		foreach ( $statements as $sql ) {
 			try {
 				$pdo->exec( $sql );
 			} catch ( PDOException $e ) {

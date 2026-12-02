@@ -130,8 +130,6 @@ class FAQ {
   public function outputForm($wintype="") {
 
     global $wysiwyg_desc;
-    global $CKPath;
-    global $CKBasePath;
     global $IconPath;
     global $PublicPath;
     global $guide_types;
@@ -159,29 +157,19 @@ class FAQ {
       <div class=\"pluslet_body\">
 
 <label for=\"question\">" . _("Question") . "</label>
-<textarea name=\"question\" rows=\"4\" cols=\"50\" class=\"required_field\">" . stripslashes((string) $this->_question) . "</textarea>
+<textarea name=\"question\" id=\"question\" rows=\"4\" cols=\"50\" class=\"required_field\">" . stripslashes((string) $this->_question) . "</textarea>
 
 <label for=\"answer\">" . _("Answer") . "</label>";
 
     if ($wysiwyg_desc == 1) {
-	   	include ($CKPath);
-	   	global $BaseURL;
-
-    	// Create and output object
-    	$oCKeditor = new CKEditor($CKBasePath);
-    	$oCKeditor->timestamp = time();
-    	$config['toolbar'] = 'SubsPlus_Narrow';// Default shows a much larger set of toolbar options
-    	$config['filebrowserUploadUrl'] = $BaseURL . "ckeditor/php/uploader.php";
-
-    	echo $oCKeditor->editor('answer', $this->_answer, $config);
-
+      echo \SubjectsPlus\Core\Editor::render('answer', (string) $this->_answer, 'full', array('label' => _("Answer"), 'height' => 260));
     } else {
-      echo "<textarea name=\"answer\" rows=\"4\" cols=\"70\">" . stripslashes((string) $this->_answer) . "</textarea>";
+      echo "<textarea name=\"answer\" id=\"answer\" rows=\"4\" cols=\"70\">" . htmlspecialchars(stripslashes((string) $this->_answer), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</textarea>";
     }
 
     echo "
 <label for=\"keywords\">" . _("Keywords (comma separated please)") . "</label>
-<input type=\"text\" name=\"keywords\"  size=\"40\" value=\"" . $this->_keywords . "\" />
+<input type=\"text\" name=\"keywords\" id=\"keywords\" size=\"40\" value=\"" . $this->_keywords . "\" />
 </div>
 </div>
 </div>
@@ -202,7 +190,7 @@ $last_mod = _("Last modified: ") . lastModded("faq", $this->_faq_id);
     // if a) it's not a new record, and  b) we're an admin or c) we are listed as a librarian for this guide, show delete button
     if ($this->_faq_id != "") {
       if (isset($_SESSION["admin"]) && $_SESSION["admin"] == "1") {
-        echo "<input type=\"submit\" name=\"delete_record\" class=\"button pure-button pure-button-warning delete-button\" value=\"" . _("Delete Forever!") . "\" />";
+        echo "<input type=\"submit\" name=\"delete_record\" class=\"button pure-button pure-button-warning delete-button\" value=\"" . _("Move to Recycle Bin") . "\" />";
       } else {
         echo "<input type=\"submit\" name=\"recommend_delete\" class=\"button pure-button pure-button-warning\" value=\"" . _("Recommend Delete") . "\" />";
       }
@@ -271,7 +259,7 @@ $last_mod = _("Last modified: ") . lastModded("faq", $this->_faq_id);
       </div>
       <div class=\"pluslet_body\">
 
-        <select name=\"subject_id[]\"><option value=\"\">-- " . _("Select") . " --</option>
+        <select name=\"subject_id[]\" aria-label=\"" . sp_h(_("Add a subject")) . "\"><option value=\"\">-- " . _("Select") . " --</option>
             $subject_string
         </select>
 	     <div id=\"subject_list\">$subject_list</div> <!-- subjects inserted here -->
@@ -285,7 +273,7 @@ $last_mod = _("Last modified: ") . lastModded("faq", $this->_faq_id);
       </div>
       <div class=\"pluslet_body\">
 
-        <select name=\"collection_id[]\"><option value=\"\">-- " . _("Select") . " --</option>
+        <select name=\"collection_id[]\" aria-label=\"" . sp_h(_("Add a collection")) . "\"><option value=\"\">-- " . _("Select") . " --</option>
             $collection_string
         </select>
         <div id=\"collection_list\">$collection_list</div> <!-- subjects inserted here -->
@@ -344,11 +332,13 @@ $last_mod = _("Last modified: ") . lastModded("faq", $this->_faq_id);
     // Delete the records from faq and linked tables
     $q = "DELETE FROM faq WHERE faq_id = '" . $this->_faq_id . "'";
     
+    $recycled = \SubjectsPlus\Core\RecycleSnapshot::capture('faq', (int) $this->_faq_id, strip_tags(html_entity_decode((string) $this->_question, ENT_QUOTES, 'UTF-8')));
     $delete_result = $db->exec($q);
+    \SubjectsPlus\Core\RecycleSnapshot::confirm($recycled);
 
     $this->_debug = "<p>Del query: $q";
 
-    if (count($delete_result) != 0) {
+    if ($delete_result !== false && $delete_result !== null) {
 
     } else {
       // message
@@ -357,9 +347,9 @@ $last_mod = _("Last modified: ") . lastModded("faq", $this->_faq_id);
     }
 
       if (isset($_GET["wintype"]) && $_GET["wintype"] == "pop") {
-        $this->_message = _("Thy will be done.  Offending FAQ deleted.  Close window to continue.");
+        $this->_message = ($recycled ? _("FAQ moved to the Recycle Bin (Admin → Recycle Bin).  Close window to continue.") : _("FAQ deleted.  Close window to continue."));
       } else {
-        $this->_message = _("Thy will be done.  Offending FAQ deleted.");
+        $this->_message = ($recycled ? _("FAQ moved to the Recycle Bin (Admin → Recycle Bin).") : _("FAQ deleted."));
       }
 
       // /////////////////////

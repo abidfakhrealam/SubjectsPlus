@@ -81,7 +81,7 @@ class Pluslet_TOC extends Pluslet {
         $this->_pluslet_bonus_classes = "type-toc ";
         $this->_pluslet_id_field = "pluslet-" . $this->_pluslet_id;
         $this->_pluslet_name_field = "";
-        $this->_title = "<input type=\"text\" class=\"\" id=\"pluslet-update-title-$this->_current_id\" value=\"$this->_title\" size=\"$title_input_size\" />";
+        $this->_title = "<input type=\"text\" class=\"\" aria-label=\"" . sp__("Box title") . "\" id=\"pluslet-update-title-$this->_current_id\" value=\"$this->_title\" size=\"$title_input_size\" />";
         $this_instance = "pluslet-update-body-$this->_pluslet_id";
       } else {
         $new_id = rand(10000, 100000);

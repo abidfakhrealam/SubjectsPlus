@@ -645,12 +645,12 @@ if ( ! is_writable( $lstrConfigFilePath ) ) {
 
 		"upload_whitelist" => array(
 			_( "List of accepted uploads' file extentions" ),
-			_( "This option contains the coma-separated list of accepted file extensions for file uploads via CKEditor." ),
+			_( "Comma-separated list of the file extensions staff may upload with the editor." ),
 			"array",
 			"core-tech",
 			"large",
 			"",
-			_( "If a file isn't in this list, it should not be uploaded.  File uploads only occur via the admin backend, using CKEditor, but this is to stop a user from doing something, uh, foolish." )
+			_( "Files with other extensions are refused. Uploads happen only in the staff area, through the editor's file button. Web page and script types (html, php, svg, js …) are always refused." )
 		),
 
 		"proxyURL" => array(
@@ -742,16 +742,6 @@ if ( ! is_writable( $lstrConfigFilePath ) ) {
             "",
             ""
         ),
-
-		"CKBasePath" => array(
-			_( "Base Path for CKEditor" ),
-			_( "Path to CKEditor files appended to base URL" ),
-			"string",
-			"core-tech",
-			"medium",
-			"",
-			_( "CKEditor is used to generate the WYSIWYG data entry boxes.  It is bundled with SubjectsPlus under the sp/ root folder.  If you move CKEditor to another location, you will need to change this path." )
-		),
 
 		"syndetics_client_code" => array(
 			_( "Syndetics Client Code" ),

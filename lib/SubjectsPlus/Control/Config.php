@@ -535,7 +535,7 @@ class Config {
 
 					//append to auto generated options in order to discourage changing important
 					//configurations
-					if ( in_array( $lstrKey, array( 'BaseURL', 'CKBasePath' ) ) ) {
+					if ( in_array( $lstrKey, array( 'BaseURL' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
 										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
 						break;
@@ -1220,7 +1220,7 @@ class Config {
 
 					//append to auto generated options in order to discourage changing important
 					//configurations
-					if ( in_array( $lstrKey, array( 'BaseURL', 'CKBasePath' ) ) ) {
+					if ( in_array( $lstrKey, array( 'BaseURL' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
 										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
 						break;
@@ -1644,7 +1644,6 @@ class Config {
 
 			if ( $lstrItem == 'control' ) {
 				$this->lobjConfigValues['BaseURL']    = urldecode( 'http://' . $_SERVER['HTTP_HOST'] . implode( '/', $lobjSplit ) . '/' );
-				$this->lobjConfigValues['CKBasePath'] = urldecode( implode( '/', $lobjSplit ) . '/' . 'ckeditor' . '/' );
 				$this->lobjConfigValues['all_tbtags'] = array( 'main' => '' );
 				break;
 			}

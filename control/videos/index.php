@@ -13,6 +13,8 @@ $subcat = "video";
 $page_title = "Video Admin";
 
 include("../includes/header.php");
+print '<div class="sp-page sp-section-page">' . sp_section_head( sp__( 'Videos' ), sp__( 'Videos' ), sp__( 'Tutorials and recordings shown on the public video page and in guides.' ), array( array( sp__( 'Find & ingest' ), 'ingest.php', true ), array( sp__( 'Add by hand' ), 'video.php' ) ) ); // 4.8: page head and layout
+
 
 try {
   } catch (Exception $e) {
@@ -55,7 +57,7 @@ if ($vidArray) {
     $last_revised_line = lastModded("video", $value[0]);
 
         if ($value[7] != "1") {
-            $activity = " <span style=\"color: #666;\">* " . _("unpublished") . "</span>";
+            $activity = " <span class=\"sp-meta\">* " . _("unpublished") . "</span>";
             
         } else {
           $activity = "";
@@ -115,6 +117,7 @@ print "</div>"; // close pure-u-1-3
 print "</div>"; // close pure-g
 
 
+print '</div>'; // .sp-section-page
 include("../includes/footer.php");
 ?>
 

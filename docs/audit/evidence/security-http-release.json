@@ -1,0 +1,734 @@
+[
+ {
+  "id": "SEC-PATH",
+  "name": "control/includes/config.php not served",
+  "pass": true,
+  "detail": "HTTP 404"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "control/includes/config-default.php not served",
+  "pass": true,
+  "detail": "HTTP 404"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "lib/SubjectsPlus/Control/Querier.php not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "tools/migrate.php not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "composer.json not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "composer.lock not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": ".git/HEAD not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "assets/records/ not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "docs/AUDIT-REPORT.md not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "tests/security/http_security_test.py not served",
+  "pass": true,
+  "detail": "HTTP 404"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "control/includes/.installed not served",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-006",
+  "name": "fragment control/guides/flyouts/find_boxes.php not directly reachable",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-006",
+  "name": "fragment subjects/includes/header.php not directly reachable",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-006",
+  "name": "fragment subjects/themes/splux/guide.php not directly reachable",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-006",
+  "name": "fragment subjects/views/talkback/public.php not directly reachable",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-006",
+  "name": "fragment control/guides/sp-bb-special-codes/views/partials/course-code-list.php not directly reachable",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-AUTHN",
+  "name": "control/index.php needs a session",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHN",
+  "name": "control/admin/user.php needs a session",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHN",
+  "name": "control/admin/audit_log.php needs a session",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHN",
+  "name": "control/guides/manage.php needs a session",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHN",
+  "name": "control/records/index.php needs a session",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHN",
+  "name": "control/admin/upgrade.php needs a session",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHN",
+  "name": "control/guides/helpers/guide_bits.php needs a session",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-HDR",
+  "name": "X-Content-Type-Options nosniff",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SEC-HDR",
+  "name": "frame-ancestors / X-Frame-Options set",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SEC-HDR",
+  "name": "Referrer-Policy set",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SEC-SESS",
+  "name": "session cookie HttpOnly",
+  "pass": true,
+  "detail": "PHPSESSID=fd8ktcmlg2uat77n4cv34gc07t; path=/; HttpOnly; SameSite=Lax"
+ },
+ {
+  "id": "SEC-SESS",
+  "name": "session cookie SameSite",
+  "pass": true,
+  "detail": "PHPSESSID=fd8ktcmlg2uat77n4cv34gc07t; path=/; HttpOnly; SameSite=Lax"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/search.php searchterm=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/databases.php letter=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/databases.php type=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/guide.php subject=",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/staff.php letter=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/faq.php page=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/video.php tag=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/talkback.php t=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/databases.php letter=bysub&subject_id=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/record.php id=",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/index.php type=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/collection.php d=",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS search POST",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-SQLI",
+  "name": "SQL probe subjects/databases.php?letter=A'%20OR%201=1--%20",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-SQLI",
+  "name": "SQL probe subjects/databases.php?letter=bysub&subject_id=1'",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-SQLI",
+  "name": "SQL probe subjects/guide.php?subject=x'%20UNION%20SELECT%201--%20",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-SQLI",
+  "name": "SQL probe subjects/staff_details.php?name=a'or'1'='1",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-SQLI",
+  "name": "SQL probe subjects/faq.php?faq_id=1%20OR%201=1",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-SQLI",
+  "name": "SQL probe subjects/search.php?searchterm=%27%22%5C",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-REDIR",
+  "name": "login does not redirect off-site",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SETUP",
+  "name": "staff (records-only) sign-in",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SP-SEC-001",
+  "name": "path traversal delete refused",
+  "pass": true,
+  "detail": "HTTP 403 That file cannot be deleted."
+ },
+ {
+  "id": "SP-SEC-001",
+  "name": "other staff member's file delete refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-001",
+  "name": "traversal in file name refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-002",
+  "name": "file manager does not list folders outside assets/users",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SP-SEC-004",
+  "name": "POST without Origin/Referer/Sec-Fetch-Site and without token refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-CSRF",
+  "name": "cross-site Fetch-Metadata POST refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-CSRF",
+  "name": "foreign Origin POST refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SP-SEC-005",
+  "name": "link report mail only for editors of the guide",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/user.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/audit_log.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/edit-config.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/health.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/database_updates.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/upgrade.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/api_clients.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/theme_manager.php",
+  "pass": true,
+  "detail": "HTTP 404"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/institution.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff refused control/admin/plugins.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "records-only staff cannot grant themselves admin",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-IDOR",
+  "name": "non-editor cannot save someone else's guide",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/events.php",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/events.php",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/events.php",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/event.php",
+  "pass": true,
+  "detail": "HTTP 302"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "reflected XSS subjects/theme-css.php",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-SQLI",
+  "name": "events search SQL probe",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "theme stylesheet ignores unknown theme names",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "plugins/university-of-miami/plugin.php not executable/readable as code",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "plugins/university-of-miami/plugin.json not executable/readable as code",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "plugins/university-of-miami/lib/Helpers/SearchBox.php not executable/readable as code",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-PATH",
+  "name": "assets/themes/base/theme.json not executable/readable as code",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "staff without \"events\" cannot manage events",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "staff without \"events\" cannot create events (POST)",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-AUTHZ",
+  "name": "recycle bin hides items the user may not manage",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-CSRF",
+  "name": "cross-origin event creation refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-CSRF",
+  "name": "event creation without token refused",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "stored XSS in event description removed",
+  "pass": true,
+  "detail": "stored script reached the page"
+ },
+ {
+  "id": "SEC-XSS",
+  "name": "stored XSS in footer text removed",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "CKEditor is gone (no ckeditor/ files served)",
+  "pass": true,
+  "detail": "HTTP 404"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "old CKEditor upload script is gone",
+  "pass": true,
+  "detail": "HTTP 404"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses anonymous users",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses GET",
+  "pass": true,
+  "detail": "HTTP 405"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses a missing CSRF token",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses cross-origin requests",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses shell.php",
+  "pass": true,
+  "detail": "HTTP 415 {\"error\":\"This type of file is not accepted. Allowed: jpg, png, gif, jpeg, doc, "
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses shell.php.txt",
+  "pass": true,
+  "detail": "HTTP 415 {\"error\":\"This type of file is not accepted. Allowed: jpg, png, gif, jpeg, doc, "
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses page.html",
+  "pass": true,
+  "detail": "HTTP 415 {\"error\":\"This type of file is not accepted. Allowed: jpg, png, gif, jpeg, doc, "
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses pic.svg",
+  "pass": true,
+  "detail": "HTTP 415 {\"error\":\"This type of file is not accepted. Allowed: jpg, png, gif, jpeg, doc, "
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses .htaccess",
+  "pass": true,
+  "detail": "HTTP 415 {\"error\":\"This type of file is not accepted. Allowed: jpg, png, gif, jpeg, doc, "
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload refuses fake.jpg",
+  "pass": true,
+  "detail": "HTTP 415 {\"error\":\"The file content does not match its name.\"}"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor image upload checks the content, not the name",
+  "pass": true,
+  "detail": "HTTP 415"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "editor upload stays in the user folder (no path traversal)",
+  "pass": true,
+  "detail": "HTTP 201 /assets/users/_admin/evil.txt"
+ },
+ {
+  "id": "SEC-EDITOR",
+  "name": "uploaded files are served as inert static files",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-RECYCLE",
+  "name": "deleted FAQ goes to the recycle bin",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-RECYCLE",
+  "name": "other staff do not see the item",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SEC-RECYCLE",
+  "name": "other staff cannot restore it (POST)",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-RECYCLE",
+  "name": "other staff cannot purge it (POST)",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-RECYCLE",
+  "name": "restore without token / cross-site refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-RECYCLE",
+  "name": "the administrator can restore it",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-HISTORY",
+  "name": "the guide editor can open the history",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "id": "SEC-HISTORY",
+  "name": "restore without token / cross-site refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-HISTORY",
+  "name": "other staff cannot open the history (403)",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-HISTORY",
+  "name": "other staff cannot restore a version (POST, valid token)",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-HISTORY",
+  "name": "other staff cannot read a compare view",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-GUIDE-IDS",
+  "name": "other staff cannot list the ids of a guide (fetch_tab_ids.php)",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-GUIDE-IDS",
+  "name": "other staff cannot list the ids of a guide (fetch_section_ids_by_subject_id.php)",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-GUIDE-IDS",
+  "name": "the guide editor still gets the tab ids",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-BG",
+  "name": "background endpoint: GET refused",
+  "pass": true,
+  "detail": "HTTP 405"
+ },
+ {
+  "id": "SEC-BG",
+  "name": "background endpoint: only listed backgrounds",
+  "pass": true,
+  "detail": "HTTP 400"
+ },
+ {
+  "id": "SEC-BG",
+  "name": "background endpoint: cross-site refused",
+  "pass": true,
+  "detail": "HTTP 403"
+ },
+ {
+  "id": "SEC-BG",
+  "name": "background endpoint: same-site change accepted (JSON)",
+  "pass": true,
+  "detail": "HTTP 200"
+ },
+ {
+  "id": "SEC-STATS",
+  "name": "guide statistics: tracked values are escaped",
+  "pass": true,
+  "detail": "switched off"
+ },
+ {
+  "id": "SEC-THROTTLE",
+  "name": "repeated failed sign-ins are throttled",
+  "pass": true,
+  "detail": ""
+ }
+]

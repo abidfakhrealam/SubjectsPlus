@@ -58,9 +58,10 @@ if (isset($_POST["delete_record"]) || isset($_GET["delete_record"])) {
     if ($ok_record_id != "") {
         // do the delete
         $record = new Record($ok_record_id, "delete");
-        $record->deleteRecord();
-        // remove files uploaded to this record's custom fields
-        if (RecordSettings::ready()) {
+        $deleted = $record->deleteRecord();
+        // remove files uploaded to this record's custom fields (when the record went to the
+        // recycle bin, its files went with it and this folder no longer exists)
+        if ($deleted && RecordSettings::ready()) {
             $cf_dir = RecordFields::storageDir((int) $ok_record_id);
             foreach (is_dir($cf_dir) ? glob($cf_dir . DIRECTORY_SEPARATOR . '*') : array() as $cf_file) {
                 @unlink($cf_file);
@@ -534,7 +535,7 @@ print "</div>"; // close #maincontent
             return result;
 
         }
-        //http://ezproxy.ithaca.edu:2048/login?url=http://search.epnet.com/login.aspx?authtype=ip,uid&profile=ehost&defaultdb=mth
+        //https://ezproxy.library.example.org/login?url=http://search.epnet.com/login.aspx?authtype=ip,uid&profile=ehost&defaultdb=mth
 
         function isProxy(s) {
 		<?php

@@ -1,0 +1,15 @@
+/* Build 8: additive admin interface layer; original forms and routes remain intact. */
+#controlpage { --sp-admin-line:#dbe3ec; --sp-admin-surface:#fff; --sp-admin-muted:#526174; }
+#controlpage main, #controlpage .container, #controlpage .container-fluid { max-width: 1500px; }
+#controlpage .panel, #controlpage .card, #controlpage .well { border:1px solid var(--sp-admin-line); border-radius:12px; background:var(--sp-admin-surface); box-shadow:0 2px 12px rgba(15,23,42,.045); }
+#controlpage .panel-heading, #controlpage .card-header { font-weight:700; border-bottom:1px solid var(--sp-admin-line); }
+#controlpage table { width:100%; }
+#controlpage th { text-align:left; font-weight:700; }
+#controlpage th, #controlpage td { padding:.65rem .75rem; border-bottom:1px solid var(--sp-admin-line); }
+#controlpage input:not([type=checkbox]):not([type=radio]), #controlpage select, #controlpage textarea { max-width:100%; border-radius:6px; }
+#controlpage :is(button, a, input, select, textarea):focus-visible { outline:3px solid #147bc1; outline-offset:3px; }
+#controlpage .sp-admin-banner { padding:1rem 1.25rem; border-radius:12px; margin:1rem 0; background:var(--sp-admin-surface); border:1px solid var(--sp-admin-line); }
+#controlpage .sp-admin-banner h1 { margin:0 0 .35rem; font-size:clamp(1.4rem,2.5vw,2rem); }
+#controlpage .sp-admin-banner p { margin:0; color:var(--sp-admin-muted); }
+@media(max-width:760px){#controlpage .table-responsive{overflow-x:auto} #controlpage .panel,#controlpage .card{margin-bottom:1rem} #controlpage th,#controlpage td{padding:.5rem} }
+@media(prefers-reduced-motion:reduce){#controlpage *,#controlpage *::before,#controlpage *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

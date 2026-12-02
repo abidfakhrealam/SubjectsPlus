@@ -198,6 +198,8 @@ if ( $step === 'site' && isset( $_POST['next'] ) ) {
 		'fname'       => mb_substr( spi_v( 'fname' ), 0, 60 ),
 		'lname'       => mb_substr( spi_v( 'lname' ), 0, 60 ),
 		'email'       => strtolower( spi_v( 'email' ) ),
+		'timezone'    => in_array( spi_v( 'timezone', date_default_timezone_get() ), \DateTimeZone::listIdentifiers(), true ) ? spi_v( 'timezone', date_default_timezone_get() ) : 'UTC',
+		'theme'       => \SubjectsPlus\Core\ThemeManager::exists( spi_v( 'theme', 'modern-academic' ) ) ? spi_v( 'theme', 'modern-academic' ) : 'modern-academic',
 	);
 	$S['form'] = array_merge( $S['form'] ?? array(), $site, array( 'base_url' => spi_v( 'base_url' ) ) );
 	$pw        = (string) ( $_POST['password'] ?? '' );
@@ -302,6 +304,19 @@ if ( $step === 'install' && isset( $_POST['install'] ) && empty( $errors ) ) {
 			$log[] = 'Tables created.';
 			$n     = sp_migrate_apply( sp_migrate_connect( $db['host'], $db['user'], $db['pass'], $db['name'], $db['port'] ), function () {} );
 			$log[] = "$n database update(s) applied.";
+			// institution identity and appearance (Admin → Institution Settings / Themes)
+			list( $spi_settings, $spi_bad ) = \SubjectsPlus\Core\Settings::validate( array(
+				'institution.name'          => $site['institution'],
+				'institution.library_name'  => $site['site_name'],
+				'institution.contact_email' => $site['email'],
+				'institution.timezone'      => $site['timezone'] ?? 'UTC',
+				'theme.active'              => $site['theme'] ?? 'modern-academic',
+			) );
+			$spi_st = $pdo->prepare( 'INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES (?, ?, 1, NOW()) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)' );
+			foreach ( $spi_settings as $k => $v ) {
+				$spi_st->execute( array( $k, json_encode( $v, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ) );
+			}
+			$log[] = 'Institution settings saved (' . count( $spi_settings ) . ').';
 
 			$pdo->prepare( "UPDATE staff SET email = ?, fname = ?, lname = ?, password = ?, title = 'Administrator', active = 1 WHERE staff_id = 1" )
 			    ->execute( array( $site['email'], $site['fname'], $site['lname'], $site['password_hash'] ) );
@@ -327,11 +342,9 @@ if ( $step === 'install' && isset( $_POST['install'] ) && empty( $errors ) ) {
 			@copy( Environment::root() . '/assets/images/headshot.jpg', $folder . '/headshot_large.jpg' );
 		}
 
-		$path   = (string) parse_url( $site['base_url'], PHP_URL_PATH );
 		$domain = substr( strrchr( $site['email'], '@' ), 0 );
 		$values = array(
 			'BaseURL'                  => $site['base_url'],
-			'CKBasePath'               => $path . 'ckeditor/',
 			'resource_name'            => $site['site_name'],
 			'institution_name'         => $site['institution'],
 			'administrator'            => trim( $site['fname'] . ' ' . $site['lname'] ),
@@ -557,6 +570,11 @@ document.querySelectorAll('input[name=mode]').forEach(function(e){e.addEventList
 <div class="row">
  <div><?php echo spi_field( 'site_name', 'Name of the site', spi_v( 'site_name', 'Research Guides' ) ); ?></div>
  <div><?php echo spi_field( 'institution', 'Library / institution', spi_v( 'institution', 'University Library' ) ); ?></div>
+</div>
+<?php $spi_tz = spi_v( 'timezone', date_default_timezone_get() ); $spi_th = spi_v( 'theme', 'modern-academic' ); ?>
+<div class="row">
+ <div><label for="f-timezone">Time zone</label><select id="f-timezone" name="timezone"><?php foreach ( \DateTimeZone::listIdentifiers() as $z ) { echo '<option' . ( $z === $spi_tz ? ' selected' : '' ) . '>' . sp_h( $z ) . '</option>'; } ?></select></div>
+ <div><label for="f-theme">Theme</label><select id="f-theme" name="theme"><?php foreach ( \SubjectsPlus\Core\ThemeManager::choosable() as $k => $m ) { echo '<option value="' . sp_h( $k ) . '"' . ( $k === $spi_th ? ' selected' : '' ) . '>' . sp_h( $m['name'] ) . '</option>'; } ?></select><small>You can change it later in Admin → Themes.</small></div>
 </div>
 <h2>Administrator account</h2>
 <div class="row">
