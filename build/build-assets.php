@@ -30,7 +30,7 @@ foreach ( array( 'css.php' => 20000, 'js_vendor.php' => 100000 ) as $bundle => $
 
 // every JavaScript file the pages load directly must exist
 $refs = array();
-foreach ( array( 'control/includes/functions.php', 'control/setup-config.php', 'control/guides/guide.php', 'subjects/includes/header.php' ) as $f ) {
+foreach ( array( 'control/includes/functions.php', 'control/installer/index.php', 'control/guides/guide.php', 'assets/themes/base/pages/includes/header.php' ) as $f ) {
 	preg_match_all( '#(?:\$AssetPath|\$AssetURL)[^"\']*["\']\s*\.\s*["\']([A-Za-z0-9_./-]+\.(?:js|css))#', file_get_contents( "$root/$f" ), $m1 );
 	preg_match_all( '#\$Asset(?:Path|URL)\s*\??>?\s*(?:;\s*\?>)?([A-Za-z0-9_./-]+\.(?:js|css))#', file_get_contents( "$root/$f" ), $m2 );
 	foreach ( array_merge( $m1[1], $m2[1] ) as $r ) {
