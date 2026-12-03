@@ -906,22 +906,38 @@ function sp_purifier() {
 }
 
 /**
- * HTML written by staff (guide boxes, FAQ answers, record descriptions, bios, video notes).
- * With $sp_sanitize_staff_html = TRUE, HTML saved by staff who are not administrators is cleaned
- * with HTMLPurifier: formatting, headings, lists, tables, images, links and YouTube/Vimeo/Kaltura/
- * Panopto/Google iframes stay; scripts, event handlers, forms, objects and javascript: links go.
- * Administrators, and every save when the setting is off (the default), keep the HTML as written.
+ * HTML written by staff (guide boxes, FAQ answers, record descriptions, bios, video notes) is cleaned with
+ * HTMLPurifier when $sp_sanitize_staff_html says so: formatting, headings, lists, tables, images, links and
+ * YouTube/Vimeo/Kaltura/Panopto/Google iframes stay; scripts, event handlers, forms, objects and javascript:
+ * links go.
+ *   FALSE (default)  nobody's HTML is cleaned
+ *   TRUE             everyone's except administrators and people with the "raw_html" permission
+ *   'all' (4.8.5)    everyone's except people with the "raw_html" permission, administrators included
+ * Give "raw_html" (Admin → Users) only to the few people who must paste scripts or forms into guides.
  */
 function sp_sanitize_staff_html( $html ) {
 	$html = (string) $html;
-	if ( empty( $GLOBALS['sp_sanitize_staff_html'] ) || trim( $html ) === '' ) {
-		return $html;
-	}
-	if ( ! empty( $_SESSION['admin'] ) && (int) $_SESSION['admin'] === 1 ) {
+	if ( ! sp_staff_html_is_cleaned() || trim( $html ) === '' ) {
 		return $html;
 	}
 
 	return sp_staff_purifier()->purify( $html );
+}
+
+/** Is the HTML that the signed-in staff member saves cleaned? (see sp_sanitize_staff_html) */
+function sp_staff_html_is_cleaned(): bool {
+	$mode = $GLOBALS['sp_sanitize_staff_html'] ?? false;
+	if ( empty( $mode ) ) {
+		return false;
+	}
+	if ( ! empty( $_SESSION['raw_html'] ) && (int) $_SESSION['raw_html'] === 1 ) {
+		return false;
+	}
+	if ( $mode !== 'all' && ! empty( $_SESSION['admin'] ) && (int) $_SESSION['admin'] === 1 ) {
+		return false;
+	}
+
+	return true;
 }
 
 function sp_staff_purifier() {

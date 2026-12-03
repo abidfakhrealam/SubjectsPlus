@@ -27,7 +27,7 @@ $all_vtags = array( "collections", "instruction", "events", "exhibit", "services
 
 // These are the tags that denote permissions for a staff member.  They
 // will be used in a pipe-delimited list in the ptags field of the staff table.
-$all_ptags = array("talkback", "faq", "records", "eresource_mgr", "approver", "videos", "admin", "librarian", "supervisor", "view_map", "allguides", "events");
+$all_ptags = array("talkback", "faq", "records", "eresource_mgr", "approver", "videos", "admin", "librarian", "supervisor", "view_map", "allguides", "events", "raw_html");
 
 // These are the tags associated with TalkBack entries.  Used in a pipe-delimited
 // list in the tbtags field of the talkback table. They can be
@@ -511,10 +511,11 @@ $sp_session_idle_minutes = 60;
 // Staff pages require the session's CSRF token on every request that changes data (FALSE: Origin/Referer checks only)
 $sp_csrf_tokens = TRUE;
 
-// Clean HTML that staff who are not administrators save in guide boxes, FAQ answers, record
-// descriptions, bios and video notes (scripts, event handlers and forms are removed; formatting,
-// tables, images, links and YouTube/Vimeo iframes stay). Off by default because it changes what
-// some staff can embed; turn on if not every staff account is fully trusted.
+// Clean HTML that staff save in guide boxes, FAQ answers, record descriptions, bios and video notes
+// (scripts, event handlers and forms are removed; formatting, tables, images, links and YouTube/Vimeo
+// iframes stay). FALSE: off (the default, because it changes what some staff can embed). TRUE: for
+// everyone except administrators. 'all' (4.8.5): administrators too. Either way, people given the
+// "raw_html" permission in Admin → Users keep their HTML as written.
 $sp_sanitize_staff_html = FALSE;
 
 // Staff can reset a forgotten password by email (control/password-reset.php); needs a mail server ($email_host)

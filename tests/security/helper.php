@@ -85,9 +85,9 @@ switch ( $cmd ) {
 		echo "ok\n";
 		break;
 
-	case 'sanitize':
-		$GLOBALS['sp_sanitize_staff_html'] = true;
-		$_SESSION                          = array( 'admin' => (int) ( $argv[3] ?? 0 ) );
+	case 'sanitize': // sanitize <admin 0|1> [mode true|all] [raw_html 0|1]
+		$GLOBALS['sp_sanitize_staff_html'] = ( $argv[4] ?? 'true' ) === 'all' ? 'all' : true;
+		$_SESSION                          = array( 'admin' => (int) ( $argv[3] ?? 0 ), 'raw_html' => (int) ( $argv[5] ?? 0 ) );
 		echo scrubData( stream_get_contents( STDIN ), 'richtext' );
 		break;
 

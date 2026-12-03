@@ -237,6 +237,9 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     const asStaff = helper(['sanitize', '0'], dirty), asAdmin = helper(['sanitize', '1'], dirty);
     ok('staff HTML: scripts, handlers and unknown iframes removed for non-admins', !/script|onclick|javascript:|evil\.example/.test(asStaff) && /youtube\.com\/embed/.test(asStaff) && /<table>/.test(asStaff), asStaff.slice(0, 100));
     ok('staff HTML: administrators keep their HTML', asAdmin === dirty);
+    const adminAll = helper(['sanitize', '1', 'all'], dirty), rawAll = helper(['sanitize', '1', 'all', '1'], dirty), rawStaff = helper(['sanitize', '0', 'true', '1'], dirty);
+    ok("staff HTML 'all': administrators cleaned too, the raw_html permission keeps HTML", !/script|onclick/.test(adminAll) && rawAll === dirty && rawStaff === dirty, adminAll.slice(0, 60));
+
     // guide collections (4.8.5): drafts hidden, text escaped everywhere, admin changes need the token
     {
       const hasColl = sql("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'collection' AND column_name = 'published'") === '1';
