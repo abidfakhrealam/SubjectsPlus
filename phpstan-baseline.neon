@@ -4279,36 +4279,6 @@ parameters:
 			path: subjects/themes/base/pages/views/talkback/comment_form.php
 
 		-
-			message: '#^Variable \$this_name might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/themes/base/pages/views/talkback/comment_form.php
-
-		-
-			message: '#^Variable \$form_action might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$tb_bonus_css might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$this_comment might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
-
-		-
-			message: '#^Variable \$this_name might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
-
-		-
 			message: '#^Variable \$datetime might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1

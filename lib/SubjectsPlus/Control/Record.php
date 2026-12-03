@@ -21,6 +21,8 @@ class Record {
 	private $_description;
   private $_internal_notes; /* added v 4.1 */
 	private $_location_id;
+	/** @var int|string the record (title) id posted by the editor */
+	private $_title_id;
 	/** @var int|null the location the A–Z list links to (4.8.6); null: not in the form */
 	private $_primary_location = null;
 	private $_location;

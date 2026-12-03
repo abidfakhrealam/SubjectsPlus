@@ -13,7 +13,7 @@ $sp_e = function ( $v ) {
 		<div class="sp-talkback__feedback" role="status"><?php echo strpos( (string) $insertCommentFeedback, '<' ) === 0 ? $insertCommentFeedback : '<p class="sp-alert sp-alert--success">' . $sp_e( $insertCommentFeedback ) . '</p>'; ?></div>
 		<?php endif; ?>
 		<?php
-		if ( $form_guard === null ) {
+		if ( ( $form_guard ?? null ) === null ) { // the form is closed (Admin → Form Security)
 			echo '<section class="sp-card"><div class="sp-card__body"><p>' . $sp_e( sp__( 'The question form is not available at the moment.' ) ) . '</p></div></section>';
 		} else {
 			include 'comment_form.php';
