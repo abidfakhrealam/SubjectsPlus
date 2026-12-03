@@ -1,5 +1,71 @@
 # Changelog
 
+## 4.8.6 — 2026-12-03
+
+Spam protection for the public forms, parent and child guides shown as groups everywhere, every location of a
+database, and reworked TalkBack, FAQ, search and not-found pages. **Two database updates** (`tools/migrate.php`, or
+Admin → Database Updates): `2027_02_01_form_events` (new table `sp_form_event`) and `2027_02_02_primary_location`
+(column `title.primary_location_id`). Both are quick and delete nothing. See UPGRADE.md (section 3, items 19–22 of
+section 4).
+
+### Form security
+- **Admin → Form Security** protects TalkBack, the e-resource request form and the search problem report. Every
+  form carries a signed form token (from this site, used once, at most two hours old), a hidden trap field, a
+  minimum time to fill it in, a limit per address per hour and a limit of links. A check can be added per form:
+  a **built-in check** (the browser solves a small proof of work while the visitor types; no puzzle, no outside
+  service) or **Cloudflare Turnstile, hCaptcha or reCAPTCHA v3**, verified on the server. A form with a check refuses
+  anything that does not pass it, including a missing answer or an unreachable service.
+- **TalkBack holds doubtful questions** (many links, or sent without JavaScript) instead of mailing them: staff see
+  them under *TalkBack → Possible spam* and approve or delete them. Admin → Form Security counts refused and held
+  submissions for the last 7 days.
+- The service's secret key is stored encrypted. The Content-Security-Policy allows the chosen service only when a
+  form uses it (before, the reCAPTCHA hosts were allowed whenever it was switched on in config.php).
+- reCAPTCHA set up for TalkBack in config.php keeps working: it is read as the starting setting.
+
+### Parent and child guides
+- A guide whose parent has the same type is listed **once, inside its parent**, on every homepage, instead of a
+  second time on its own. In lists the parent's **name opens the guide** and a separate **"N guides" button** shows
+  or hides the child guides (closed by default, open without JavaScript; "Expand all" opens every group).
+- Mosaic: the index of subjects uses the button; Ledger: child guides indented under the parent; Atlas: subject
+  tiles with their child guides; card layouts (Commons, Mosaic's "All guides"): the first child guides as small
+  links, then "+N more". The index of subjects has letters to jump to.
+- **Guide pages** show "Part of" (the parent guides), "Guides in this group" (the child guides) and **Copy link**.
+  Site search shows "in Nursing" beside a child guide.
+
+### Homepages
+- **Today's hours and an announcement** under the search (*Institution Settings → Homepage*: hours, announcement,
+  link to all hours and news); nothing is shown while they are empty.
+- **Continue where you left off**: the guides this visitor opened last, kept in their browser only, with Clear.
+
+### Databases
+- **Every location of a database**: a record with several locations (a second platform, a mirror, a printed copy)
+  is listed once, with its main link, and its other locations under **Also available** with their format, call
+  number, access, note and trial. The access filter counts every location. The classic A–Z list shows each record
+  once, with "Also available:" links, and the newest and featured boxes list each record once.
+- **Main link**: the record editor chooses which location the A–Z list and `record.php?id=` open (else the first
+  location on the A–Z list).
+- **A page for each database**: `record.php?id=N&view=details` (the "Details" link): description, notes, publisher,
+  type, subjects and every location. `record.php?id=N&loc=M` opens one location; `record.php` redirects only to
+  http(s) addresses.
+
+### Public pages
+- **TalkBack** on the theme layout: the form first, answered questions as cards, an FAQ search beside them.
+- **FAQ page**: a filter narrows the questions on the page as you type. **Search results** mark the words searched
+  for. **Not-found page**: search, the main pages and the newest guides. **Back to top** on long pages.
+
+### Fixed
+- The **search problem report** did not work at all since 4.8.4 (its templates were removed with the old themes); it
+  is rebuilt on the theme layout. A request without `use_recaptcha` skipped its reCAPTCHA check, and TalkBack's
+  check was skipped by leaving out `recaptcha_response`.
+- TalkBack printed a line of PHP as text above the page, its "Ask a Librarian" link went nowhere, the form kept the
+  text after sending, and it filled in the site's own address when the visitor left theirs empty.
+- "Details" on the Databases page opened the database instead of its details.
+
+### Testing
+- The security suite (82 checks) covers the form protection (token, trap, time, replay, forged token, wrong answer,
+  rate limit, hold and approve, encrypted secret, CSP hosts, fail closed), parent and child guides on the four
+  homepages, and records with several locations.
+
 ## 4.8.5 — 2026-12-03
 
 Five themes, rebuilt Guide Collections, every public page on the theme layouts, and security, speed and testing
