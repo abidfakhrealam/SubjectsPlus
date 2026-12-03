@@ -22,7 +22,7 @@ if ( ! function_exists( 'sp_theme_page' ) ) {
 
 	/** Like sp_theme_page() but returns null instead of ending the request. */
 	function sp_theme_page_path( string $file, ?string $theme = null ): ?string {
-		if ( ! preg_match( '#^(?:includes/(?:layout/|js/)?|views/[a-z0-9_-]+/)?[a-z0-9][a-z0-9_-]*\.(?:php|js)$#', $file ) ) {
+		if ( ! preg_match( '#^(?:includes/(?:layout/|js/)?|views/[a-z0-9_-]+/)?[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:php|js)$#', $file ) ) { // names hold no slash, so no ../
 			return null;
 		}
 		$chain = array_reverse( ThemeManager::chain( $theme ?? ThemeManager::active() ) ); // active first, base last

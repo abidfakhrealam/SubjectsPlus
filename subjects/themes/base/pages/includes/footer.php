@@ -15,6 +15,6 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 </div><!-- /#wrap -->
 <script src="<?php echo htmlspecialchars( $AssetPath, ENT_QUOTES, 'UTF-8' ); ?>js/public/guide-print.js?v=<?php echo \SubjectsPlus\Core\Version::current(); ?>"></script>
 <?php sp_do_action( 'public.footer_scripts' ); ?>
-<?php include __DIR__ . '/track-outbound.php'; // usage reports ?>
+<?php include sp_theme_page( 'includes/track-outbound.php' ); // usage reports ?>
 </body>
 </html>

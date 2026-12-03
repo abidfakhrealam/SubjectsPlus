@@ -2,7 +2,7 @@
     "about": "SHA-256 of the base theme files these copies were made from. tools/theme-pages.php uses it to update copies you have not changed.",
     "base_version": "4.8.0",
     "files": {
-        "pages/includes/footer.php": "f6b3df2412f837378e32755469f4cfc2f3baa94e50dfa3dcc8ce37f8a107d421",
+        "pages/includes/footer.php": "fd256cab948efb1d2cde13dd2a72e74f1deb0e35404f69b2c52203fadf6282ab",
         "pages/includes/header.php": "b7f84385e88605395aebd1b5b80fa2d397c84783b3441a3c33bb5ea2649ab052"
     }
 }

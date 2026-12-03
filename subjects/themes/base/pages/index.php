@@ -150,7 +150,7 @@ include(theme_file("includes/header.php", $subjects_theme));
 
 // Themes with their own homepage structure (theme.json "layout": { "home": … }).
 if ( function_exists( 'sp_layout' ) && sp_layout( 'home' ) !== 'standard' && (string) ( $subjects_theme ?? '' ) === '' ) {
-	require_once __DIR__ . '/includes/layout/home.php';
+	require_once sp_theme_page( 'includes/layout/home.php' );
 	echo sp_render_home( sp_layout( 'home' ), $PublicPath );
 	include(theme_file("includes/footer.php", $subjects_theme));
 	return;

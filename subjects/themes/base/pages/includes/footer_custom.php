@@ -84,6 +84,6 @@ $('.print-img-no-tabs').click(function(){ window.print(); });
 </script>
 
 
-<?php include( __DIR__ . "/track-outbound.php" ); // usage reports ?>
+<?php include sp_theme_page( 'includes/track-outbound.php' ); // usage reports ?>
 </body>
 </html>
