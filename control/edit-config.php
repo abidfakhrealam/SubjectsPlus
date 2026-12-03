@@ -455,8 +455,8 @@ if ( ! is_writable( $lstrConfigFilePath ) ) {
 		),
 
 		"subjects_theme" => array(
-			_( "Use a theme" ),
-			_( "Use a child theme to override the default theme.  Enter the directory name that you've created under subjects/themes/" ),
+			_( "Institution code (LTI)" ),
+			_( "Only used by the Blackboard LTI views (\"med\" selects the medical-library layout). Public site themes are chosen in Admin → Themes; page overrides in subjects/themes/<name>/ ended in 4.8.3." ),
 			"string",
 			"appearance",
 			"small",

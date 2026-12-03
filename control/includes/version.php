@@ -1,3 +1,3 @@
 <?php
 //The version of SubjectsPlus
-$sp_version = '4.8.2';
+$sp_version = '4.8.3';

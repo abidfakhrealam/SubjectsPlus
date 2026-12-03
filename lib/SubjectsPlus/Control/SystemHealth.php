@@ -85,6 +85,27 @@ class SystemHealth {
 		$c[] = array( 'Installation', 'Secret salt', $shipped ? 'fail' : ( strlen( $secret ) >= 16 ? 'ok' : 'warn' ), $shipped ? 'still the published default' : ( strlen( $secret ) >= 16 ? 'set' : 'short or missing' ),
 			strlen( $secret ) >= 16 && ! $shipped ? '' : 'Set a long random $salt in config.php (or the SP_SALT environment variable); staff sign in again afterwards.' );
 
+		// ---------------------------------------------------------------- themes (moved to subjects/themes/ in 4.8.3)
+		$theme = \SubjectsPlus\Core\ThemeManager::active();
+		$old   = array_keys( \SubjectsPlus\Core\ThemeManager::inOldFolder() );
+		$c[]   = array( 'Themes', 'Active theme', 'info', $theme . ' (' . rtrim( \SubjectsPlus\Core\ThemeManager::urlPath( $theme ), '/' ) . ')', '' );
+		$c[]   = array( 'Themes', 'Themes in the old assets/themes/ folder', $old ? 'warn' : 'ok', $old ? implode( ', ', $old ) : 'none',
+			$old ? 'They still work. Move them: php tools/theme-pages.php move-old' : '' );
+		$left  = array();
+		foreach ( glob( $root . '/subjects/themes/*', GLOB_ONLYDIR ) ?: array() as $d ) {
+			if ( glob( $d . '/*.php' ) ) {
+				$left[] = basename( $d );
+			}
+		}
+		if ( $left ) {
+			$c[] = array( 'Themes', 'Old 4.7 page copies in subjects/themes/', 'warn', implode( ', ', $left ), 'Not used since 4.8.3. php tools/theme-pages.php move-old lists them; delete them.' );
+		}
+		$legacy = (string) ( $GLOBALS['subjects_theme'] ?? '' );
+		if ( $legacy !== '' && $legacy !== 'med' ) {
+			$c[] = array( 'Themes', '$subjects_theme in config.php', 'warn', $legacy,
+				'Page overrides in subjects/themes/' . $legacy . '/ are not used since 4.8.3.' . ( $legacy === 'splux' ? ' Choose the Splux theme in Admin → Themes.' : ' Make a theme instead (php tools/theme-pages.php new).' ) . ' Then set $subjects_theme = "".' );
+		}
+
 		// ---------------------------------------------------------------- scheduled tasks
 		$last = SystemState::updatedAt( 'cron.daily' );
 		$age  = $last ? ( time() - strtotime( $last ) ) / 3600 : null;

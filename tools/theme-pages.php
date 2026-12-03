@@ -3,7 +3,7 @@
  * Keep the page copies in theme folders up to date.
  *
  * Every theme carries complete copies of the public pages (pages/), of css/base.css, css/layouts.css
- * and of js/display.js, js/layouts.js, all made from assets/themes/base/. pages.lock.json records which
+ * and of js/display.js, js/layouts.js, all made from subjects/themes/base/. pages.lock.json records which
  * base version each copy was made from, so after an upgrade this tool can bring the copies you have
  * NOT changed up to date (fixes included) and list the ones you changed, for you to merge by hand.
  *
@@ -13,6 +13,9 @@
  *   php tools/theme-pages.php force <theme> <file>      replace one changed copy with the base version
  *   php tools/theme-pages.php new <slug> "<Name>" [--from=<theme>]
  *                                                       start a theme: copy a whole theme folder
+ *   php tools/theme-pages.php move-old [--dry-run]      move your own themes from assets/themes/ (before
+ *                                                       4.8.3) to subjects/themes/; list old copies of
+ *                                                       built-in themes there, which can be deleted
  *
  * Exit status: 0 = nothing out of date, 1 = something to update or merge, 2 = usage error.
  */
@@ -23,7 +26,7 @@ if ( PHP_SAPI !== 'cli' ) {
 }
 
 $root   = dirname( __DIR__ );
-$themes = $root . '/assets/themes';
+$themes = $root . '/subjects/themes'; // assets/themes before 4.8.3 (see move-old)
 $base   = $themes . '/base';
 
 /** Files every theme copies from base (relative to the theme folder). */
@@ -100,6 +103,28 @@ function sp_tp_status( string $base, string $dir ): array {
 	return $out;
 }
 
+/** Files of the 4.7 $subjects_theme page overrides still in subjects/themes/ (relative paths). */
+function sp_tp_legacy_leftovers( string $themes ): array {
+	$out = array();
+	foreach ( scandir( $themes ) ?: array() as $s ) {
+		if ( $s[0] === '.' || ! is_dir( "$themes/$s" ) ) {
+			continue;
+		}
+		if ( ! is_file( "$themes/$s/theme.json" ) ) {
+			if ( glob( "$themes/$s/*.php" ) ) {
+				$out[] = "subjects/themes/$s"; // e.g. the old custom/ folder
+			}
+			continue;
+		}
+		// a theme keeps its PHP in pages/; PHP files or views/ next to theme.json are old copies
+		foreach ( array_merge( glob( "$themes/$s/*.php" ) ?: array(), is_dir( "$themes/$s/views" ) ? array( "$themes/$s/views" ) : array() ) as $f ) {
+			$out[] = 'subjects/themes/' . $s . '/' . basename( $f );
+		}
+	}
+
+	return $out;
+}
+
 function sp_tp_copy( string $from, string $to ): void {
 	if ( ! is_dir( dirname( $to ) ) ) {
 		mkdir( dirname( $to ), 0775, true );
@@ -157,7 +182,7 @@ switch ( $cmd ) {
 				} elseif ( $s === 'current' ) {
 					$lock[ $rel ] = sp_tp_hash( "$base/$rel" );
 				} elseif ( $s === 'conflict' ) {
-					echo "$slug: MERGE BY HAND $rel  (compare with assets/themes/base/$rel, then run: theme-pages.php force $slug $rel  or keep yours)\n";
+					echo "$slug: MERGE BY HAND $rel  (compare with subjects/themes/base/$rel, then run: theme-pages.php force $slug $rel  or keep yours)\n";
 					$left++;
 				}
 			}
@@ -225,9 +250,47 @@ switch ( $cmd ) {
 			}
 		}
 		sp_tp_write_lock( "$themes/$slug", $lock );
-		echo "Created assets/themes/$slug (from $from). Edit its pages/, css/ and js/, then Admin → Themes → Preview.\n";
+		echo "Created subjects/themes/$slug (from $from). Edit its pages/, css/ and js/, then Admin → Themes → Preview.\n";
+		exit( 0 );
+
+	case 'move-old':
+		$old   = $root . '/assets/themes';
+		$moved = 0;
+		$stale = array();
+		foreach ( scandir( $old ) ?: array() as $s ) {
+			if ( $s[0] === '.' || ! is_file( "$old/$s/theme.json" ) ) {
+				continue;
+			}
+			if ( is_dir( "$themes/$s" ) ) {
+				$stale[] = $s; // a built-in theme (or one already moved): the copy in subjects/themes is used
+				continue;
+			}
+			if ( ! $safe( $s ) ) {
+				echo "skipped assets/themes/$s: the folder name is not a valid theme slug\n";
+				continue;
+			}
+			echo ( $dry ? 'would move' : 'moved' ) . " assets/themes/$s -> subjects/themes/$s\n";
+			if ( ! $dry && ! rename( "$old/$s", "$themes/$s" ) ) {
+				fwrite( STDERR, "could not move assets/themes/$s (check file permissions)\n" );
+				exit( 1 );
+			}
+			$moved++;
+		}
+		if ( $stale ) {
+			echo "\nNot used any more (the copies in subjects/themes/ are): assets/themes/" . implode( ', assets/themes/', $stale ) . "\n"
+				. "Delete them once you have checked you made no changes there you still need.\n";
+		}
+		// 4.7-style page copies left by copying 4.8.3 over an older site (not used any more)
+		$legacy = sp_tp_legacy_leftovers( $themes );
+		if ( $legacy ) {
+			echo "\nOld 4.7 page copies, not used since 4.8.3 (delete them):\n  rm -r " . implode( ' ', $legacy ) . "\n";
+		}
+		echo $moved || $stale || $legacy ? '' : "Nothing in assets/themes/.\n";
+		if ( $moved && ! $dry ) {
+			echo "\nRun: php tools/theme-pages.php status\n";
+		}
 		exit( 0 );
 }
 
-fwrite( STDERR, "Usage: php tools/theme-pages.php status|update|force|new …  (see the comment at the top of this file)\n" );
+fwrite( STDERR, "Usage: php tools/theme-pages.php status|update|force|new|move-old …  (see the comment at the top of this file)\n" );
 exit( 2 );

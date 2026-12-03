@@ -214,9 +214,8 @@ $target_blank = TRUE;
 //////////////////////
 
 /////////////////////
-// Use an override theme
-// this should correspond to a folder under subjects/theme/
-// and in this folder you put the override files
+// Only used by the Blackboard LTI views ("med" = medical-library layout). The public site theme is
+// chosen in Admin → Themes; 4.7-style page overrides in subjects/themes/<name>/ ended in 4.8.3.
 $subjects_theme = "";
 /////////////////////
 

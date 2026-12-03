@@ -25,20 +25,12 @@ if ( ! function_exists( 'sp_theme_page' ) ) {
 		if ( ! preg_match( '#^(?:includes/(?:layout/|js/)?|views/[a-z0-9_-]+/)?[a-z0-9][a-z0-9_-]*\.(?:php|js)$#', $file ) ) {
 			return null;
 		}
-		// older mechanism: config.php $subjects_theme -> subjects/themes/<name>/<page>
-		$legacy = (string) ( $GLOBALS['subjects_theme'] ?? '' );
-		if ( $theme === null && $legacy !== '' && preg_match( '/^[A-Za-z0-9_-]+$/', $legacy ) ) {
-			$p = dirname( __DIR__, 2 ) . '/subjects/themes/' . $legacy . '/' . $file;
-			if ( is_file( $p ) ) {
-				return $p;
-			}
-		}
 		$chain = array_reverse( ThemeManager::chain( $theme ?? ThemeManager::active() ) ); // active first, base last
 		if ( ! in_array( 'base', $chain, true ) ) {
 			$chain[] = 'base';
 		}
 		foreach ( $chain as $slug ) {
-			$p = ThemeManager::dir() . '/' . $slug . '/pages/' . $file;
+			$p = ThemeManager::path( $slug ) . '/pages/' . $file;
 			if ( is_file( $p ) ) {
 				return $p;
 			}

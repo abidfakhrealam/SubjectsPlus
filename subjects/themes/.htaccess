@@ -1,4 +1,9 @@
-# Server-side include fragments: never requested directly by browsers (SP-SEC-006).
-<FilesMatch "\.php$">
+# Themes (4.8.3 on; assets/themes/ before). Theme folders hold page scripts (pages/*.php) that run
+# only through subjects/<page>.php. Never execute or serve PHP, backups or the lock file from here;
+# CSS, JavaScript, images and theme.json are served as static files.
+<FilesMatch "\.(php|phtml|phar|bak|orig|swp)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(pages\.lock\.json)$">
     Require all denied
 </FilesMatch>

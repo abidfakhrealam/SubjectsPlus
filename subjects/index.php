@@ -1,7 +1,7 @@
 <?php
 /**
  * Public page "index.php". The page itself (logic and HTML) is in the active theme:
- * assets/themes/<theme>/pages/index.php (see control/includes/theme-pages.php).
+ * subjects/themes/<theme>/pages/index.php (see control/includes/theme-pages.php).
  */
 require_once __DIR__ . '/../control/includes/theme-pages.php';
 require sp_theme_page( 'index.php' );

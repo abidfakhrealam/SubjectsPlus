@@ -1,12 +1,12 @@
 # Theme developer guide
 
-A theme is a self-contained folder in `assets/themes/<slug>/`: its manifest, its own copies of every
+A theme is a self-contained folder in `subjects/themes/<slug>/` (`assets/themes/<slug>/` before 4.8.3): its manifest, its own copies of every
 public page, and its own CSS, JavaScript and images. It is picked up automatically and appears in
 *Admin → Themes*. Core updates never overwrite folders that the release does not ship, so a local
 theme survives upgrades.
 
 ```
-assets/themes/my-library/
+subjects/themes/my-library/
   theme.json           manifest (required)
   pages/               the public pages of this theme: logic and HTML (complete copies)
     index.php          homepage            guide.php        guides
@@ -25,20 +25,25 @@ assets/themes/my-library/
 **How a page is served.** `subjects/databases.php` is a three-line router: it loads SubjectsPlus and
 runs `pages/databases.php` of the active theme (then of the theme it extends, then of `base`). Page
 fragments asked for with `theme_file()` (`includes/header.php`, `views/talkback/…`) come from the
-same theme. The older `$subjects_theme` override in `config.php` (`subjects/themes/<name>/`) is
-still honoured first. Every PHP file in a theme starts with
+same theme. (The 4.7-style page overrides named by `$subjects_theme` in `config.php` ended in
+4.8.3; the Splux look is now the `splux` theme.) Every PHP file in a theme starts with
 `if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; }` and the web server refuses
-`.php` under `assets/themes/` (`assets/themes/.htaccess`, `docs/server/nginx-subjectsplus.conf`).
+`.php` under `subjects/themes/` (`subjects/themes/.htaccess`, `docs/server/nginx-subjectsplus.conf`).
 Keep both when you add files.
 
 **Changing one page.** Edit that file in your theme's `pages/` (for example `pages/databases.php`),
 and its styling in `css/theme.css` (every page has `<body class="sp-public sp-page-databases">`). A
 theme's pages are full copies, so you can change markup and logic freely — but you also own them.
 
+**Themes from before 4.8.3.** Themes used to live in `assets/themes/`. A theme of your own that is
+still there keeps working (it is read after `subjects/themes/`), and `php tools/theme-pages.php
+move-old` moves it to `subjects/themes/<slug>/`; the same command lists old copies of the built-in
+themes in `assets/themes/`, which are no longer used and can be deleted.
+
 **Starting a theme.** `php tools/theme-pages.php new my-library "My Library" --from=modern-academic`
 copies a whole theme folder (pages, CSS, JS, images) under a new name.
 
-**After an upgrade.** Fixes reach `assets/themes/base/` and the built-in themes. Your theme keeps its
+**After an upgrade.** Fixes reach `subjects/themes/base/` and the built-in themes. Your theme keeps its
 copies, so run:
 
 ```
@@ -48,7 +53,7 @@ php tools/theme-pages.php force my-library pages/guide.php   # take the base ver
 ```
 
 Files you changed and that also changed in base are listed as *merge by hand*: compare your file with
-`assets/themes/base/<same path>` and apply the change. Security fixes in pages only reach your theme
+`subjects/themes/base/<same path>` and apply the change. Security fixes in pages only reach your theme
 this way — check `status` after every upgrade.
 
 ## theme.json
@@ -83,7 +88,7 @@ this way — check `status` after every upgrade.
   stacks, shadows or `calc()`. Values containing `url(`, `;`, `{`, `}`, `<`, `>`, `@`, `\` or comments
   are rejected and the theme is not listed (see the web server error log).
 
-The full token list with defaults is in `assets/themes/base/theme.json` (colours for page, surfaces,
+The full token list with defaults is in `subjects/themes/base/theme.json` (colours for page, surfaces,
 text, links, focus, header, navigation, footer, status colours; type families and size; radius;
 shadows; spacing; container width; link decoration).
 
@@ -135,7 +140,7 @@ fill the utility / split headers and a footer column. Interactive parts follow t
 disclosure patterns and work without JavaScript (every list is then visible).
 
 Institution themes that should not ship with the core live in `contrib/institution-themes/<slug>/`
-(excluded from release archives); install one by copying the folder to `assets/themes/<slug>/`.
+(excluded from release archives); install one by copying the folder to `subjects/themes/<slug>/`.
 
 *Admin → Themes → Import* takes settings (JSON) only, never files: a theme with pages is installed by
 copying its folder on the server.

@@ -85,14 +85,15 @@ if ( ! function_exists( 'sp_boot' ) ) {
 	function sp_theme_head( string $assetPath, string $area = 'public' ): string {
 		$theme  = ThemeManager::active();
 		$assets = rtrim( $assetPath, '/' ) . '/';
+		$site   = sp_base_url(); // theme files are under subjects/themes/ (ThemeManager::urlPath())
 		$ver    = ThemeManager::version( $theme );
 		$out    = '';
 		foreach ( ThemeManager::stylesheets( $theme ) as $css ) {
-			$out .= '<link rel="stylesheet" href="' . Html::e( $assets . $css . '?v=' . \SubjectsPlus\Core\Version::current() ) . '">' . "\n";
+			$out .= '<link rel="stylesheet" href="' . Html::e( $site . $css . '?v=' . \SubjectsPlus\Core\Version::current() ) . '">' . "\n";
 		}
 		if ( $area === 'admin' ) {
-			$out .= '<link rel="stylesheet" href="' . Html::e( $assets . 'themes/base/admin.css?v=' . \SubjectsPlus\Core\Version::current() ) . '">' . "\n";
-			$out .= '<link rel="stylesheet" href="' . Html::e( $assets . 'themes/base/admin-legacy-dark.css?v=' . \SubjectsPlus\Core\Version::current() ) . '">' . "\n";
+			$out .= '<link rel="stylesheet" href="' . Html::e( $site . ThemeManager::urlPath( 'base' ) . 'admin.css?v=' . \SubjectsPlus\Core\Version::current() ) . '">' . "\n";
+			$out .= '<link rel="stylesheet" href="' . Html::e( $site . ThemeManager::urlPath( 'base' ) . 'admin-legacy-dark.css?v=' . \SubjectsPlus\Core\Version::current() ) . '">' . "\n";
 		}
 		$out .= '<link rel="stylesheet" href="' . Html::e( sp_base_url() . 'subjects/theme-css.php?t=' . rawurlencode( $theme ) . '&v=' . $ver ) . '">' . "\n";
 		$fav  = (string) Settings::get( 'brand.favicon_url', '' );
@@ -102,12 +103,12 @@ if ( ! function_exists( 'sp_boot' ) ) {
 		$out .= '<meta name="theme-color" content="' . Html::e( ThemeManager::effectiveTokens( $theme )['--sp-color-header-bg'] ?? '#1f4e79' ) . '">' . "\n";
 		$v = \SubjectsPlus\Core\Version::current();
 		if ( $area === 'public' && ( ThemeManager::scripts( $theme ) || ThemeManager::headScripts( $theme ) ) ) {
-			// the theme's own copies (assets/themes/<theme>/js/): head scripts run before the page is drawn
+			// the theme's own copies (subjects/themes/<theme>/js/): head scripts run before the page is drawn
 			foreach ( ThemeManager::headScripts( $theme ) as $js ) {
-				$out .= '<script src="' . Html::e( $assets . $js . '?v=' . $v ) . '"></script>' . "\n";
+				$out .= '<script src="' . Html::e( $site . $js . '?v=' . $v ) . '"></script>' . "\n";
 			}
 			foreach ( ThemeManager::scripts( $theme ) as $js ) {
-				$out .= '<script src="' . Html::e( $assets . $js . '?v=' . $v ) . '" defer></script>' . "\n";
+				$out .= '<script src="' . Html::e( $site . $js . '?v=' . $v ) . '" defer></script>' . "\n";
 			}
 		} else {
 			$out .= '<script src="' . Html::e( $assets . 'js/public/display.js?v=' . $v ) . '"></script>' . "\n";

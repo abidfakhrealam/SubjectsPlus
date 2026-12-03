@@ -2,7 +2,8 @@
 namespace SubjectsPlus\Core;
 
 /**
- * Themes live in assets/themes/<slug>/ with a theme.json manifest:
+ * Themes live in subjects/themes/<slug>/ with a theme.json manifest (assets/themes/<slug>/ before 4.8.3;
+ * a theme a site still keeps there is read too, see dirs()):
  *
  *   {
  *     "name": "Modern Academic", "slug": "modern-academic", "version": "1.0.0",
@@ -18,13 +19,13 @@ namespace SubjectsPlus\Core;
  * values must match a safe pattern (colours, lengths, numbers, font stacks, shadows), so a theme
  * or an imported settings file cannot inject CSS rules, url() requests or markup.
  *
- * Local themes go in assets/themes/<slug>/ too; core updates never overwrite a folder they do not ship.
+ * Local themes go in subjects/themes/<slug>/ too; core updates never overwrite a folder they do not ship.
  */
 final class ThemeManager {
 	public const DEFAULT_THEME = 'modern-academic';
 	public const FALLBACK      = 'base';
 	public const BUILTIN       = array( 'modern-academic', 'minimal-professional', 'contemporary-library', 'dark', 'high-contrast',
-		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento' );
+		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento', 'splux' );
 
 	/**
 	 * Page structures a theme can choose ("layout" in theme.json). The markup for each is in every
@@ -43,14 +44,54 @@ final class ThemeManager {
 	private static $themes = null;
 	/** @var string|null */
 	private static $preview = null;
+	/** @var array<string, string> slug => folder, relative to the site root ("subjects/themes") */
+	private static $where = array();
 
+	/** Where themes live (and where new themes are made). */
 	public static function dir(): string {
-		return dirname( __DIR__, 3 ) . '/assets/themes';
+		return dirname( __DIR__, 3 ) . '/subjects/themes';
+	}
+
+	/**
+	 * Folders searched for themes, relative to the site root, first match wins: subjects/themes, then
+	 * the pre-4.8.3 assets/themes so a site's own theme keeps working until it is moved
+	 * (php tools/theme-pages.php move-old). Old copies of the built-in themes there are ignored.
+	 */
+	public static function dirs(): array {
+		return array( 'subjects/themes', 'assets/themes' );
+	}
+
+	/** Absolute folder of a theme, or '' when it is not installed. */
+	public static function path( string $slug ): string {
+		self::all();
+
+		return isset( self::$where[ $slug ] ) ? dirname( __DIR__, 3 ) . '/' . self::$where[ $slug ] . '/' . $slug : '';
+	}
+
+	/** Folder of a theme relative to the site root, with a trailing slash ("subjects/themes/dark/"), for URLs. */
+	public static function urlPath( string $slug ): string {
+		self::all();
+
+		return isset( self::$where[ $slug ] ) ? self::$where[ $slug ] . '/' . $slug . '/' : '';
+	}
+
+	/** Themes read from the old assets/themes/ folder (slug => folder): candidates for move-old. */
+	public static function inOldFolder(): array {
+		self::all();
+		$out = array();
+		foreach ( self::$where as $slug => $dir ) {
+			if ( $dir === 'assets/themes' ) {
+				$out[ $slug ] = dirname( __DIR__, 3 ) . '/assets/themes/' . $slug;
+			}
+		}
+
+		return $out;
 	}
 
 	public static function reset(): void {
 		self::$themes  = null;
 		self::$preview = null;
+		self::$where   = array();
 	}
 
 	/** All valid themes (slug => manifest). Invalid manifests are logged and skipped. */
@@ -58,16 +99,27 @@ final class ThemeManager {
 		if ( self::$themes !== null ) {
 			return self::$themes;
 		}
-		$out = array();
-		foreach ( glob( self::dir() . '/*/theme.json' ) ?: array() as $file ) {
-			$slug = basename( dirname( $file ) );
-			$m    = json_decode( (string) file_get_contents( $file ), true );
-			$err  = is_array( $m ) ? self::validateManifest( $m, $slug ) : array( 'theme.json is not valid JSON' );
-			if ( $err ) {
-				Log::warning( 'theme.invalid', array( 'theme' => $slug, 'errors' => $err ) );
-				continue;
+		$out         = array();
+		self::$where = array();
+		$root        = dirname( __DIR__, 3 );
+		foreach ( self::dirs() as $i => $rel ) {
+			foreach ( glob( $root . '/' . $rel . '/*/theme.json' ) ?: array() as $file ) {
+				$slug = basename( dirname( $file ) );
+				if ( isset( self::$where[ $slug ] ) ) {
+					continue; // already found in subjects/themes
+				}
+				if ( $i > 0 && ( in_array( $slug, self::BUILTIN, true ) || $slug === self::FALLBACK ) ) {
+					continue; // a copy left behind by the move; the shipped one is in subjects/themes
+				}
+				$m    = json_decode( (string) file_get_contents( $file ), true );
+				$err  = is_array( $m ) ? self::validateManifest( $m, $slug, dirname( $file ) ) : array( 'theme.json is not valid JSON' );
+				if ( $err ) {
+					Log::warning( 'theme.invalid', array( 'theme' => $slug, 'errors' => $err ) );
+					continue;
+				}
+				$out[ $slug ]          = $m;
+				self::$where[ $slug ] = $rel;
 			}
-			$out[ $slug ] = $m;
 		}
 		ksort( $out );
 
@@ -169,11 +221,11 @@ final class ThemeManager {
 		return self::files( $slug, 'head_scripts' );
 	}
 
-	/** Preview image URL (relative to assets/) shown in Admin → Themes, or ''. */
+	/** Preview image (path relative to the site root, for sp_base_url()) shown in Admin → Themes, or ''. */
 	public static function preview( string $slug ): string {
 		$m = self::all()[ $slug ] ?? array();
 
-		return isset( $m['preview'] ) ? 'themes/' . $slug . '/' . $m['preview'] : '';
+		return isset( $m['preview'] ) ? self::urlPath( $slug ) . $m['preview'] : '';
 	}
 
 	private static function files( string $slug, string $key ): array {
@@ -184,7 +236,7 @@ final class ThemeManager {
 				$out = array();
 			}
 			foreach ( (array) ( $all[ $s ][ $key ] ?? array() ) as $f ) {
-				$out[] = 'themes/' . $s . '/' . $f;
+				$out[] = self::urlPath( $s ) . $f; // relative to the site root
 			}
 		}
 
@@ -334,8 +386,9 @@ final class ThemeManager {
 	}
 
 	/** Problems with a manifest (empty when valid). */
-	public static function validateManifest( array $m, string $folder ): array {
-		$e = array();
+	public static function validateManifest( array $m, string $folder, ?string $path = null ): array {
+		$e    = array();
+		$path = $path ?? self::dir() . '/' . $folder;
 		if ( ( $m['slug'] ?? '' ) !== $folder || ! preg_match( '/^[a-z0-9][a-z0-9-]{1,40}$/', $folder ) ) {
 			$e[] = 'slug must match the folder name (lowercase letters, digits, dashes)';
 		}
@@ -371,16 +424,16 @@ final class ThemeManager {
 			}
 		}
 		foreach ( (array) ( $m['stylesheets'] ?? array() ) as $css ) {
-			if ( ! is_string( $css ) || ! preg_match( '#^(?:css/)?[a-z0-9][a-z0-9_-]*\.css$#', $css ) || ! is_file( self::dir() . "/$folder/$css" ) ) {
+			if ( ! is_string( $css ) || ! preg_match( '#^(?:css/)?[a-z0-9][a-z0-9_-]*\.css$#', $css ) || ! is_file( "$path/$css" ) ) {
 				$e[] = 'stylesheet ' . substr( (string) $css, 0, 60 ) . ' is missing or has an invalid name';
 			}
 		}
 		foreach ( array_merge( (array) ( $m['scripts'] ?? array() ), (array) ( $m['head_scripts'] ?? array() ) ) as $js ) {
-			if ( ! is_string( $js ) || ! preg_match( '#^js/[a-z0-9][a-z0-9_-]*\.js$#', $js ) || ! is_file( self::dir() . "/$folder/$js" ) ) {
+			if ( ! is_string( $js ) || ! preg_match( '#^js/[a-z0-9][a-z0-9_-]*\.js$#', $js ) || ! is_file( "$path/$js" ) ) {
 				$e[] = 'script ' . substr( (string) $js, 0, 60 ) . ' is missing or has an invalid name (js/<name>.js)';
 			}
 		}
-		if ( isset( $m['preview'] ) && ( ! is_string( $m['preview'] ) || ! preg_match( '#^images/[a-z0-9][a-z0-9_-]*\.(?:png|jpe?g|webp)$#', $m['preview'] ) || ! is_file( self::dir() . "/$folder/" . $m['preview'] ) ) ) {
+		if ( isset( $m['preview'] ) && ( ! is_string( $m['preview'] ) || ! preg_match( '#^images/[a-z0-9][a-z0-9_-]*\.(?:png|jpe?g|webp)$#', $m['preview'] ) || ! is_file( "$path/" . $m['preview'] ) ) ) {
 			$e[] = 'preview must be an image in images/';
 		}
 		if ( isset( $m['standalone'] ) && ! is_bool( $m['standalone'] ) ) {

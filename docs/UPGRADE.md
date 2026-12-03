@@ -8,14 +8,15 @@ PHP 8.3 or newer is required (8.3 and 8.4 tested). PHP 8.1 and 8.2 no longer rec
 1. Copy the site to a staging server with the same database server version. Never upgrade production first.
 2. **Back up** the database (*Admin → Upgrade → Download a database backup*, or
    `mysqldump --single-transaction --routines DB > backup.sql`) and the whole folder, including
-   `control/includes/config.php`, `assets/users/`, `assets/records/`, `assets/images/`, any custom
-   `subjects/themes/<name>/` folders and your own `plugins/` folders.
+   `control/includes/config.php`, `assets/users/`, `assets/records/`, `assets/images/`, your own
+   theme folders (`subjects/themes/<slug>/`, or `assets/themes/<slug>/` before 4.8.3) and your own `plugins/` folders.
 3. Test that the backup restores (into a scratch database): `mysql scratch < backup.sql`.
 
 ## 2. Install the files
 Unpack the release into a **new folder**, then copy from the old site: `control/includes/config.php`,
 `control/includes/.installed`, `assets/users/`, `assets/records/`, `assets/images/guide_thumbs/`,
-custom `subjects/themes/*`, `subjects/.htaccess` (pretty URLs) and your own plugin folders.
+your own theme folders (`subjects/themes/<slug>/`; from a site before 4.8.3 also `assets/themes/<slug>/`, see
+step 8 of section 4), `subjects/.htaccess` (pretty URLs) and your own plugin folders.
 Empty `assets/cache/`. Point the web server at the new folder (keep the old one for rollback).
 
 ## 3. Check, then apply the database updates
@@ -47,19 +48,27 @@ running anything and tells you which table/column it is. If you see it from your
 2. *Admin → Institution Settings*: your values from `$sp_brand` / `$resource_name` / `$administrator_email`
    in config.php are used until you save this page; check them and save.
 3. *Admin → Themes*: the default is **Modern Academic**. Preview others before activating.
-   Sites using `$subjects_theme = 'splux'` (or another custom template folder) keep those templates.
+   Sites that used `$subjects_theme = 'splux'`: choose the **Splux** theme here (4.8.3 on; the old
+   template folders `subjects/themes/splux/` and `custom/` are gone).
 4. Add `"events"` to `$all_ptags` in config.php if staff other than administrators will manage
    events, then give them the permission in *Admin → Users*.
 5. Add the recycle-bin clean-up to the daily task: `php tools/recycle-bin.php --purge-expired`.
    Optional: `$sp_guide_versions_keep` (default 50) sets how many versions of each guide are kept.
 6. Run the checks in INSTALL.md §8.
-7. **Themes carry their own pages** (4.8): the public pages are in `assets/themes/<theme>/pages/`;
+7. **Themes carry their own pages** (4.8): the public pages are in `subjects/themes/<theme>/pages/`;
    `subjects/<page>.php` only routes to them. Changes you made directly to `subjects/*.php` or
    `subjects/includes/header.php` / `footer.php` in 4.x are replaced — copy them into your theme's
    `pages/` instead (`php tools/theme-pages.php new my-library "My Library" --from=<theme>` makes the
    theme). After **every** later upgrade run `php tools/theme-pages.php status` and `update` for
    your own themes (see THEME-DEVELOPER-GUIDE.md): fixes to pages reach your copies only this way.
-   Nginx: add the `assets/themes` rules from `docs/server/nginx-subjectsplus.conf`.
+   Nginx: add the `themes` rules from `docs/server/nginx-subjectsplus.conf`.
+8. **Themes moved to `subjects/themes/`** (4.8.3). Built-in themes are shipped there. A theme of your own
+   in `assets/themes/<slug>/` keeps working; move it with `php tools/theme-pages.php move-old` (it also
+   lists the old copies of built-in themes left in `assets/themes/`, and any 4.7 page copies left in
+   `subjects/themes/splux/` or `custom/` when files were copied over an old site, which can be deleted). With
+   `$subjects_theme = 'splux'` the old Splux page copies are no longer used: pick the Splux theme in
+   *Admin → Themes*. Nginx: replace the `assets/themes` rules with the new `themes` rules from
+   `docs/server/nginx-subjectsplus.conf`.
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides
