@@ -347,7 +347,7 @@ class Record {
 		  <div id=\"subject_list\">$subject_list</div> <!-- subjects inserted here -->
 		  </div>
 		  </div>
-		  <script type=\"text/javascript\">
+		  <script nonce=\"{$GLOBALS['sp_csp_nonce']}\" type=\"text/javascript\">
 			$(document).ready(function() {
 				$('#all_tag').click(function() {
 					$('#select_subject').empty().append('<option value=\"\">" . _("-- Select --") . "</option>" .  str_replace("'", "\\'", $all_string) . "');
@@ -591,7 +591,7 @@ class Record {
             }
         }
         $out .= "<style>.wf-badge{display:inline-block;padding:.1em .55em;border-radius:1em;font-size:.85em;white-space:nowrap}.wf-action{margin:.15em 0;background:#fff;color:#222;border:1px solid #999}.wf-history ul{padding-left:1.1em}.wf-request{background:#f6f8fb;padding:.5em;border-radius:4px;margin:.5em 0}</style>"
-            . "<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.wf-action');if(b&&b.dataset.needComment&&!document.getElementById('wf_comment').value.trim()){e.preventDefault();alert('" . addslashes(_("Please add a comment for this action.")) . "');document.getElementById('wf_comment').focus();}});</script>";
+            . "<script nonce=\"{$GLOBALS['sp_csp_nonce']}\">document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.wf-action');if(b&&b.dataset.needComment&&!document.getElementById('wf_comment').value.trim()){e.preventDefault();alert('" . addslashes(_("Please add a comment for this action.")) . "');document.getElementById('wf_comment').focus();}});</script>";
         makePluslet("<i class=\"fa fa-random\"></i> " . _("Workflow"), $out, "no_overflow sp-workflow");
     }
 

@@ -2,7 +2,7 @@
 
 <div><!--begin WorldCat section-->
     
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 function ddtabcontent(tabinterfaceid){
     this.tabinterfaceid=tabinterfaceid //ID of Tab Menu main container
     this.tabs=document.getElementById(tabinterfaceid).getElementsByTagName("a") //Get all tab links within container
@@ -87,6 +87,12 @@ function checkSearchForm() {
 
   return true;
 }
+// was onsubmit="return checkSearchForm()" on the form (inline handlers are blocked by the strict CSP)
+document.addEventListener('submit', function (e) {
+  if (e.target && e.target.id === 'wcfw' && checkSearchForm() === false) {
+    e.preventDefault();
+  }
+});
 </script>
 
 
@@ -98,7 +104,7 @@ function checkSearchForm() {
 
     ?>
 
-    <form name="wcfw" id="wcfw" method="get" accept-charset="UTF-8" action="<?php echo($worldcat_search_url); ?>" target="_blank" onsubmit="return checkSearchForm()" class="pure-form">
+    <form name="wcfw" id="wcfw" method="get" accept-charset="UTF-8" action="<?php echo($worldcat_search_url); ?>" target="_blank" class="pure-form">
 
         <fieldset>
             <input type="hidden" name="qt" value="affiliate_wc_org_all">
@@ -124,7 +130,7 @@ function checkSearchForm() {
                 <a href="https://worldcat.org/advancedsearch">Advanced Search</a>
             </div>
 
-            <script type="text/javascript">
+            <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
                 var searchtypes=new ddtabcontent("searchtabs");
                 searchtypes.init();
             </script>

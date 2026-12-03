@@ -502,6 +502,24 @@ $sp_audit_retention_days = 730;
 // Usage statistics: store visitor IP addresses shortened (last part removed) and skip known bots
 $stats_anonymise_ip = TRUE;
 $stats_skip_bots = TRUE;
+// Record page views and link clicks at all (subjects/track.php). FALSE: nothing is stored, and Admin ->
+// Usage Statistics and the guide analytics show no new data. Independent of $stats_enabled (guide stats menu).
+$stats_record_usage = TRUE;
+
+// Staff sessions: sign out after this many minutes without activity (0 = never)
+$sp_session_idle_minutes = 60;
+
+// Staff pages require the session's CSRF token on every request that changes data (FALSE: Origin/Referer checks only)
+$sp_csrf_tokens = TRUE;
+
+// Clean HTML that staff who are not administrators save in guide boxes, FAQ answers, record
+// descriptions, bios and video notes (scripts, event handlers and forms are removed; formatting,
+// tables, images, links and YouTube/Vimeo iframes stay). Off by default because it changes what
+// some staff can embed; turn on if not every staff account is fully trusted.
+$sp_sanitize_staff_html = FALSE;
+
+// Staff can reset a forgotten password by email (control/password-reset.php); needs a mail server ($email_host)
+$sp_password_reset = TRUE;
 
 // Scheduled link checker (tools/link-check.php): seconds per request, links checked per run, days between checks
 $link_check_timeout = 10;

@@ -10,6 +10,7 @@
  */
 
 use SubjectsPlus\Control\Mailer;
+use SubjectsPlus\Control\Querier;
 use SubjectsPlus\Control\MailMessage;
 
 $subcat = "talkback";
@@ -46,7 +47,7 @@ print $tb_yes_answer;
 
 //print_r($_POST);
 
-switch ($_POST["filter"]) {
+switch ((string) ($_POST["filter"] ?? "")) {
   case "add_collection":
 
     $subject_name = Truncate($_POST["our_sub_text"], 25, '');

@@ -465,6 +465,26 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 			),
 		),
+		'2026_12_10_password_reset' => array(
+			'Self-service password reset: single-use links (only a hash of each link is stored)',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_password_reset` (
+					`reset_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`staff_id` INT NOT NULL,
+					`token_hash` CHAR(64) NOT NULL,
+					`created_at` DATETIME NOT NULL,
+					`expires_at` DATETIME NOT NULL,
+					`ip` VARCHAR(45) NOT NULL DEFAULT '',
+					PRIMARY KEY (`reset_id`),
+					UNIQUE KEY `uniq_password_reset_token` (`token_hash`),
+					KEY `idx_password_reset_staff` (`staff_id`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+		'2026_12_20_utf8mb4' => array(
+			'Store all text as utf8mb4 (emoji and every other Unicode character) in tables created before 4.7',
+			array( 'sp_migration_utf8mb4' ),
+		),
 	);
 	return $migrations;
 }
@@ -487,6 +507,84 @@ function sp_migrate_expand( PDO $pdo, array $steps ) {
 	}
 
 	return $out;
+}
+
+/**
+ * Converts every table (and column) that is not yet utf8mb4_unicode_ci to it, so every text column
+ * shares one character set and one collation (mixed collations break joins and comparisons). Indexes that would pass
+ * InnoDB's 3072-byte key limit at 4 bytes per character (the old multi-column search indexes)
+ * are rebuilt with shorter prefixes first. Foreign-key checks are off while the columns on both
+ * sides of a key change; they are switched back on at the end.
+ */
+function sp_migration_utf8mb4( PDO $pdo ) {
+	$tables = $pdo->query( "SELECT table_name FROM information_schema.tables
+		WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'
+		AND ( table_collation IS NULL OR table_collation <> 'utf8mb4_unicode_ci'
+			OR table_name IN ( SELECT DISTINCT table_name FROM information_schema.columns
+				WHERE table_schema = DATABASE() AND collation_name IS NOT NULL AND collation_name <> 'utf8mb4_unicode_ci' ) )
+		ORDER BY table_name" )->fetchAll( PDO::FETCH_COLUMN );
+	if ( ! $tables ) {
+		return array();
+	}
+
+	// old tables can carry '0000-00-00' defaults, which strict modes refuse to copy during the rebuild
+	$sql = array(
+		'SET @sp_utf8mb4_mode = @@SESSION.sql_mode',
+		"SET SESSION sql_mode = REPLACE(REPLACE(@@SESSION.sql_mode, 'NO_ZERO_IN_DATE', ''), 'NO_ZERO_DATE', '')",
+		'SET FOREIGN_KEY_CHECKS = 0',
+	);
+	foreach ( $tables as $table ) {
+		$q = $pdo->prepare( "SELECT s.index_name, s.non_unique, s.seq_in_index, s.column_name, s.sub_part, s.index_type,
+				c.character_maximum_length, c.data_type
+			FROM information_schema.statistics s
+			JOIN information_schema.columns c ON c.table_schema = s.table_schema AND c.table_name = s.table_name AND c.column_name = s.column_name
+			WHERE s.table_schema = DATABASE() AND s.table_name = ? ORDER BY s.index_name, s.seq_in_index" );
+		$q->execute( array( $table ) );
+		$indexes = array();
+		foreach ( $q->fetchAll( PDO::FETCH_ASSOC ) as $r ) {
+			$r = array_change_key_case( $r, CASE_LOWER );
+			$indexes[ $r['index_name'] ][] = $r;
+		}
+		foreach ( $indexes as $name => $cols ) {
+			if ( $name === 'PRIMARY' || $cols[0]['index_type'] !== 'BTREE' ) {
+				continue;
+			}
+			$bytes = 0;
+			$text  = 0;
+			foreach ( $cols as $c ) {
+				if ( $c['character_maximum_length'] === null ) {
+					$bytes += 8;
+					continue;
+				}
+				$len    = $c['sub_part'] !== null ? (int) $c['sub_part'] : (int) $c['character_maximum_length'];
+				$bytes += $len * 4;
+				$text++;
+			}
+			if ( $bytes <= 3072 ) {
+				continue;
+			}
+			if ( (int) $cols[0]['non_unique'] === 0 ) {
+				throw new RuntimeException( "Unique index $table.$name would be longer than 3072 bytes in utf8mb4; shorten it by hand, then run the update again." );
+			}
+			// share the space between the text columns (191 characters at most each, like WordPress)
+			$per   = max( 32, min( 191, intdiv( 3000 - 8 * ( count( $cols ) - $text ), 4 * max( 1, $text ) ) ) );
+			$parts = array();
+			foreach ( $cols as $c ) {
+				$part = '`' . str_replace( '`', '``', $c['column_name'] ) . '`';
+				if ( $c['character_maximum_length'] !== null ) {
+					$len   = $c['sub_part'] !== null ? (int) $c['sub_part'] : (int) $c['character_maximum_length'];
+					$part .= $len > $per ? "($per)" : ( $c['sub_part'] !== null ? '(' . (int) $c['sub_part'] . ')' : '' );
+				}
+				$parts[] = $part;
+			}
+			$sql[] = 'ALTER TABLE `' . $table . '` DROP INDEX `' . $name . '`, ADD INDEX `' . $name . '` (' . implode( ', ', $parts ) . ')';
+		}
+		$sql[] = 'ALTER TABLE `' . $table . '` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci';
+	}
+	$sql[] = 'SET FOREIGN_KEY_CHECKS = 1';
+	$sql[] = 'SET SESSION sql_mode = @sp_utf8mb4_mode';
+
+	return $sql;
 }
 
 /** Live column facts: lower(table) => column => [type, nullable, extra]. */

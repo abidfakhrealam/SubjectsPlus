@@ -45,7 +45,7 @@ display:none;
 </div>
 
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 document.addEventListener("DOMContentLoaded", function() {
 
 	//assetManager().init();

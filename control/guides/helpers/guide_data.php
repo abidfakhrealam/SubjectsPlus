@@ -244,6 +244,7 @@ function modifyDB($id, $type) {
     // let's not have those errant slashes
     $pluslet_title = stripcslashes($pluslet_title);
     $pluslet_body = stripslashes((string) $pluslet_body);
+    $pluslet_body = sp_sanitize_staff_html($pluslet_body); // only when $sp_sanitize_staff_html is on and the editor is not an administrator
     $pluslet_extra = stripslashes((string) $pluslet_extra);
     switch ($type) {
         case "insert":

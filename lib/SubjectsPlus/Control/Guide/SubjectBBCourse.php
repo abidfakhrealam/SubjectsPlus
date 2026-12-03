@@ -55,7 +55,7 @@ class SubjectBBCourse implements OutputInterface
 
     function getCurrentAssociations() {
 
-        $temp = "";
+        $temp = array();
 
         $statement = $this->connection->prepare ("SELECT DISTINCT course_code FROM subject where course_code IS NOT NULL AND LENGTH(course_code) = 3");
         $statement->execute();

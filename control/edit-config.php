@@ -1178,7 +1178,7 @@ if ( ! is_writable( $lstrConfigFilePath ) ) {
 					session_destroy();
 
 					//echo out javascript to relocate user
-					echo "<script type=\"text/javascript\">window.location = '{$lobjConfig->getNewBaseURL()}control/logout.php';</script>";
+					echo "<script nonce=\"{$GLOBALS['sp_csp_nonce']}\" type=\"text/javascript\">window.location = '{$lobjConfig->getNewBaseURL()}control/logout.php';</script>";
 				}
 
 				//if the mod_rewrite option changed
@@ -1224,7 +1224,7 @@ include( "includes/footer.php" );
         resize: none;
     }
 </style>
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 
     //enable textbox two elements before 'this'
     function enableTextBox(lobjThis) {

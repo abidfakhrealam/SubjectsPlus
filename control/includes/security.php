@@ -403,10 +403,33 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 		$list    = implode( ' ', $allow );
 		$https   = class_exists( '\\SubjectsPlus\\Control\\Install\\Environment' ) && \SubjectsPlus\Control\Install\Environment::isHttps();
 
-		return "default-src 'self'; script-src 'self' 'unsafe-inline' $scripts; style-src 'self' 'unsafe-inline' $list; font-src 'self' data: $list; "
+		// inline scripts only with the nonce (4.8.2): 'unsafe-inline' let injected scripts run as well
+		return "default-src 'self'; script-src 'self' 'nonce-" . sp_csp_nonce() . "' $scripts; style-src 'self' 'unsafe-inline' $list; font-src 'self' data: $list; "
 		       . "img-src 'self' data: https:" . ( $https ? '' : ' http:' ) . "; media-src 'self' https:; frame-src 'self' https:" . ( $https ? '' : ' http:' ) . "; "
 		       . "connect-src 'self' " . ( strpos( $scripts, 'google-analytics' ) !== false ? 'https://www.google-analytics.com https://*.google-analytics.com ' : '' ) . "; "
 		       . "object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'" . ( $https ? '; upgrade-insecure-requests' : '' );
+	}
+
+	/**
+	 * Nonce for the application's own inline scripts (<script nonce="…">), used by the strict policy
+	 * instead of 'unsafe-inline'. With a session cookie it is derived from the session id and $salt, so
+	 * it stays the same for the whole session: staff pages load HTML with scripts through AJAX, and
+	 * jQuery runs those scripts with the nonce they carry. Without a session it is random per response.
+	 * It changes at sign-in (new session id). Only scripts written by SubjectsPlus carry it, never
+	 * content that is stored and printed (guide boxes, records …).
+	 */
+	function sp_csp_nonce() {
+		static $nonce = null;
+		if ( $nonce === null ) {
+			$sid = (string) ( $_COOKIE[ session_name() ] ?? '' );
+			$key = (string) ( $GLOBALS['salt'] ?? '' );
+			$raw = ( $key !== '' && preg_match( '/^[A-Za-z0-9,-]{16,256}$/', $sid ) )
+				? hash_hmac( 'sha256', 'sp-csp-nonce|' . $sid, $key, true )
+				: random_bytes( 18 );
+			$nonce = rtrim( strtr( base64_encode( $raw ), '+/', '-_' ), '=' );
+		}
+
+		return $nonce;
 	}
 
 	/** Send the policy chosen in config.php ($sp_csp). "baseline" leaves it to the web server (.htaccess / Nginx). */

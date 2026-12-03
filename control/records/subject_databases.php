@@ -97,7 +97,7 @@ $about_tb_body = "<p>" . _("You may use this page to set the databases which sho
 <script type="text/javascript" src="<?php echo $AssetPath; ?>/js/select2/select2.min.js"></script>
 <script src="<?php echo getControlURL(); ?>includes/js_custom.php<?php echo sp_asset_v(); ?>" type="text/javascript"></script>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     var sds = subjectDatabaseService();
     sds.init();
     $(document).ready(function() {

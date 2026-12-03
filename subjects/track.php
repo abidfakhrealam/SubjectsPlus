@@ -14,6 +14,11 @@ include("../control/includes/config.php");
 include("../control/includes/functions.php");
 include("../control/includes/autoloader.php");
 
+// usage recording switched off (config.php $stats_record_usage = FALSE): store nothing
+if (isset($stats_record_usage) && !$stats_record_usage) {
+	exit; // the GIF has already been sent
+}
+
 // anonymous writes: at most 120 a minute per visitor address, so the stats table cannot be flooded (SPA-06)
 list($sp_track_ok) = \SubjectsPlus\Control\RateLimiter::hit('track:ip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 120, 60);
 if (!$sp_track_ok) {

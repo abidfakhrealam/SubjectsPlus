@@ -5,14 +5,14 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: no-referrer');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
-if (sp_getenv('SP_IMAGE_REVIEW_ADMIN_PILOT') !== '1') { http_response_code(404); exit; }
+if (getenv('SP_IMAGE_REVIEW_ADMIN_PILOT') !== '1') { http_response_code(404); exit; }
 require_once dirname(__DIR__) . '/includes/config.php';
 require_once dirname(__DIR__) . '/includes/functions.php';
 require_once dirname(__DIR__) . '/includes/staff_only.php';
 if (empty($_SESSION['admin']) || (int) $_SESSION['admin'] !== 1) { http_response_code(403); exit('Forbidden'); }
 require_once dirname(__DIR__, 2) . '/lib/SubjectsPlus/Control/ImageReviewPolicy.php';
 // (escaping uses sp_h() from security.php)
-$directory = sp_getenv('SP_IMAGE_REVIEW_PRIVATE_DIR');
+$directory = getenv('SP_IMAGE_REVIEW_PRIVATE_DIR');
 $rows = []; $complete = false; $error = null;
 try {
     if (!is_string($directory) || $directory === '' || !str_starts_with($directory, '/') || realpath($directory) === false) throw new RuntimeException('Private report directory not configured');

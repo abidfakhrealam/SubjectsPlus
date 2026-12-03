@@ -551,7 +551,7 @@ foreach ( $checks as $ch ) {
 <button type="submit" name="action" value="next">Continue</button>
 </form>
 </div>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 (function(){var g=document.getElementById('gen'),p=document.getElementById('f-db_pass'),b=document.getElementById('admin-box');
 function r(){var c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_',a=new Uint32Array(24),s='';crypto.getRandomValues(a);a.forEach(function(x){s+=c[x%c.length]});return s}
 g.addEventListener('click',function(){p.value=r()});
@@ -589,7 +589,7 @@ document.querySelectorAll('input[name=mode]').forEach(function(e){e.addEventList
 <button type="submit" name="next" value="1">Continue</button>
 </form>
 </div>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 (function(){var p=document.getElementById('f-password'),m=document.getElementById('pw-meter');p.addEventListener('input',function(){var v=p.value,s=0;
 if(v.length>=12)s++;if(v.length>=16)s++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
 m.style.width=(s*20)+'%';m.style.background=s<3?'#b3261e':(s<4?'#9a6200':'#1f7a3a');});})();
@@ -627,7 +627,7 @@ m.style.width=(s*20)+'%';m.style.background=s<3?'#b3261e':(s<4?'#9a6200':'#1f7a3
 <button type="submit" name="action" value="next">Continue</button>
 </form>
 </div>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 (function(){var k=document.getElementById('f-proxy_kind'),t=document.getElementById('f-proxy_template');
 var d={ezproxy:'https://ezproxy.library.edu/login?url={url}',openathens:'https://go.openathens.net/redirector/library.edu?url={url_enc}',custom:'https://'};
 k.addEventListener('change',function(){if(d[k.value]&&(!t.value||/library\.edu|^https:\/\/$/.test(t.value)))t.value=d[k.value];t.parentNode&&(t.disabled=k.value==='none')});t.disabled=k.value==='none';})();

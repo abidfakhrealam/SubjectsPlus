@@ -15,7 +15,7 @@ Contents: [Requirements](#1-requirements) · [New installation](#2-new-installat
 
 | | Supported and tested |
 |---|---|
-| PHP | 8.2+ (8.3 tested in 4.8) — extensions `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json`; optional `intl`, `gettext` |
+| PHP | 8.3+ (8.3 and 8.4 tested) — extensions `pdo_mysql`, `mbstring`, `openssl`, `curl`, `gd`, `xml`/`simplexml`, `json`; optional `intl`, `gettext` |
 | Database | MariaDB 10.11, MySQL 8.0 (both tested in 4.8; 11.x / 8.4 expected to work) — strict SQL modes are fine |
 | Web server | Apache 2.4 with `mod_rewrite` + `mod_headers` (PHP-FPM or mod_php), or Nginx + PHP-FPM |
 
@@ -305,9 +305,11 @@ array('id'=>'sso','type'=>'saml','label'=>'University single sign-on','login_url
 `auth-saml.php` only accepts a sign-in that was started from the login page of the same browser, and never
 reads `HTTP_*` (browser-supplied) variables.
 
-Passwords: there is no self-service reset. The old `control/forgotpassword.php` was removed (its reset
-link was guessable and its form changed passwords without checking the link at all); administrators
-reset passwords in *Admin → Users*.
+Passwords: staff who sign in with an email address and password can reset a forgotten password by email
+(*Forgot your password?* on the sign-in page, `control/password-reset.php`). The link is single-use, works
+for 30 minutes and only a hash of it is stored; requests are rate-limited and written to the audit log. It
+needs a mail server (`$email_host`) and is switched off with `$sp_password_reset = FALSE;` in config.php.
+Administrators can always set a new password in *Admin → Users*.
 
 ## 10. Off-campus access
 

@@ -39,7 +39,7 @@ $dropdown_intro_text = _("Please check with the guide's owner before modifying")
 
 $all_guides = "
 <form method=\"post\" action=\"index.php\" name=\"form\">
-<select name=\"item\" id=\"guides\" size=\"1\" aria-label=\"" . _("Go to a guide") . "\" onChange=\"window.location=this.options[selectedIndex].value\">
+<select name=\"item\" id=\"guides\" size=\"1\" aria-label=\"" . _("Go to a guide") . "\" data-sp-navigate=\"1\">
 <option value=\"\">" . _("-- Choose Guide --") . "</option>
 $subs_option_boxes
 </select>
@@ -90,7 +90,7 @@ if ($num_rows > 0) {
 ?>
 
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 $(document).ready(function() {
 
 $('#guides').select2();

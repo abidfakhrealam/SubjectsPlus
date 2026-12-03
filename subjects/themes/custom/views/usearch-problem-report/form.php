@@ -45,7 +45,7 @@
 	&nbsp;<input type="reset" value="Reset" class="btn btn-alt">
 </form>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 
     $( document ).ready(function() {
         console.log( "ready!" );

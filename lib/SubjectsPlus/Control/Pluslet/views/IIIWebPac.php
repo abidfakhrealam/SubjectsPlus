@@ -28,7 +28,7 @@
 </form>
 </div>
 
-<script language="javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" language="javascript">
 function iiiDoSubmit_1()
 {
 //getFormHandleForm() is in common.js

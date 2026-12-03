@@ -1,4 +1,4 @@
-# Continuous integration: syntax on PHP 8.1–8.5, then the real-browser suite (Playwright) on two stacks,
+# Continuous integration: syntax on PHP 8.3–8.5, then the real-browser suite (Playwright) on two stacks,
 # desktop and mobile viewports, strict SQL mode:
 #   - Apache 2.4 + PHP 8.3 (mod_php) + MariaDB 10.11, existing database
 #   - Nginx (docs/server/nginx-subjectsplus.conf) + PHP 8.4-FPM + MySQL 8.4, database created by the wizard
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -88,6 +88,11 @@ jobs:
           SP_DB_PASS: sp-ci-pass
           SP_DB_NAME: sp
         run: node tests/e2e/sp-e2e.cjs --install --label ci-apache-php8.3-mariadb10.11
+      - name: Security regression tests (permissions, CSRF, CSP, SSRF, feeds, OAI, mail, idle sign-out, password reset, utf8mb4)
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/security/sp-security.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -144,6 +149,11 @@ jobs:
           SP_DB_ADMIN_USER: spadmin
           SP_DB_ADMIN_PASS: spadmin-ci-pass
         run: node tests/e2e/sp-e2e.cjs --install --label ci-nginx-php8.4-mysql8.4
+      - name: Security regression tests (permissions, CSRF, CSP, SSRF, feeds, OAI, mail, idle sign-out, password reset, utf8mb4)
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/security/sp-security.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:

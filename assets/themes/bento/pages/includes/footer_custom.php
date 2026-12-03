@@ -28,7 +28,7 @@
 
 
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
   function printView() {
       var visible_tab;
 
@@ -55,10 +55,16 @@
   } //end printView()
 
 
+// print buttons in the dialog (were onclick="window.print();" / onclick="printView();", blocked by the strict CSP)
+$(document).on("click", "[data-sp-print]", function (e) {
+  e.preventDefault();
+  if ($(this).attr("data-sp-print") === "all" && typeof printView === "function") { printView(); } else { window.print(); }
+});
+
 //show print dialog
 function showPrintDialog() {
   
-  $(".printer_tabs").colorbox({html: "<h1>Print Selection</h1><div class=\"printDialog\"><ul><li><a onclick=\"window.print();\" class=\"pure-button pure-button-topsearch\">Print Current Tab</a></li><li><a onclick=\"printView();\" class=\"pure-button pure-button-topsearch\">Print All Tabs</a></li></ul></div>", innerWidth:640, innerHeight:480});
+  $(".printer_tabs").colorbox({html: "<h1>Print Selection</h1><div class=\"printDialog\"><ul><li><a data-sp-print=\"tab\" class=\"pure-button pure-button-topsearch\">Print Current Tab</a></li><li><a data-sp-print=\"all\" class=\"pure-button pure-button-topsearch\">Print All Tabs</a></li></ul></div>", innerWidth:640, innerHeight:480});
 
 }
 

@@ -95,6 +95,12 @@ async function login(page, email, pass) {
   return page.url();
 }
 
+/** The session's CSRF token, as the staff pages send it (meta sp-csrf), so permission tests test permissions. */
+async function csrfToken(page) {
+  await page.goto(BASE + '/control/index.php', { waitUntil: 'domcontentloaded' });
+  return (await page.locator('meta[name="sp-csrf"]').getAttribute('content').catch(() => '')) || '';
+}
+
 async function install(browser) {
   current.vp = 'install';
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -716,9 +722,10 @@ async function features471(browser) {
   await step('per-guide permissions: staff without "allguides" cannot change a guide they do not edit', async () => {
     const c2 = await browser.newContext(); const p = await c2.newPage();
     await login(p, STAFF_EMAIL, STAFF_PASS);
-    const r1 = await p.request.post(BASE + '/control/guides/helpers/save_tab.php', { form: { subject_id: '1', label: 'Hacked tab', tab_index: '9', visibility: '1' }, headers: { Origin: BASE } });
-    const r2 = await p.request.post(BASE + '/control/guides/helpers/save_tab_order.php', { form: { data: 'item[]=1' }, headers: { Origin: BASE } });
-    const r3 = await p.request.post(BASE + '/control/guides/helpers/guide_data.php', { form: { flag: 'delete', delete_id: '1', subject_id: '1' }, headers: { Origin: BASE } });
+    const H = { Origin: BASE, 'X-CSRF-Token': await csrfToken(p) }; // valid token: the refusal must come from the permission check
+    const r1 = await p.request.post(BASE + '/control/guides/helpers/save_tab.php', { form: { subject_id: '1', label: 'Hacked tab', tab_index: '9', visibility: '1' }, headers: H });
+    const r2 = await p.request.post(BASE + '/control/guides/helpers/save_tab_order.php', { form: { data: 'item[]=1' }, headers: H });
+    const r3 = await p.request.post(BASE + '/control/guides/helpers/guide_data.php', { form: { flag: 'delete', delete_id: '1', subject_id: '1' }, headers: H });
     await c2.close();
     const codes = [r1.status(), r2.status(), r3.status()];
     if (codes.some(c => c !== 403)) throw new Error('HTTP ' + codes.join(','));
@@ -809,7 +816,7 @@ async function securityChecks(browser) {
     const c2 = await browser.newContext(); const p = await c2.newPage();
     await login(p, STAFF_EMAIL, STAFF_PASS);
     if (/login\.php/.test(p.url())) { await c2.close(); throw new Error('staff account could not sign in'); }
-    const r = await p.request.post(BASE + '/control/admin/admin_bits.php', { form: { action: 'update_permissions', ptags: 'admin|records', update_id: '2' }, headers: { Origin: BASE }, maxRedirects: 0 });
+    const r = await p.request.post(BASE + '/control/admin/admin_bits.php', { form: { action: 'update_permissions', ptags: 'admin|records', update_id: '2' }, headers: { Origin: BASE, 'X-CSRF-Token': await csrfToken(p) }, maxRedirects: 0 });
     await c2.close();
     if (r.status() !== 403) throw new Error('HTTP ' + r.status());
   });
@@ -817,7 +824,7 @@ async function securityChecks(browser) {
     const c2 = await browser.newContext(); const p = await c2.newPage();
     await login(p, STAFF_EMAIL, STAFF_PASS);
     if (/login\.php/.test(p.url())) { await c2.close(); throw new Error('staff account could not sign in'); }
-    await p.request.post(BASE + '/control/admin/profile.php', { form: { submit_record: '1', staff_id: '1', fname: 'Hacked', lname: 'X', email: STAFF_EMAIL, ptags: 'admin|records', user_type_id: '1', active: '1', 'department_id[]': '1' }, headers: { Origin: BASE } });
+    await p.request.post(BASE + '/control/admin/profile.php', { form: { submit_record: '1', staff_id: '1', fname: 'Hacked', lname: 'X', email: STAFF_EMAIL, ptags: 'admin|records', user_type_id: '1', active: '1', 'department_id[]': '1' }, headers: { Origin: BASE, 'X-CSRF-Token': await csrfToken(p) } });
     await c2.close();
     const c3 = await browser.newContext(); const q = await c3.newPage();
     await login(q, STAFF_EMAIL, STAFF_PASS);

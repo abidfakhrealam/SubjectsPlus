@@ -163,7 +163,7 @@ if (isset($_GET["browse"])) {
     include("../includes/footer.php");
     ?>
 
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
   $(document).ready(function(){
         ///////////////
         /* ptags     */
@@ -310,7 +310,7 @@ if (isset($_POST["delete_record"]) || isset($_GET["delete_record"])) {
 include("../includes/footer.php");
 ?>
 
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 
     var headshot_location = "<?php print $record->getHeadshotLoc(); ?>";
 

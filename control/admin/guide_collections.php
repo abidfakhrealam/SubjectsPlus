@@ -112,7 +112,7 @@ $associated_guides_viewport .= "</div>";
 
 <script src="<?php echo getControlURL(); ?>includes/js_custom.php<?php echo sp_asset_v(); ?>" type="text/javascript"></script>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     var gcs = guideCollectionService();
     gcs.init();
 </script>

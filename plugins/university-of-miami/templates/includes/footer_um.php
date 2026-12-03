@@ -62,7 +62,7 @@ switch ($our_site) {
 <?php include( $GLOBALS['sp_core_root'] . "/subjects/includes/track-outbound.php" ); // usage reports ?>
 </body>
 </html>
-<script type="text/javascript" language="javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript">
 
 /**
 * hoverIntent r6 // 2011.02.26 // jQuery 1.5.1+
@@ -193,7 +193,7 @@ $(".mega_child select").mouseout(function(e) {
 });
 </script>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
   function printView() {
       var visible_tab;
 
@@ -221,9 +221,12 @@ $(".mega_child select").mouseout(function(e) {
 
 
 //show print dialog
+// print buttons in the dialog (were inline onclick handlers, blocked by the strict CSP)
+$(document).on("click", "[data-sp-print]", function (e) { e.preventDefault(); if ($(this).attr("data-sp-print") === "all" && typeof printView === "function") { printView(); } else { window.print(); } });
+
 function showPrintDialog() {
   
-  $(".printer_tabs").colorbox({html: "<h1>Print Selection</h1><div class=\"printDialog\"><ul><li><a onclick=\"window.print();\" class=\"pure-button pure-button-topsearch\">Print Current Tab</a></li><li><a onclick=\"printView();\" class=\"pure-button pure-button-topsearch\">Print All Tabs</a></li></ul></div>", innerWidth:640, innerHeight:480});
+  $(".printer_tabs").colorbox({html: "<h1>Print Selection</h1><div class=\"printDialog\"><ul><li><a data-sp-print=\"tab\" class=\"pure-button pure-button-topsearch\">Print Current Tab</a></li><li><a data-sp-print=\"all\" class=\"pure-button pure-button-topsearch\">Print All Tabs</a></li></ul></div>", innerWidth:640, innerHeight:480});
 
 }
 

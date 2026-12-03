@@ -306,8 +306,9 @@ $login_form = $introtext . $sp_auth_html . ( sp_auth_local_enabled() ? '
             <button type="submit" class="pure-button pure-button-primary">' . _( "Submit" ) . '</button>
         </div>
     </fieldset>
-    <br />'.
-//    <div align="center"><a href="forgotpassword.php">' . _( "I have forgotten my password" ) . '</a></div>
+    <br />' .
+( ( ! isset( $sp_password_reset ) || $sp_password_reset ) && trim( (string) ( $email_host ?? '' ) ) !== ''
+	? '<p style="text-align:center"><a href="password-reset.php">' . _( "Forgot your password?" ) . '</a></p>' : '' ) .
 '</form>
 ' : '' );
 

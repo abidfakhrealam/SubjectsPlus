@@ -57,6 +57,6 @@ $libguides_importer->OutputOwners();
 
 </div>
 </div>
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 $('select').select2({'width':'500px'});
 </script>

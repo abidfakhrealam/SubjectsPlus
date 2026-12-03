@@ -38,7 +38,7 @@ git push -u origin main
 gh repo edit abidfakhrealam/SubjectsPlus --enable-issues --enable-wiki=false --delete-branch-on-merge
 gh api -X PUT repos/abidfakhrealam/SubjectsPlus/private-vulnerability-reporting      # SECURITY.md asks for private reports
 gh api -X PUT repos/abidfakhrealam/SubjectsPlus/branches/main/protection --input - <<'JSON'
-{"required_status_checks":{"strict":true,"contexts":["lint (8.1)","lint (8.2)","lint (8.3)","lint (8.4)","e2e"]},
+{"required_status_checks":{"strict":true,"contexts":["lint (8.3)","lint (8.4)","lint (8.5)","static-analysis","e2e","e2e-nginx"]},
  "enforce_admins":false,"required_pull_request_reviews":{"required_approving_review_count":1},"restrictions":null}
 JSON
 ```
@@ -60,7 +60,7 @@ Signing needs no keys: the workflow's `attest-build-provenance` step records a S
 archives were built by this repository's release workflow from the tagged commit (public repositories; private
 ones need GitHub Enterprise Cloud). The release notes get the verification commands appended.
 
-The `release` workflow (`.github/workflows/release.yml`) runs `php -l` on PHP 8.1–8.5, checks that the tag
+The `release` workflow (`.github/workflows/release.yml`) runs `php -l` on PHP 8.3–8.5, checks that the tag
 matches `control/includes/version.php`, builds and verifies the CSS/JS bundles, packages
 `SubjectsPlus-4.7.0-stable.zip` / `.tar.gz` with `SHA256SUMS.txt`, and publishes them with the 4.7.0 section of
 `CHANGELOG.md` as release notes. `ci.yml` runs the PHP lint matrix and the browser suite (Apache + PHP 8.3 +

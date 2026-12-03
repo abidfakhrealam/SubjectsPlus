@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        <script>
+        <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
             // Sliver Scripts
             $( function(){
                 $('.sliver-toggle-menu').click(function(){
@@ -83,7 +83,7 @@
             <li>305-284-2374</li>
         </ul>
 
-        <script>
+        <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
             // Accessibility Scripts
             $( function(){
                 $('.sliver-accessibility-toggle').click(function(){
@@ -492,7 +492,7 @@ if (is_null($header_type)
 									</div>
 
 									<div class="col-12 col-lg-4">
-										<script>
+										<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
                                             var cardItems = [
 
                                                 ['https://www.library.miami.edu/images/card-creative-studio.jpg'],
@@ -789,7 +789,7 @@ if (is_null($header_type)
 									</div>
 
 									<div class="col-12 col-lg-4">
-										<script>
+										<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
                                             var cardCollectionItems = [
 
                                                 ['https://www.library.miami.edu/images/card-chc-ochumare-sm.jpg'],

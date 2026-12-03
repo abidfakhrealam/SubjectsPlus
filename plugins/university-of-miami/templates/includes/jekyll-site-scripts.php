@@ -9,7 +9,7 @@
 <script src="https://www.library.miami.edu/assets/js/modernizr.js"></script>
 <script src="https://www.library.miami.edu/assets/js/js-offcanvas.pkgd.js"></script>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     // Append Around: https://github.com/filamentgroup/AppendAround
 
     (function( $ ){
@@ -66,7 +66,7 @@
     });
 
 </script>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     // Account Dropdown
     $( function(){
         $('.nav-account a').click(function(event){

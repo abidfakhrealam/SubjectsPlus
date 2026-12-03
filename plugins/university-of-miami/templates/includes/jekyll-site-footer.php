@@ -160,7 +160,7 @@
         </ul>
     </div>
 </section>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     // Close Tabs
     $( function(){
         $('#toolbarTabs .nav-link').click(function(){

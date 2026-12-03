@@ -63,7 +63,7 @@ class Querier  {
 	      $db_port = "3306";
 	    }
 
-	    $dsn = 'mysql:dbname=' . $dbName_SPlus . ';host=' . $hname . ';port=' . $db_port . ';charset=utf8';
+	    $dsn = 'mysql:dbname=' . $dbName_SPlus . ';host=' . $hname . ';port=' . $db_port . ';charset=utf8mb4';
 
 	    if( isset($db_cert_path) && $db_cert_path != null ) {
 		    $options = array(

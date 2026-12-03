@@ -87,7 +87,7 @@ $associated_guides_viewport .= "</div>";
 <script type="text/javascript" src="<?php echo $AssetPath; ?>/js/select2/select2.min.js"></script>
 <script type="text/javascript" src="<?php echo $AssetPath; ?>/js/guides/SubjectGuideService.js"></script>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     var sgs = subjectGuideService();
     sgs.init();
     $(document).ready(function() {

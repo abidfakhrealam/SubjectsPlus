@@ -381,7 +381,7 @@ print $results; ?>
 include("includes/footer_custom.php");
 
 ?>
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
 
     $(document).ready(function(){
 

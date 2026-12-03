@@ -254,7 +254,7 @@ if ( isset ( $v2styles ) && $v2styles == 1 ) {
 <section class="section section-half-top">
     <div class="container">
         <script src="<?php print $AssetPath; ?>um-special/bootstrap-select.js"></script>
-        <script>
+        <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
             $(function () {
                 $('#select_format').selectpicker({
                     style: 'btn-select-db',
@@ -322,7 +322,7 @@ if ( isset ( $v2styles ) && $v2styles == 1 ) {
     </div>
 </section>
 
-    <script>
+    <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
         $(function () {
             //add class to ui-autocomplete dropdown
             $('.index-search-area #quick_search').addClass("index-search-dd");

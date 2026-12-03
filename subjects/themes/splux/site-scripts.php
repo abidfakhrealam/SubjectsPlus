@@ -15,7 +15,7 @@ if ( is_file( dirname( __DIR__, 3 ) . '/assets/jquery/libs/js-offcanvas.pkgd.js'
 }
 ?>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     // Append Around: https://github.com/filamentgroup/AppendAround
 
     (function( $ ){

@@ -1,8 +1,8 @@
-# Release workflow: on a version tag (v4.7.1 …) lint every PHP file on PHP 8.1–8.5, build and verify
+# Release workflow: on a version tag (v4.7.1 …) lint every PHP file on PHP 8.3–8.5, build and verify
 # the front-end bundles, package SubjectsPlus-<version>.zip / .tar.gz with SHA256SUMS.txt, sign them
 # (GitHub build-provenance attestation, Sigstore) and publish them as a GitHub release.
 #
-# Verify a download:  gh attestation verify SubjectsPlus-4.8.1.zip --repo <owner>/SubjectsPlus
+# Verify a download:  gh attestation verify SubjectsPlus-4.8.2.zip --repo <owner>/SubjectsPlus
 #                     sha256sum -c SHA256SUMS.txt
 name: release
 
@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2

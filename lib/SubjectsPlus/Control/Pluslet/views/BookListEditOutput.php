@@ -20,7 +20,7 @@
     }
     ?></textarea>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     var b = bookList();
     b.initEditView();
 </script>

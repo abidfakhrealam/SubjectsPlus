@@ -594,7 +594,7 @@ WHERE location.location_id = " . $record[0]['location_id']);
 
             }
 
-            echo "<script>";
+            echo "<script nonce=\"{$GLOBALS['sp_csp_nonce']}\">";
             echo "var previously_imported = " . json_encode($previously_imported) . ";";
             echo "</script>";
             echo "</section>";

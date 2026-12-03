@@ -346,7 +346,7 @@ ob_end_flush ();
 			<div id="guide-container-width">
 
 				<?php global $guide_container_width; ?>
-				<script>
+				<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 					$('#guide-container-width').css('width', '<?php echo $guide_container_width[0]; ?>');
 
 				</script>
@@ -499,7 +499,7 @@ echo \SubjectsPlus\Core\Editor::assets();
 <script src="<?php echo sp_h( $AssetPath ); ?>js/admin/guide-a11y.js<?php echo sp_asset_v(); ?>"></script>
 <script src="<?php echo sp_h( $AssetPath ); ?>js/admin/guide-ui.js<?php echo sp_asset_v(); ?>"></script>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 
     $(document).ready(function() {
 

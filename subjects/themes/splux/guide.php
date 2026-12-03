@@ -290,7 +290,7 @@ if (isset ($header_type) && $header_type == 'splux') {
 ?>
 
 
-<script type="text/javascript" language="javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript">
 
     $(document).ready(function(){
 
@@ -413,7 +413,7 @@ if (isset ($header_type) && $header_type == 'splux') { ?>
 
 <?php
 if (isset ($header_type) && $header_type == 'med') { ?>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $("#tab-container").css("visibility", "visible");
 </script>
 <?php   }
@@ -465,7 +465,7 @@ if (isset ($header_type) && $header_type == 'med') { ?>
 }
 </style>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 
 var $target_blank_links = $(".target_blank_links");
 $target_blank_links.each(function() {
@@ -503,7 +503,7 @@ $(document.body).on('click','a[id*=boxid-]', function(event) {
 </script>
 
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 <?php include('./includes/js/hash.js'); ?>
 <?php include('./includes/js/track.js'); ?>
 <?php include('./includes/js/tabDropdown.js'); ?>

@@ -47,6 +47,7 @@ function sp_version() {
 $GLOBALS['sp_version'] = sp_version(); // 4.7.1: was never set, so pages and the installer lock showed no version
 
 // Content-Security-Policy ($sp_csp in config.php; 4.7.1)
+$GLOBALS['sp_csp_nonce'] = sp_csp_nonce(); // printed in the application's inline <script> tags
 sp_send_csp();
 // workflow permission for publishing records; added here so older config.php files get it too
 if ( isset( $all_ptags ) && is_array( $all_ptags ) && ! in_array( 'approver', $all_ptags, true ) ) {
@@ -343,7 +344,7 @@ function sp_access_url( $url, $restriction ) {
 
 function checkSession() {
 
-	global $salt;
+	global $salt, $sp_session_idle_minutes;
 
 	if ( isset( $_SESSION['checkit'] ) ) {
 
@@ -354,6 +355,20 @@ function checkSession() {
 		}
 	} else {
 		$result = "failure";
+	}
+
+	// Idle timeout: a staff session that has not been used for $sp_session_idle_minutes (config.php,
+	// default 60, 0 = off) is signed out. Checked here so every staff page, AJAX helper and download
+	// is covered.
+	if ( $result === "ok" ) {
+		$idle = isset( $sp_session_idle_minutes ) ? (int) $sp_session_idle_minutes : 60;
+		$last = (int) ( $_SESSION['sp_last_activity'] ?? 0 );
+		if ( $idle > 0 && $last > 0 && time() - $last > $idle * 60 ) {
+			$_SESSION = array();
+			$_SESSION['sp_auth_error'] = sp_h( sprintf( _( "You were signed out after %d minutes without activity. Please sign in again." ), $idle ) );
+			return "failure";
+		}
+		$_SESSION['sp_last_activity'] = time();
 	}
 
 	return $result;
@@ -848,6 +863,54 @@ function sp_purifier() {
 	return $purifier;
 }
 
+/**
+ * HTML written by staff (guide boxes, FAQ answers, record descriptions, bios, video notes).
+ * With $sp_sanitize_staff_html = TRUE, HTML saved by staff who are not administrators is cleaned
+ * with HTMLPurifier: formatting, headings, lists, tables, images, links and YouTube/Vimeo/Kaltura/
+ * Panopto/Google iframes stay; scripts, event handlers, forms, objects and javascript: links go.
+ * Administrators, and every save when the setting is off (the default), keep the HTML as written.
+ */
+function sp_sanitize_staff_html( $html ) {
+	$html = (string) $html;
+	if ( empty( $GLOBALS['sp_sanitize_staff_html'] ) || trim( $html ) === '' ) {
+		return $html;
+	}
+	if ( ! empty( $_SESSION['admin'] ) && (int) $_SESSION['admin'] === 1 ) {
+		return $html;
+	}
+
+	return sp_staff_purifier()->purify( $html );
+}
+
+function sp_staff_purifier() {
+	static $purifier = null;
+	if ( $purifier === null ) {
+		$config   = HTMLPurifier_Config::createDefault();
+		$cacheDir = dirname( dirname( __DIR__ ) ) . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'cache' . DIRECTORY_SEPARATOR . 'htmlpurifier';
+		if ( ( is_dir( $cacheDir ) || @mkdir( $cacheDir, 0755, true ) ) && is_writable( $cacheDir ) ) {
+			$config->set( 'Cache.SerializerPath', $cacheDir );
+		} else {
+			$config->set( 'Cache.DefinitionImpl', null );
+		}
+		$config->set( 'HTML.DefinitionID', 'sp-staff-html' );
+		$config->set( 'HTML.DefinitionRev', 1 );
+		$config->set( 'Attr.AllowedFrameTargets', array( '_blank' ) );
+		$config->set( 'HTML.TargetNoopener', true );
+		$config->set( 'Attr.EnableID', true );
+		$config->set( 'HTML.SafeIframe', true );
+		$config->set( 'URI.SafeIframeRegexp', '%^https://(www\\.youtube(-nocookie)?\\.com/embed/|player\\.vimeo\\.com/video/|[a-z0-9.-]+\\.kaltura\\.com/|[a-z0-9.-]+\\.panopto\\.(com|eu)/|docs\\.google\\.com/|calendar\\.google\\.com/|www\\.google\\.com/maps/embed)%' );
+		$config->set( 'URI.AllowedSchemes', array( 'http' => true, 'https' => true, 'mailto' => true, 'tel' => true ) );
+		if ( $def = $config->maybeGetRawHTMLDefinition() ) {
+			$def->addAttribute( 'iframe', 'allowfullscreen', 'Bool' );
+			$def->addAttribute( 'iframe', 'title', 'Text' );
+			$def->addAttribute( 'iframe', 'allow', 'Text' );
+		}
+		$purifier = new HTMLPurifier( $config );
+	}
+
+	return $purifier;
+}
+
 function scrubData( $string, $type = "text" ) {
 
 	switch ( $type ) {
@@ -857,6 +920,7 @@ function scrubData( $string, $type = "text" ) {
 			$string = sp_purifier()->purify( $string );
 			break;
 		case "richtext":
+			$string = sp_sanitize_staff_html( (string) $string );
 			break;
 		case "richtext_html_purifier":
 			$string = sp_purifier()->purify( (string) $string );

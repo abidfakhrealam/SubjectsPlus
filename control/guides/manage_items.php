@@ -80,7 +80,7 @@ foreach ($subs_result as $myrow) {
 
 $all_guides = "
 <form method=\"post\" action=\"index.php\" name=\"form\">
-<select name=\"item\" size=\"1\" onChange=\"window.location=this.options[selectedIndex].value\">
+<select name=\"item\" size=\"1\" data-sp-navigate=\"1\">
 <option value=\"\">" . _("-- Choose a Different Guide --") . "</option>
 $subs_option_boxes
 </select>
@@ -177,7 +177,7 @@ include("../includes/footer.php");
 ?>
 
 
-<script type="text/javascript">
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
     var user_id = "<?php print $_SESSION["staff_id"]; ?>";
     var user_name = "<?php print $_SESSION["fname"] . " " . $_SESSION["lname"]; ?>";
     var subject_id = "<?php print $postvar_subject_id; ?>";

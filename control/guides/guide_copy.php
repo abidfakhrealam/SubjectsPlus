@@ -97,7 +97,7 @@ $guide_list_output = $db->getConnection()->query( "SELECT subject_id, subject, a
         </div>
     </div>
 </div>
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $('.create-guide').on('click', function () {
 
         var selected_guide = $('.guide-option:selected').val();
@@ -130,7 +130,7 @@ $guide_list_output = $db->getConnection()->query( "SELECT subject_id, subject, a
     }
 </style>
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     $(document).ready(function () {
 
         $('#guides').select2();

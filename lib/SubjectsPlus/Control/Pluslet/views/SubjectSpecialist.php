@@ -51,7 +51,7 @@
 
 
 
-<script>
+<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
     if(typeof subjectSpecialist == 'function' ) {
         var ss = subjectSpecialist();
         ss.init();

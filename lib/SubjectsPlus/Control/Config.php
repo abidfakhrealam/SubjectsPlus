@@ -227,7 +227,7 @@ class Config {
 		}
 
 		try {
-			$dsn            = 'mysql:dbname=' . $this->lobjNewConfigValues['dbName_SPlus'] . ';host=' . $this->lobjNewConfigValues['hname'] . ';port=' . $this->lobjNewConfigValues['db_port'] . ';charset=utf8';
+			$dsn            = 'mysql:dbname=' . $this->lobjNewConfigValues['dbName_SPlus'] . ';host=' . $this->lobjNewConfigValues['hname'] . ';port=' . $this->lobjNewConfigValues['db_port'] . ';charset=utf8mb4';
 			$lobjConnection = new PDO( $dsn, $this->lobjNewConfigValues['uname'], $this->lobjNewConfigValues['pword'], $options );
 		} catch ( \PDOException $e ) {
 			$lstrError .= "<h1>There was a problem connecting to the database.</h1>";
@@ -479,7 +479,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'all_tbtags' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
 						break;
 					}
 
@@ -537,7 +537,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'BaseURL' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
 						break;
 					}
 
@@ -1182,7 +1182,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'all_tbtags' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Edit?" ) . "</a></span>\n";
 						break;
 					}
 
@@ -1222,7 +1222,7 @@ class Config {
 					//configurations
 					if ( in_array( $lstrKey, array( 'BaseURL' ) ) ) {
 						$lstrHTML .= " disabled />\n<br /><span style=\"font-size: smaller\">**" . _( "This is automatically generated on installation" ) . ".
-										<a onclick=\"javascript: enableTextBox(this);\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
+										<a data-sp-call=\"enableTextBox\" style=\"cursor: pointer; color: #C03957; text-decoration: underline;\" >" . _( "Not right?" ) . "</a></span>\n";
 						break;
 					}
 
