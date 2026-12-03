@@ -13,7 +13,7 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 <div class="container">
 	<p class="splux-powered">Powered by <a href="https://www.subjectsplus.com/" class="no-decoration default">SubjectsPlus</a></p>
 </div>
-<?php include __DIR__ . '/splux-site-footer.php'; ?>
+<?php include sp_theme_page( 'includes/splux-site-footer.php' ); ?>
 </div><!-- /.c-offcanvas-content-wrap -->
 <div class="c-offcanvas is-hidden slim-nosliver" id="left">
 	<div class="navbar mobile">
@@ -21,9 +21,9 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 	</div>
 </div>
 </div><!-- /#wrap -->
-<?php include __DIR__ . '/splux-site-scripts.php'; ?>
+<?php include sp_theme_page( 'includes/splux-site-scripts.php' ); ?>
 <script src="<?php echo htmlspecialchars( $AssetPath, ENT_QUOTES, 'UTF-8' ); ?>js/public/guide-print.js?v=<?php echo \SubjectsPlus\Core\Version::current(); ?>"></script>
 <?php sp_do_action( 'public.footer_scripts' ); ?>
-<?php include __DIR__ . '/track-outbound.php'; // usage reports ?>
+<?php include sp_theme_page( 'includes/track-outbound.php' ); // usage reports ?>
 </body>
 </html>

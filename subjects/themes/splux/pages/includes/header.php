@@ -59,7 +59,7 @@ $v2styles = true; // pages use this to know the title is printed here
 <?php echo sp_preview_banner(); ?>
 <div id="wrap">
 <div class="c-offcanvas-content-wrap">
-<?php include __DIR__ . '/splux-site-header.php'; ?>
+<?php include sp_theme_page( 'includes/splux-site-header.php' ); ?>
 <div class="container splux-utility"><?php echo sp_lang_switcher(); ?><?php if ( $search_form !== '' ) : ?><div class="splux-search"><?php echo $search_form; ?></div><?php endif; ?></div>
 <?php sp_do_action( 'public.after_header' ); ?>
 <div class="wrapper-full">

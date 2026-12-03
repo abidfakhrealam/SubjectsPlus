@@ -16,6 +16,14 @@ require_once "../control/includes/config.php";
 require_once "../control/includes/functions.php";
 require_once "../control/includes/autoloader.php";
 
+// 4.8.4: databases with filters (pages/includes/databases-finder.php), unless the site chose the classic
+// list or the address asks for it (?letter=…, ?subject_id=…, a search posted by the classic box)
+if ( sp_setting( 'databases.view', 'filters' ) !== 'classic' && ! isset( $_GET['letter'] ) && ! isset( $_GET['subject_id'] )
+	&& ( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) !== 'POST' && ( $sp_finder_page = sp_theme_page_path( 'includes/databases-finder.php' ) ) !== null ) {
+	include $sp_finder_page;
+	return;
+}
+
 
 
 $db = new Querier;

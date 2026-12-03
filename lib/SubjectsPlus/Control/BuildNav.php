@@ -44,6 +44,7 @@ class BuildNav {
 			array( $t( 'Find & Bulk Edit' ), $c . 'records/bulk.php', 'records', $t( 'Change many records at once' ) ),
 			array( $t( 'Import & Export' ), $c . 'records/import_export.php', 'records', $t( 'CSV and other formats' ) ),
 			array( $t( 'Databases by Subject' ), $c . 'records/subject_databases.php', 'records', $t( 'Ranking per subject' ) ),
+			array( $t( 'Best for a Subject' ), $c . 'records/best_bets.php', 'records', $t( 'Databases shown first for a subject' ) ),
 		);
 		if ( ! empty( $is_um ) ) {
 			$records[] = array( $t( 'Reference Statistics' ), $c . 'stats/', 'records', $t( 'Overview and new transactions' ) );
@@ -210,6 +211,7 @@ class BuildNav {
 		      . $photo . '<span class="sp-staff-nav__user-name">' . $h( $name ) . '</span><span aria-hidden="true">▾</span></button>'
 		      . '<div class="sp-mega sp-mega--small" id="sp-mega-user"><div class="sp-mega__inner"><ul>'
 		      . '<li><a href="' . $h( $CpanelPath . 'admin/profile.php' ) . '">' . $h( $t( 'Edit Your Profile' ) ) . '</a></li>'
+		      . '<li><a href="' . $h( $CpanelPath . 'two-factor.php' ) . '">' . $h( $t( 'Two-factor sign-in' ) ) . '</a></li>'
 		      . '<li><a href="' . $h( $PublicPath ) . '" target="_blank" rel="noopener">' . $h( $t( 'View public site' ) ) . '<span class="sp-visually-hidden"> ' . $h( $t( '(opens in a new tab)' ) ) . '</span></a></li>'
 		      . '<li><a href="' . $h( $CpanelPath . 'logout.php' ) . '">' . $h( $t( 'Log Out' ) ) . '</a></li>'
 		      . '</ul></div></div></div>';

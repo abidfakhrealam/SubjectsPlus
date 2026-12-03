@@ -40,6 +40,10 @@ check() {
     if composer validate --no-check-publish --no-check-all -q 2>/dev/null; then echo "  ✓ composer.lock matches composer.json"
     else echo "  ✗ composer.lock is out of date: run  composer update --lock"; bad=1; fi
   fi
+  if command -v php >/dev/null 2>&1; then
+    if php tools/theme-pages.php status >/dev/null 2>&1; then echo "  ✓ built-in themes are up to date with base"
+    else echo "  ✗ a built-in theme has copies to update or merge: php tools/theme-pages.php status"; bad=1; fi
+  fi
   return $bad
 }
 

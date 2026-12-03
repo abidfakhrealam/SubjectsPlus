@@ -1,55 +1,47 @@
 {
-  "name": "Feature Hero",
-  "slug": "feature-hero",
-  "version": "1.0.0",
-  "description": "Ported from the SubjectsPlus 4.3 “um-new” layout: slim header with an off-canvas menu, a large search band, pill tabs and librarian cards.",
-  "extends": "base",
-  "requires": {
-    "subjectsplus": ">=4.8.0"
-  },
-  "scheme": "light",
-  "contrast": "normal",
-  "tokens": {
-    "--sp-color-bg": "#ffffff",
-    "--sp-color-surface-alt": "#eef4f1",
-    "--sp-color-row-alt": "#f3f7f5",
-    "--sp-color-primary": "#0f4d36",
-    "--sp-color-accent": "#b04e0f",
-    "--sp-color-link": "#0f5a3e",
-    "--sp-color-link-hover": "#08301f",
-    "--sp-color-focus": "#0f4d36",
-    "--sp-color-header-bg": "#ffffff",
-    "--sp-color-header-fg": "#0f4d36",
-    "--sp-color-nav-bg": "#ffffff",
-    "--sp-color-nav-fg": "#0f4d36",
-    "--sp-color-nav-active": "#b04e0f",
-    "--sp-color-band-bg": "#0f4d36",
-    "--sp-color-band-fg": "#ffffff",
-    "--sp-color-footer-bg": "#111111",
-    "--sp-color-footer-fg": "#f2f2f2",
-    "--sp-color-footer-link": "#9fe0c1",
-    "--sp-hero-bg": "#0f4d36",
-    "--sp-radius": "8px",
-    "--sp-radius-lg": "14px"
-  },
-  "stylesheets": [
-    "css/base.css",
-    "css/layouts.css",
-    "css/theme.css"
-  ],
-  "layout": {
-    "header": "slim",
-    "home": "feature",
-    "listing": "feature",
-    "guide": "minimal",
-    "footer": "band"
-  },
-  "standalone": true,
-  "head_scripts": [
-    "js/display.js"
-  ],
-  "scripts": [
-    "js/layouts.js"
-  ],
-  "preview": "images/preview.png"
+    "name": "Feature Hero",
+    "slug": "feature-hero",
+    "version": "1.0.0",
+    "description": "Ported from the SubjectsPlus 4.3 “um-new” layout: slim header with an off-canvas menu, a large search band, pill tabs and librarian cards.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.0"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "tokens": {
+        "--sp-color-bg": "#ffffff",
+        "--sp-color-surface-alt": "#eef4f1",
+        "--sp-color-row-alt": "#f3f7f5",
+        "--sp-color-primary": "#0f4d36",
+        "--sp-color-accent": "#b04e0f",
+        "--sp-color-link": "#0f5a3e",
+        "--sp-color-link-hover": "#08301f",
+        "--sp-color-focus": "#0f4d36",
+        "--sp-color-header-bg": "#ffffff",
+        "--sp-color-header-fg": "#0f4d36",
+        "--sp-color-nav-bg": "#ffffff",
+        "--sp-color-nav-fg": "#0f4d36",
+        "--sp-color-nav-active": "#b04e0f",
+        "--sp-color-band-bg": "#0f4d36",
+        "--sp-color-band-fg": "#ffffff",
+        "--sp-color-footer-bg": "#111111",
+        "--sp-color-footer-fg": "#f2f2f2",
+        "--sp-color-footer-link": "#9fe0c1",
+        "--sp-hero-bg": "#0f4d36",
+        "--sp-radius": "8px",
+        "--sp-radius-lg": "14px"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "layout": {
+        "header": "slim",
+        "home": "feature",
+        "listing": "feature",
+        "guide": "minimal",
+        "footer": "band"
+    },
+    "preview": "images/preview.png",
+    "sparse": true
 }

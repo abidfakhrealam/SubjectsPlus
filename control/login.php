@@ -211,6 +211,50 @@ if ( $postvar_username != "" && ! $sp_login_token_ok ) {
 	$postvar_username = "";
 }
 
+// ---- two-factor sign-in, second step (4.8.4)
+$sp_2fa_form = '';
+if ( ! empty( $_SESSION['sp_2fa_pending'] ) ) {
+	$sp_sid = (int) $_SESSION['sp_2fa_pending'];
+	if ( isset( $_GET['cancel2fa'] ) || time() - (int) ( $_SESSION['sp_2fa_since'] ?? 0 ) > 600 ) { // 10 minutes to enter the code
+		$_SESSION = array( 'sp_login_csrf' => bin2hex( random_bytes( 16 ) ) );
+		$introtext = isset( $_GET['cancel2fa'] ) ? '' : "<p align=\"center\"><strong>" . _( "The sign-in took too long. Please sign in again." ) . "</strong></p><br />";
+	} else {
+		$sp_2fa_msg = '';
+		if ( isset( $_POST['sp_totp'] ) && is_string( $_POST['sp_totp'] ) ) {
+			list( $sp_ok ) = \SubjectsPlus\Control\RateLimiter::ready() ? \SubjectsPlus\Control\RateLimiter::hit( '2fa:' . $sp_sid, 5, 900 ) : array( true );
+			if ( ! $sp_login_token_ok_2fa = ( isset( $_POST['sp_login_csrf'] ) && is_string( $_POST['sp_login_csrf'] ) && hash_equals( (string) $_SESSION['sp_login_csrf'], $_POST['sp_login_csrf'] ) ) ) {
+				$sp_2fa_msg = _( "Your session expired. Please try again." );
+			} elseif ( ! $sp_ok ) {
+				$sp_2fa_msg = _( "Too many wrong codes. Wait 15 minutes, or ask an administrator to switch two-factor sign-in off for your account." );
+			} elseif ( \SubjectsPlus\Control\TwoFactor::verify( $sp_sid, $_POST['sp_totp'] ) ) {
+				$sp_hold = (array) $_SESSION['sp_2fa_hold'];
+				$sp_dest = $_SESSION['desired_page'] ?? null;
+				session_regenerate_id( true );
+				$_SESSION = $sp_hold;
+				unset( $_SESSION['desired_page'] );
+				\SubjectsPlus\Control\AuditLog::add( 'auth.two_factor', 'staff', (string) $sp_sid, 'Signed in with two-factor sign-in' );
+				header( 'location:' . ( $sp_dest ? sp_safe_local_redirect( $sp_dest, 'index.php' ) : 'index.php' ) );
+				exit();
+			} else {
+				$sp_2fa_msg = _( "That code did not work. Enter the current 6-digit code from your app, or one of your recovery codes." );
+				\SubjectsPlus\Control\AuditLog::add( 'auth.two_factor_failed', 'staff', (string) $sp_sid, 'Wrong two-factor code' );
+			}
+		}
+		$sp_2fa_form = ( $sp_2fa_msg !== '' ? '<p class="sp-auth-error" role="alert" style="background:#fdecea;padding:.6em;border-radius:4px">' . sp_h( $sp_2fa_msg ) . '</p>' : '' ) . '
+<form action="login.php" method="post" class="pure-form pure-form-stacked" autocomplete="off">
+<input type="hidden" name="sp_login_csrf" value="' . sp_h( $_SESSION['sp_login_csrf'] ) . '" />
+<fieldset>
+	<legend>' . _( "Two-factor sign-in" ) . '</legend>
+	<p>' . _( "Enter the 6-digit code from your authenticator app. Lost your phone? Enter one of your recovery codes instead." ) . '</p>
+	<label for="sp_totp">' . _( "Code" ) . '</label>
+	<input id="sp_totp" name="sp_totp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required autofocus>
+	<button type="submit" class="pure-button pure-button-primary" style="margin-top:.6em">' . _( "Verify" ) . '</button>
+	<p><a href="login.php?cancel2fa=1">' . _( "Cancel and sign in as someone else" ) . '</a></p>
+</fieldset></form>';
+		$postvar_username = ''; // no password step while the code is awaited
+	}
+}
+
 if ( ( $postvar_username != "" ) AND ( isset( $postvar_password ) ) ) {
 
 	// just to try to be nice, try appending the defined (in config.php) campus ending (@yourcollege.edu)
@@ -236,6 +280,16 @@ if ( ( $postvar_username != "" ) AND ( isset( $postvar_password ) ) ) {
 	if ( $checker == "throttled" ) {
 		$introtext = "<p align=\"center\"><strong>" . sprintf( _( "Too many failed login attempts. Please wait %d minutes and try again, or contact your SubjectsPlus administrator." ), ! empty( $sp_login_window_minutes ) ? (int) $sp_login_window_minutes : 15 ) . "</strong></p><br />";
 		$success   = "no";
+	} elseif ( $checker == "success" && \SubjectsPlus\Control\TwoFactor::ready() && \SubjectsPlus\Control\TwoFactor::enabled( (int) ( $_SESSION['staff_id'] ?? 0 ) ) ) {
+		// two-factor sign-in (4.8.4): keep the signed-in session aside until the code from the app is checked
+		$sp_hold = $_SESSION;
+		$_SESSION = array( 'sp_2fa_pending' => (int) $sp_hold['staff_id'], 'sp_2fa_hold' => $sp_hold, 'sp_2fa_since' => time(),
+			'sp_login_csrf' => $sp_hold['sp_login_csrf'] ?? bin2hex( random_bytes( 16 ) ) );
+		if ( isset( $sp_hold['desired_page'] ) ) {
+			$_SESSION['desired_page'] = $sp_hold['desired_page'];
+		}
+		header( "location:login.php" );
+		exit();
 	} elseif ( $checker == "success" ) {
 		if ( isset( $_SESSION["desired_page"] ) ) {
 			$loc = sp_safe_local_redirect( $_SESSION["desired_page"], "index.php" ); // no //evil.example open redirects
@@ -285,7 +339,7 @@ if ( $sp_auth_html !== '' && sp_auth_local_enabled() ) {
 	$sp_auth_html .= '<p style="text-align:center;color:#666">' . _( "or sign in with your SubjectsPlus password" ) . '</p>';
 }
 
-$login_form = $introtext . $sp_auth_html . ( sp_auth_local_enabled() ? '
+$login_form = $sp_2fa_form !== '' ? $sp_2fa_form : $introtext . $sp_auth_html . ( sp_auth_local_enabled() ? '
 <form action="login.php" method="post" class="pure-form pure-form-stacked">
 <input type="hidden" name="thecount" value="' . (int) $postvar_thecount . '" />
 <input type="hidden" name="sp_login_csrf" value="' . sp_h( $_SESSION['sp_login_csrf'] ) . '" />

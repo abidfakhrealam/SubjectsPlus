@@ -1,55 +1,47 @@
 {
-  "name": "Discovery Cards",
-  "slug": "discovery",
-  "version": "1.0.0",
-  "description": "New layout: search first, with search scopes, guides as cards and filters on the left of listing pages.",
-  "extends": "base",
-  "requires": {
-    "subjectsplus": ">=4.8.0"
-  },
-  "scheme": "light",
-  "contrast": "normal",
-  "tokens": {
-    "--sp-color-bg": "#f3f6fb",
-    "--sp-color-surface-alt": "#e8eef8",
-    "--sp-color-row-alt": "#f0f4fa",
-    "--sp-color-primary": "#0b5cad",
-    "--sp-color-accent": "#b23a0b",
-    "--sp-color-link": "#0a56a3",
-    "--sp-color-link-hover": "#073a6e",
-    "--sp-color-focus": "#0b5cad",
-    "--sp-color-header-bg": "#0b5cad",
-    "--sp-color-header-fg": "#ffffff",
-    "--sp-color-nav-bg": "#0b5cad",
-    "--sp-color-nav-fg": "#ffffff",
-    "--sp-color-nav-active": "#ffffff",
-    "--sp-color-band-bg": "#083f78",
-    "--sp-color-band-fg": "#ffffff",
-    "--sp-color-footer-bg": "#0d2240",
-    "--sp-color-footer-fg": "#f0f4fa",
-    "--sp-color-footer-link": "#a9cdf5",
-    "--sp-hero-bg": "#083f78",
-    "--sp-radius": "10px",
-    "--sp-radius-lg": "16px"
-  },
-  "stylesheets": [
-    "css/base.css",
-    "css/layouts.css",
-    "css/theme.css"
-  ],
-  "layout": {
-    "header": "compact",
-    "home": "cards",
-    "listing": "facets",
-    "guide": "cards",
-    "footer": "wide"
-  },
-  "standalone": true,
-  "head_scripts": [
-    "js/display.js"
-  ],
-  "scripts": [
-    "js/layouts.js"
-  ],
-  "preview": "images/preview.png"
+    "name": "Discovery Cards",
+    "slug": "discovery",
+    "version": "1.0.0",
+    "description": "New layout: search first, with search scopes, guides as cards and filters on the left of listing pages.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.0"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "tokens": {
+        "--sp-color-bg": "#f3f6fb",
+        "--sp-color-surface-alt": "#e8eef8",
+        "--sp-color-row-alt": "#f0f4fa",
+        "--sp-color-primary": "#0b5cad",
+        "--sp-color-accent": "#b23a0b",
+        "--sp-color-link": "#0a56a3",
+        "--sp-color-link-hover": "#073a6e",
+        "--sp-color-focus": "#0b5cad",
+        "--sp-color-header-bg": "#0b5cad",
+        "--sp-color-header-fg": "#ffffff",
+        "--sp-color-nav-bg": "#0b5cad",
+        "--sp-color-nav-fg": "#ffffff",
+        "--sp-color-nav-active": "#ffffff",
+        "--sp-color-band-bg": "#083f78",
+        "--sp-color-band-fg": "#ffffff",
+        "--sp-color-footer-bg": "#0d2240",
+        "--sp-color-footer-fg": "#f0f4fa",
+        "--sp-color-footer-link": "#a9cdf5",
+        "--sp-hero-bg": "#083f78",
+        "--sp-radius": "10px",
+        "--sp-radius-lg": "16px"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "layout": {
+        "header": "compact",
+        "home": "cards",
+        "listing": "facets",
+        "guide": "cards",
+        "footer": "wide"
+    },
+    "preview": "images/preview.png",
+    "sparse": true
 }

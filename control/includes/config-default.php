@@ -527,7 +527,9 @@ $link_check_interval_days = 7;
 
 // Content-Security-Policy sent by SubjectsPlus (4.7.1): "baseline" (default), "strict" (no scripts, styles,
 // fonts or frames from other sites except those listed in $sp_csp_allow), "report-only" (strict policy
-// reported, not enforced: check the browser console first) or "off" (only what the web server sends)
+// reported, not enforced: check the browser console first) or "off" (only what the web server sends).
+// "strict-styles" (4.8.4) is "strict" plus: on public pages <style> blocks need the page's nonce, so injected
+// CSS cannot run (style="…" attributes in guide content still work; <style> blocks typed into a guide box do not).
 $sp_csp = "baseline";
 $sp_csp_allow = array( "https://fonts.googleapis.com", "https://fonts.gstatic.com" );
 

@@ -1,0 +1,275 @@
+<?php
+namespace SubjectsPlus\Control;
+
+use PDO;
+
+/**
+ * Databases A–Z with filters (4.8.4): the records shown on the public A–Z list, filtered by subject, type
+ * of content, access, features, publisher, first letter, trial and a text search, with the number of
+ * matches beside every filter value (each count leaves out that filter's own choice, so choosing one
+ * value never hides the others).
+ *
+ * Sites keep a few hundred to a few thousand records, so the displayable records are read once per
+ * request and filtered in PHP; nothing here writes to the database.
+ */
+final class DatabaseFinder {
+	public const PER_PAGE = 25;
+
+	/** @var array<int, array>|null */
+	private static $records = null;
+
+	/** Clean filters from a request (GET); unknown or malformed values are dropped. */
+	public static function filters( array $in ): array {
+		$ints = function ( $v ) {
+			$out = array();
+			foreach ( (array) $v as $x ) {
+				if ( is_scalar( $x ) && ctype_digit( (string) $x ) && (int) $x > 0 ) {
+					$out[] = (int) $x;
+				}
+			}
+
+			return array_values( array_unique( $out ) );
+		};
+		$str  = fn( $v, $max ) => is_string( $v ) ? mb_substr( trim( $v ), 0, $max ) : '';
+		$tags = array();
+		foreach ( (array) ( $in['feature'] ?? array() ) as $t ) {
+			if ( is_string( $t ) && isset( self::features()[ $t ] ) ) {
+				$tags[] = $t;
+			}
+		}
+		$az   = strtoupper( $str( $in['az'] ?? '', 3 ) );
+		$sort = $str( $in['sort'] ?? '', 10 );
+
+		return array(
+			'q'       => $str( $in['q'] ?? '', 100 ),
+			'subject' => $ints( $in['subject'] ?? array() ),
+			'type'    => $ints( $in['type'] ?? array() ),
+			'access'  => $ints( $in['access'] ?? array() ),
+			'feature' => array_values( array_unique( $tags ) ),
+			'vendor'  => $str( $in['vendor'] ?? '', 255 ),
+			'az'      => preg_match( '/^([A-Z]|0-9)$/', $az ) ? $az : '',
+			'trial'   => ! empty( $in['trial'] ),
+			'sort'    => in_array( $sort, array( 'title', 'new' ), true ) ? $sort : 'title',
+			'page'    => max( 1, (int) ( is_scalar( $in['page'] ?? null ) ? $in['page'] : 1 ) ),
+		);
+	}
+
+	/** Record tags that are offered as features (config.php $all_ctags), with readable names. */
+	public static function features(): array {
+		$names = array( 'full_text' => 'Full text', 'openurl' => 'Find-it link (OpenURL)', 'images' => 'Images', 'video' => 'Video',
+			'audio' => 'Audio', 'Mobile_Enabled' => 'Mobile friendly', 'New_Databases' => 'New' );
+		$out   = array();
+		foreach ( (array) ( $GLOBALS['all_ctags'] ?? array_keys( $names ) ) as $t ) {
+			if ( is_string( $t ) && $t !== '' ) {
+				$out[ $t ] = $names[ $t ] ?? ucfirst( str_replace( '_', ' ', $t ) );
+			}
+		}
+
+		return $out;
+	}
+
+	/** Every record the public A–Z list shows, with its subjects, types, access and tags. */
+	public static function records(): array {
+		if ( self::$records !== null ) {
+			return self::$records;
+		}
+		$db  = ( new Querier() )->getConnection();
+		$out = array();
+		$st  = $db->query( "SELECT t.title_id, t.title, t.alternate_title, t.pre, t.description, t.vendor,
+				l.location, l.access_restrictions, r.restrictions, l.ctags, l.display_note, l.helpguide, l.trial_start, l.trial_end, l.location_id
+			FROM title t
+			JOIN location_title lt ON lt.title_id = t.title_id
+			JOIN location l ON l.location_id = lt.location_id
+			LEFT JOIN restrictions r ON r.restrictions_id = l.access_restrictions
+			WHERE t.title <> '' AND l.eres_display = 'Y'
+			ORDER BY t.title_id, l.location_id" );
+		$today = date( 'Y-m-d' );
+		foreach ( $st->fetchAll( PDO::FETCH_ASSOC ) as $r ) {
+			$id = (int) $r['title_id'];
+			if ( isset( $out[ $id ] ) ) {
+				continue; // first location of a record, as on the A–Z list
+			}
+			$title      = trim( (string) $r['title'] );
+			$out[ $id ] = array(
+				'id'          => $id,
+				'title'       => $title,
+				'alt'         => (string) $r['alternate_title'],
+				'pre'         => (string) $r['pre'],
+				'description' => (string) $r['description'],
+				'vendor'      => trim( (string) $r['vendor'] ),
+				'url'         => (string) $r['location'],
+				'access'      => (int) $r['access_restrictions'],
+				'access_name' => (string) $r['restrictions'],
+				'tags'        => array_values( array_filter( array_map( 'trim', explode( '|', (string) $r['ctags'] ) ) ) ),
+				'note'        => (string) $r['display_note'],
+				'help'        => (string) $r['helpguide'],
+				'trial'       => $r['trial_start'] && $r['trial_end'] && $r['trial_start'] <= $today && $today <= $r['trial_end'],
+				'letter'      => self::letter( $title ),
+				'subjects'    => array(),
+				'types'       => array(),
+				'best'        => array(),
+			);
+		}
+		if ( $out ) {
+			$best = Schema::hasColumn( 'rank', 'best_bet' ) ? 'rk.best_bet' : '0';
+			$st   = $db->query( "SELECT rk.title_id, rk.subject_id, s.subject, rk.source_id, so.source, $best AS best
+				FROM `rank` rk
+				JOIN subject s ON s.subject_id = rk.subject_id AND s.active = 1
+				LEFT JOIN source so ON so.source_id = rk.source_id
+				WHERE rk.dbbysub_active = 1" );
+			foreach ( $st->fetchAll( PDO::FETCH_ASSOC ) as $r ) {
+				$id = (int) $r['title_id'];
+				if ( ! isset( $out[ $id ] ) ) {
+					continue;
+				}
+				$out[ $id ]['subjects'][ (int) $r['subject_id'] ] = (string) $r['subject'];
+				if ( $r['source_id'] !== null && $r['source'] !== null ) {
+					$out[ $id ]['types'][ (int) $r['source_id'] ] = (string) $r['source'];
+				}
+				if ( (int) $r['best'] === 1 ) {
+					$out[ $id ]['best'][] = (int) $r['subject_id'];
+				}
+			}
+		}
+		uasort( $out, fn( $a, $b ) => strcasecmp( $a['title'], $b['title'] ) );
+
+		return self::$records = $out;
+	}
+
+	public static function letter( string $title ): string {
+		$c = strtoupper( (string) mb_substr( ltrim( $title ), 0, 1 ) );
+		if ( $c !== '' && ctype_digit( $c ) ) {
+			return '0-9';
+		}
+		$c = strtoupper( (string) iconv( 'UTF-8', 'ASCII//TRANSLIT//IGNORE', $c ) );
+
+		return preg_match( '/^[A-Z]$/', $c ) ? $c : '0-9';
+	}
+
+	/** Does a record pass the filters, leaving out the filter named $skip? */
+	private static function passes( array $r, array $f, string $skip = '' ): bool {
+		if ( $skip !== 'subject' && $f['subject'] && ! array_intersect( $f['subject'], array_keys( $r['subjects'] ) ) ) {
+			return false;
+		}
+		if ( $skip !== 'type' && $f['type'] && ! array_intersect( $f['type'], array_keys( $r['types'] ) ) ) {
+			return false;
+		}
+		if ( $skip !== 'access' && $f['access'] && ! in_array( $r['access'], $f['access'], true ) ) {
+			return false;
+		}
+		if ( $skip !== 'feature' && $f['feature'] && array_diff( $f['feature'], $r['tags'] ) ) {
+			return false; // features: all of the chosen ones
+		}
+		if ( $skip !== 'vendor' && $f['vendor'] !== '' && strcasecmp( $r['vendor'], $f['vendor'] ) !== 0 ) {
+			return false;
+		}
+		if ( $skip !== 'az' && $f['az'] !== '' && $r['letter'] !== $f['az'] ) {
+			return false;
+		}
+		if ( $skip !== 'trial' && $f['trial'] && ! $r['trial'] ) {
+			return false;
+		}
+		if ( $f['q'] !== '' ) {
+			$hay = $r['title'] . ' ' . $r['alt'] . ' ' . strip_tags( $r['description'] ) . ' ' . $r['vendor'] . ' ' . implode( ' ', $r['subjects'] );
+			foreach ( preg_split( '/\s+/', $f['q'] ) as $word ) {
+				if ( $word !== '' && mb_stripos( $hay, $word ) === false ) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Run the filters. Returns total, the page of items, facet values with counts, best bets for a single
+	 * chosen subject, the letters that have matches, and the number of pages.
+	 */
+	public static function find( array $f ): array {
+		$all  = self::records();
+		$hits = array_values( array_filter( $all, fn( $r ) => self::passes( $r, $f ) ) );
+		if ( $f['sort'] === 'new' ) {
+			usort( $hits, fn( $a, $b ) => ( (int) in_array( 'New_Databases', $b['tags'], true ) <=> (int) in_array( 'New_Databases', $a['tags'], true ) ) ?: $b['id'] <=> $a['id'] );
+		}
+		$facets = array( 'subject' => array(), 'type' => array(), 'access' => array(), 'feature' => array(), 'vendor' => array(), 'az' => array(), 'trial' => 0 );
+		foreach ( $all as $r ) {
+			if ( self::passes( $r, $f, 'subject' ) ) {
+				foreach ( $r['subjects'] as $id => $name ) {
+					$facets['subject'][ $id ] = array( $name, ( $facets['subject'][ $id ][1] ?? 0 ) + 1 );
+				}
+			}
+			if ( self::passes( $r, $f, 'type' ) ) {
+				foreach ( $r['types'] as $id => $name ) {
+					$facets['type'][ $id ] = array( $name, ( $facets['type'][ $id ][1] ?? 0 ) + 1 );
+				}
+			}
+			if ( self::passes( $r, $f, 'access' ) && $r['access_name'] !== '' ) {
+				$facets['access'][ $r['access'] ] = array( self::accessLabel( $r['access'], $r['access_name'] ), ( $facets['access'][ $r['access'] ][1] ?? 0 ) + 1 );
+			}
+			if ( self::passes( $r, $f, 'feature' ) ) {
+				foreach ( $r['tags'] as $t ) {
+					if ( isset( self::features()[ $t ] ) ) {
+						$facets['feature'][ $t ] = array( self::features()[ $t ], ( $facets['feature'][ $t ][1] ?? 0 ) + 1 );
+					}
+				}
+			}
+			if ( self::passes( $r, $f, 'vendor' ) && $r['vendor'] !== '' ) {
+				$facets['vendor'][ $r['vendor'] ] = array( $r['vendor'], ( $facets['vendor'][ $r['vendor'] ][1] ?? 0 ) + 1 );
+			}
+			if ( self::passes( $r, $f, 'az' ) ) {
+				$facets['az'][ $r['letter'] ] = ( $facets['az'][ $r['letter'] ] ?? 0 ) + 1;
+			}
+			if ( self::passes( $r, $f, 'trial' ) && $r['trial'] ) {
+				$facets['trial']++;
+			}
+		}
+		foreach ( array( 'subject', 'type', 'vendor' ) as $k ) {
+			uasort( $facets[ $k ], fn( $a, $b ) => $b[1] <=> $a[1] ?: strcasecmp( $a[0], $b[0] ) );
+		}
+		$best = array();
+		if ( count( $f['subject'] ) === 1 ) {
+			foreach ( $all as $r ) {
+				if ( in_array( $f['subject'][0], $r['best'], true ) ) {
+					$best[] = $r;
+				}
+			}
+		}
+		$pages = max( 1, (int) ceil( count( $hits ) / self::PER_PAGE ) );
+		$page  = min( $f['page'], $pages );
+
+		return array(
+			'total'  => count( $hits ),
+			'items'  => array_slice( $hits, ( $page - 1 ) * self::PER_PAGE, self::PER_PAGE ),
+			'page'   => $page,
+			'pages'  => $pages,
+			'facets' => $facets,
+			'best'   => array_slice( $best, 0, 6 ),
+			'all'    => count( $all ),
+		);
+	}
+
+	/** "None" (no sign-in) reads as "Open to everyone"; other restriction names are shown as they are. */
+	public static function accessLabel( int $id, string $name ): string {
+		return $id === 1 || strcasecmp( $name, 'None' ) === 0 ? 'Open to everyone' : ( strcasecmp( $name, 'Restricted' ) === 0 ? 'Sign in' : $name );
+	}
+
+	/** Query string for the current filters with one change: $set = [key => value|null]. */
+	public static function url( array $f, array $set = array() ): string {
+		$p = array( 'q' => $f['q'], 'subject' => $f['subject'], 'type' => $f['type'], 'access' => $f['access'], 'feature' => $f['feature'],
+			'vendor' => $f['vendor'], 'az' => $f['az'], 'trial' => $f['trial'] ? 1 : '', 'sort' => $f['sort'] !== 'title' ? $f['sort'] : '' );
+		foreach ( $set as $k => $v ) {
+			$p[ $k ] = $v;
+		}
+		$p = array_filter( $p, fn( $v ) => $v !== '' && $v !== array() && $v !== null && $v !== false );
+
+		return 'databases.php' . ( $p ? '?' . http_build_query( $p ) : '' );
+	}
+
+	/** Toggle one value of a multi-value filter. */
+	public static function toggle( array $f, string $key, $value ): string {
+		$vals = $f[ $key ];
+		$vals = in_array( $value, $vals, true ) ? array_values( array_diff( $vals, array( $value ) ) ) : array_merge( $vals, array( $value ) );
+
+		return self::url( $f, array( $key => $vals ) );
+	}
+}

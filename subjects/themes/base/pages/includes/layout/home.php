@@ -221,6 +221,101 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 		return $out . '</div></section>';
 	}
 
+	/** Shortcut cards, one per guide type with its count (4.8.4 layouts). */
+	function sp_home_type_cards( string $class = 'sp-type-cards' ): string {
+		$blurb = array( 'Subject' => 'Start here for a discipline', 'Course' => 'Made for your class', 'Topic' => 'Themes across subjects', 'How To' => 'Citing, searching, writing', 'How-to' => 'Citing, searching, writing' );
+		$out   = '<ul class="' . Html::e( $class ) . '">';
+		foreach ( HomeData::guideTypes() as $t ) {
+			$out .= '<li><a href="#sp-guides-' . Html::e( $t['key'] ) . '" data-sp-tab-link="sp-tab-' . Html::e( $t['key'] ) . '"><strong>' . Html::e( sprintf( sp_lt( '%s guides' ), sp_lt( $t['type'] ) ) ) . '</strong>'
+				. '<span>' . sp_home_e( $blurb[ $t['type'] ] ?? 'Browse the guides' ) . ' · ' . (int) $t['count'] . '</span></a></li>';
+		}
+
+		return $out . '<li><a href="databases.php"><strong>' . sp_home_e( 'Databases A–Z' ) . '</strong><span>' . sp_home_e( 'Filter by subject, type, access' ) . '</span></a></li></ul>';
+	}
+
+	/** Subject guides as chips (4.8.4 "search-first"). */
+	function sp_home_subject_chips( int $max = 14 ): string {
+		$guides = HomeData::guides( 'Subject' );
+		if ( ! $guides ) {
+			return '';
+		}
+		$out = '<section class="sp-chips" aria-labelledby="sp-chips-h"><h2 id="sp-chips-h">' . sp_home_e( 'Browse by subject' ) . '</h2><ul>';
+		foreach ( array_slice( $guides, 0, $max ) as $g ) {
+			$out .= '<li><a href="' . Html::e( $g['url'] ) . '">' . Html::e( $g['title'] ) . '</a></li>';
+		}
+		if ( count( $guides ) > $max ) {
+			$out .= '<li><a class="sp-chips__all" href="#sp-guides-' . Html::e( HomeData::typeKey( 'Subject' ) ) . '" data-sp-tab-link="sp-tab-' . Html::e( HomeData::typeKey( 'Subject' ) ) . '">' . sp_home_e( 'All subjects' ) . ' →</a></li>';
+		}
+
+		return $out . '</ul></section>';
+	}
+
+	/** Recently updated guides as cards. */
+	function sp_home_updated_cards( int $n = 4 ): string {
+		$list = HomeData::recentlyUpdated( $n );
+		if ( ! $list ) {
+			return '';
+		}
+		$out = '<section class="sp-updated" aria-labelledby="sp-updated-h"><h2 id="sp-updated-h">' . sp_home_e( 'Recently updated guides' ) . '</h2><ul class="sp-updated__cards">';
+		foreach ( $list as $g ) {
+			$out .= '<li class="sp-card"><a href="' . Html::e( $g['url'] ) . '">' . Html::e( $g['title'] ) . '</a><span>' . Html::e( sprintf( sp_lt( 'Updated %s' ), substr( $g['updated'], 0, 10 ) ) ) . '</span></li>';
+		}
+
+		return $out . '</ul></section>';
+	}
+
+	/**
+	 * "What do you need to do?" tiles (4.8.4 "tasks"): the Quick links from Institution Settings →
+	 * Navigation when there are any, otherwise links to the pages every site has.
+	 */
+	function sp_home_tasks( string $publicPath ): string {
+		$base  = rtrim( $publicPath, '/' ) . '/';
+		$tasks = array();
+		foreach ( sp_quick_links( $publicPath ) as $q ) {
+			$tasks[] = array( $q['label'], $q['href'], '' );
+		}
+		if ( ! $tasks ) {
+			$tasks = array(
+				array( sp_lt( 'Find articles' ), $base . 'databases.php', sp_lt( 'Databases for your subject, with filters' ) ),
+				array( sp_lt( 'Find a research guide' ), '#guides', sp_lt( 'Subject, course and how-to guides' ) ),
+				array( sp_lt( 'Cite a source' ), $base . 'search.php?searchterm=' . rawurlencode( sp_lt( 'citation' ) ), sp_lt( 'Citation styles and tools' ) ),
+				array( sp_lt( 'Quick answers' ), $base . 'faq.php', sp_lt( 'Frequently asked questions' ) ),
+				array( sp_lt( 'Workshops and events' ), $base . 'events.php', sp_lt( 'Learn a tool or a method' ) ),
+				array( sp_lt( 'Meet a librarian' ), $base . 'staff.php', sp_lt( 'Subject experts and contacts' ) ),
+			);
+		}
+		$out = '<section class="sp-tasks" aria-labelledby="sp-tasks-h"><h2 id="sp-tasks-h">' . sp_home_e( 'What do you need to do?' ) . '</h2><ul>';
+		foreach ( $tasks as $i => $t ) {
+			$out .= '<li><a href="' . Html::e( $t[1] ) . '"' . ( $i === count( $tasks ) - 1 ? ' class="sp-tasks__last"' : '' ) . '><strong>' . Html::e( $t[0] ) . '</strong>' . ( $t[2] !== '' ? '<span>' . Html::e( $t[2] ) . '</span>' : '' ) . '</a></li>';
+		}
+
+		return $out . '</ul></section>';
+	}
+
+	/** Subject guides as a newspaper-style index in columns, grouped by letter (4.8.4 "index"). */
+	function sp_home_index( string $publicPath ): string {
+		$by = array();
+		foreach ( HomeData::guides( 'Subject' ) as $g ) {
+			$l          = mb_strtoupper( mb_substr( $g['title'], 0, 1 ) );
+			$by[ preg_match( '/^[A-Z]$/u', $l ) ? $l : '#' ][] = $g;
+		}
+		ksort( $by );
+		if ( ! $by ) {
+			return sp_home_type_tabs( 'tabs' );
+		}
+		$out = '<section class="sp-index" aria-labelledby="sp-index-h"><div class="sp-index__head"><h2 id="sp-index-h">' . sp_home_e( 'The index of subjects' ) . '</h2>'
+			. '<a href="#guides">' . sp_home_e( 'All guides' ) . ' →</a></div><div class="sp-index__cols">';
+		foreach ( $by as $l => $guides ) {
+			$out .= '<div class="sp-index__letter"><h3>' . Html::e( $l ) . '</h3><ul>';
+			foreach ( $guides as $g ) {
+				$out .= '<li><a href="' . Html::e( $g['url'] ) . '">' . Html::e( $g['title'] ) . '</a></li>';
+			}
+			$out .= '</ul></div>';
+		}
+
+		return $out . '</div></section>';
+	}
+
 	/** Render the homepage body for $layout ("standard" is handled by index.php itself). */
 	function sp_render_home( string $layout, string $publicPath ): string {
 		$w    = sp_home_widgets( $publicPath ); // introduction and upcoming events (Institution Settings)
@@ -272,6 +367,33 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 
 			case 'az-index':
 				return '<div class="sp-home sp-home--az-index">' . $w . sp_home_az( $publicPath ) . '<div class="sp-home__row">' . sp_home_new_resources( $publicPath ) . sp_home_newest_guides() . '</div></div>';
+
+			case 'search-first': // 4.8.4 (Atlas): a big search with scopes, shortcuts, subjects, recent guides
+				return '<div class="sp-home sp-home--search-first"><div class="sp-search-hero sp-search-hero--big"><p class="sp-search-hero__title">' . sp_home_e( 'Find guides, databases and answers' ) . '</p>'
+					. sp_home_search( $publicPath, 'sp-home-q', 'Search everything the library has put together', true ) . '</div>' . sp_home_type_cards() . $w
+					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_subject_chips() . sp_home_updated_cards() . '</div>'
+					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">' . ( HomeData::popularGuides( 1 ) ? sp_home_popular() : '' ) . sp_home_new_resources( $publicPath ) . sp_home_experts( $publicPath, 'cards' ) . '</aside></div>'
+					. '<div id="guides">' . sp_home_type_tabs( 'pills' ) . '</div></div>';
+
+			case 'index': // 4.8.4 (Ledger): an inline search, the index of subjects in columns, a side column
+				return '<div class="sp-home sp-home--index">' . sp_home_search( $publicPath, 'sp-home-q', 'Search the guides', false, 'sp-home-search--inline' ) . $w
+					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_index( $publicPath ) . '</div>'
+					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">' . sp_home_newest_guides() . sp_home_new_resources( $publicPath ) . sp_home_popular() . '</aside></div>'
+					. '<div id="guides">' . sp_home_type_tabs( 'tabs' ) . '</div></div>';
+
+			case 'tasks': // 4.8.4 (Commons): task tiles first, then guides as cards and quick answers
+				return '<div class="sp-home sp-home--tasks">' . sp_home_tasks( $publicPath ) . $w
+					. '<div id="guides">' . sp_home_type_tabs( 'pills', 'cards', 'Browse guides' ) . '</div>'
+					. '<div class="sp-home__row">' . sp_home_new_resources( $publicPath ) . sp_home_popular() . '</div>'
+					. '<section class="sp-ask" aria-labelledby="sp-ask-h"><h2 id="sp-ask-h">' . sp_home_e( 'Still stuck? Ask us' ) . '</h2><p>' . sp_home_e( 'Send a question; a librarian will reply.' ) . '</p>'
+					. '<p><a class="sp-button sp-button--accent" href="' . Html::e( rtrim( $publicPath, '/' ) . '/talkback.php' ) . '">' . sp_home_e( 'Ask a question' ) . '</a></p></section></div>';
+
+			case 'mosaic': // 4.8.4 (Mosaic): the search of Atlas, the tasks of Commons, the index of Ledger
+				return '<div class="sp-home sp-home--mosaic"><div class="sp-search-hero sp-search-hero--big"><p class="sp-search-hero__title">' . sp_home_e( 'What are you researching?' ) . '</p>'
+					. sp_home_search( $publicPath, 'sp-home-q', 'Search guides, databases, FAQs and staff', true ) . '</div>' . sp_home_tasks( $publicPath ) . $w
+					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_index( $publicPath ) . sp_home_updated_cards() . '</div>'
+					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">' . sp_home_new_resources( $publicPath ) . sp_home_experts( $publicPath, 'cards' ) . '</aside></div>'
+					. '<div id="guides">' . sp_home_type_tabs( 'pills', 'cards', 'All guides' ) . '</div></div>';
 
 			case 'bento':
 				$base  = rtrim( $publicPath, '/' ) . '/';

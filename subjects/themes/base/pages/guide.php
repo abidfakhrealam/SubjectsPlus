@@ -419,7 +419,7 @@ if (isset ($header_type) && $header_type == 'med') { ?>
 
 
 <!--[if IE]>
-<style>
+<style<?php echo sp_csp_style_nonce(); ?>>
     #tabs .pluslet ul {
     margin-bottom: .5em;
     list-style-position: inside;
@@ -427,7 +427,7 @@ if (isset ($header_type) && $header_type == 'med') { ?>
 </style>
 <![endif]-->
 
-<style>
+<style<?php echo sp_csp_style_nonce(); ?>>
 .ui-tabs-vertical {
 	width: 55em;
 }
@@ -502,12 +502,12 @@ $(document.body).on('click','a[id*=boxid-]', function(event) {
 
 
 <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
-<?php include(__DIR__ . '/includes/js/hash.js'); ?>
-<?php include(__DIR__ . '/includes/js/track.js'); ?>
-<?php include(__DIR__ . '/includes/js/tabDropdown.js'); ?>
-<?php include(__DIR__ . '/includes/js/jquery.scrollTo.js'); ?>
-<?php include(__DIR__ . '/includes/js/autoComplete.js'); ?>
-<?php include(__DIR__ . '/includes/js/cloneView.js'); ?>
+<?php include sp_theme_page( 'includes/js/hash.js' ); ?>
+<?php include sp_theme_page( 'includes/js/track.js' ); ?>
+<?php include sp_theme_page( 'includes/js/tabDropdown.js' ); ?>
+<?php include sp_theme_page( 'includes/js/jquery.scrollTo.js' ); ?>
+<?php include sp_theme_page( 'includes/js/autoComplete.js' ); ?>
+<?php include sp_theme_page( 'includes/js/cloneView.js' ); ?>
 <?php include('../assets/js/guides/SubjectSpecialist.js'); ?>
 <?php include('../assets/js/guides/Catalog.js'); ?>
 <?php include('../assets/js/guides/ArticlesPlus.js'); ?>

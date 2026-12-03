@@ -18,16 +18,8 @@
         "--sp-color-nav-active": "#0a6f80"
     },
     "stylesheets": [
-        "css/base.css",
-        "css/layouts.css",
         "css/theme.css"
     ],
-    "standalone": true,
-    "head_scripts": [
-        "js/display.js"
-    ],
-    "scripts": [
-        "js/layouts.js"
-    ],
-    "preview": "images/preview.png"
+    "preview": "images/preview.png",
+    "sparse": true
 }

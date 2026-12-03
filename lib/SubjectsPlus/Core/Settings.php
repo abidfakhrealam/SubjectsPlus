@@ -77,6 +77,7 @@ final class Settings {
 			'theme.header_layout'       => array( 'enum', 'Header layout', 'appearance', array( 'standard', 'centered', 'compact' ), 'standard' ),
 			'theme.radius'              => array( 'enum', 'Corner style', 'appearance', array( 'square', 'soft', 'round' ), 'soft' ),
 			'theme.allow_visitor_switch' => array( 'bool', 'Let visitors choose dark / high-contrast display', 'appearance', null, true ),
+			'databases.view'            => array( 'enum', 'Databases page: "filters" (subject, type, access … with counts) or "classic" (A–Z letters)', 'appearance', array( 'filters', 'classic' ), 'filters' ),
 			// editing
 			'editor.html_source'        => array( 'enum', 'Who may use the editor\'s HTML mode', 'editing', array( 'everyone', 'admins', 'nobody' ), 'everyone' ),
 		);

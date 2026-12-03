@@ -404,7 +404,14 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 		$https   = class_exists( '\\SubjectsPlus\\Control\\Install\\Environment' ) && \SubjectsPlus\Control\Install\Environment::isHttps();
 
 		// inline scripts only with the nonce (4.8.2): 'unsafe-inline' let injected scripts run as well
-		return "default-src 'self'; script-src 'self' 'nonce-" . sp_csp_nonce() . "' $scripts; style-src 'self' 'unsafe-inline' $list; font-src 'self' data: $list; "
+		// "strict-styles" (4.8.4, public pages): <style> elements need the nonce too, so injected CSS (used to
+		// read page content with attribute selectors) cannot run; style="…" attributes, which staff-written
+		// guide content is full of, stay allowed (style-src-attr). Staff pages keep the "strict" styles: the
+		// editor adds <style> elements of its own.
+		$styles = ( $GLOBALS['sp_csp'] ?? '' ) === 'strict-styles' && ! sp_csp_is_staff_page()
+			? "style-src 'self' 'nonce-" . sp_csp_nonce() . "' $list; style-src-attr 'unsafe-inline';"
+			: "style-src 'self' 'unsafe-inline' $list;";
+		return "default-src 'self'; script-src 'self' 'nonce-" . sp_csp_nonce() . "' $scripts; $styles font-src 'self' data: $list; "
 		       . "img-src 'self' data: https:" . ( $https ? '' : ' http:' ) . "; media-src 'self' https:; frame-src 'self' https:" . ( $https ? '' : ' http:' ) . "; "
 		       . "connect-src 'self' " . ( strpos( $scripts, 'google-analytics' ) !== false ? 'https://www.google-analytics.com https://*.google-analytics.com ' : '' ) . "; "
 		       . "object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'" . ( $https ? '; upgrade-insecure-requests' : '' );
@@ -433,8 +440,14 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 	}
 
 	/** Send the policy chosen in config.php ($sp_csp). "baseline" leaves it to the web server (.htaccess / Nginx). */
+	/** Is this request a staff page (control/, api/)? */
+	function sp_csp_is_staff_page() {
+		return (bool) preg_match( '#/(control|api)/#', (string) ( $_SERVER['SCRIPT_NAME'] ?? '' ) );
+	}
+
 	function sp_send_csp() {
 		$mode = strtolower( (string) ( $GLOBALS['sp_csp'] ?? 'baseline' ) );
+		$mode = $mode === 'strict-styles' ? 'strict' : $mode;
 		if ( PHP_SAPI === 'cli' || headers_sent() || ! in_array( $mode, array( 'strict', 'report-only' ), true ) ) {
 			return;
 		}

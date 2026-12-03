@@ -214,6 +214,24 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     for (const [ctx, p] of pages) { const pg = await ctx.newPage(); await pg.goto(B + p, { waitUntil: 'networkidle' }).catch(() => {}); await pg.close(); }
     ok('CSP: no violations on ' + pages.length + ' public and staff pages', csp.length === 0, csp.slice(0, 3).join(' | '));
 
+    // $sp_csp = 'strict-styles': public pages of every theme with <style> blocks under the nonce
+    config({ sp_csp: 'strict-styles' });
+    const st = (await anon.request.get(B + '/subjects/')).headers()['content-security-policy'] || '';
+    ok('CSP strict-styles: style-src has a nonce, style attributes stay allowed', /style-src 'self' 'nonce-[^']+'/.test(st) && /style-src-attr 'unsafe-inline'/.test(st) && !/style-src [^;]*unsafe-inline/.test(st), (st.match(/style-src[^;]*;[^;]*/) || [''])[0].slice(0, 120));
+    const savedT = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
+    const csp2 = [];
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'splux', 'modern-academic']) {
+      sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
+      for (const u of ['/subjects/', '/subjects/databases.php', '/subjects/guide.php?subject=' + encodeURIComponent(guide), '/subjects/search.php?searchterm=research', '/subjects/faq.php']) {
+        const pg = await anon.newPage(); const v = []; pg.on('console', m => { if (/Content.Security.Policy/i.test(m.text())) v.push(m.text().slice(0, 140)); });
+        await pg.goto(B + u, { waitUntil: 'networkidle' }).catch(() => {}); await pg.close();
+        if (v.length) csp2.push(`${t} ${u}: ${v[0]}`);
+      }
+    }
+    sql(`UPDATE sp_setting SET setting_value = '${savedT.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
+    config({ sp_csp: 'strict' });
+    ok('CSP strict-styles: no violations on public pages of six themes', csp2.length === 0, csp2.slice(0, 2).join(' | '));
+
     // staff HTML cleaning (setting on)
     const dirty = '<p onclick="x()">Hi <a href="javascript:alert(1)">a</a></p><script>alert(1)</script><iframe src="https://www.youtube.com/embed/x"></iframe><iframe src="https://evil.example/"></iframe><table><tr><td>t</td></tr></table>';
     const asStaff = helper(['sanitize', '0'], dirty), asAdmin = helper(['sanitize', '1'], dirty);
@@ -224,6 +242,60 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     const cs = helper(['charset']).split('\n');
     ok('database: every text column is utf8mb4_unicode_ci', cs[0] === '0', `${cs[0]} other columns`);
     ok('database: emoji are stored', cs[1] === 'emoji ok', cs[1]);
+
+    // two-factor sign-in (records-only staff account): set up, sign in with a code, then with a recovery code
+    {
+      const totp = (secret, step) => {
+        const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; let bits = '';
+        for (const ch of secret.replace(/\s+/g, '')) bits += alpha.indexOf(ch).toString(2).padStart(5, '0');
+        const key = Buffer.from(bits.match(/.{8}/g).map(b => parseInt(b, 2)));
+        const msg = Buffer.alloc(8); msg.writeUInt32BE(Math.floor(step / 2 ** 32), 0); msg.writeUInt32BE(step >>> 0, 4);
+        const h = crypto.createHmac('sha1', key).update(msg).digest(); const o = h[19] & 15;
+        return String(((h[o] & 127) << 24 | h[o + 1] << 16 | h[o + 2] << 8 | h[o + 3]) % 1e6).padStart(6, '0');
+      };
+      const tf = await signIn(browser, STAFF); const tp = await tf.newPage();
+      await tp.goto(B + '/control/two-factor.php');
+      const secret = (await tp.textContent('.sp-totp-key')).trim();
+      const qrDrawn = await tp.locator('.sp-totp-qr img').count();
+      const step = Math.floor(Date.now() / 30000);
+      await tp.fill('#tf-confirm', totp(secret, step));
+      await Promise.all([tp.waitForLoadState('domcontentloaded'), tp.click('button:has-text("Switch on")')]);
+      const codes = await tp.locator('.sp-recovery__codes code').allTextContents();
+      ok('two-factor: set up with an authenticator code, QR drawn, 10 recovery codes', codes.length === 10 && qrDrawn === 1, `${codes.length} codes`);
+      ok('two-factor: only the encrypted secret is stored', !sql(`SELECT totp_secret FROM staff WHERE email = '${STAFF[0]}'`).includes(secret.replace(/\s+/g, '')));
+      await tf.close();
+      // sign in again: password, then a code
+      const c2 = await browser.newContext(); const p2 = await c2.newPage();
+      await p2.goto(B + '/control/login.php'); await p2.fill('input[name=username]', STAFF[0]); await p2.fill('input[name=password]', STAFF[1]);
+      await Promise.all([p2.waitForLoadState('domcontentloaded'), p2.click('form[action="login.php"] button[type=submit]')]);
+      const asked = await p2.locator('#sp_totp').count();
+      const blocked = (await c2.request.get(B + '/control/records/', { maxRedirects: 0 })).status();
+      await p2.fill('#sp_totp', '000000'); await Promise.all([p2.waitForLoadState('domcontentloaded'), p2.click('button:has-text("Verify")')]);
+      const wrong = /did not work/.test(await p2.textContent('body'));
+      await p2.fill('#sp_totp', totp(secret, step + 1)); await Promise.all([p2.waitForLoadState('domcontentloaded'), p2.click('button:has-text("Verify")')]);
+      ok('two-factor: password alone does not sign in; a wrong code is refused; the right code signs in', asked === 1 && blocked === 302 && wrong && !/login\.php/.test(p2.url()), `asked ${asked}, staff page before the code ${blocked}, after: ${p2.url().replace(B, '')}`);
+      await c2.close();
+      const c3 = await browser.newContext(); const p3 = await c3.newPage();
+      await p3.goto(B + '/control/login.php'); await p3.fill('input[name=username]', STAFF[0]); await p3.fill('input[name=password]', STAFF[1]);
+      await Promise.all([p3.waitForLoadState('domcontentloaded'), p3.click('form[action="login.php"] button[type=submit]')]);
+      await p3.fill('#sp_totp', codes[0]); await Promise.all([p3.waitForLoadState('domcontentloaded'), p3.click('button:has-text("Verify")')]);
+      const rcOk = !/login\.php/.test(p3.url());
+      await c3.close();
+      const c4 = await browser.newContext(); const p4 = await c4.newPage();
+      await p4.goto(B + '/control/login.php'); await p4.fill('input[name=username]', STAFF[0]); await p4.fill('input[name=password]', STAFF[1]);
+      await Promise.all([p4.waitForLoadState('domcontentloaded'), p4.click('form[action="login.php"] button[type=submit]')]);
+      await p4.fill('#sp_totp', codes[0]); await Promise.all([p4.waitForLoadState('domcontentloaded'), p4.click('button:has-text("Verify")')]);
+      ok('two-factor: a recovery code works once', rcOk && /login\.php/.test(p4.url()));
+      await c4.close();
+      // an administrator switches it off again (lost phone)
+      const ap = await admin.newPage(); const sidStaff = sql(`SELECT staff_id FROM staff WHERE email = '${STAFF[0]}'`);
+      await ap.goto(B + '/control/admin/user.php?staff_id=' + sidStaff);
+      ap.on('dialog', d => d.accept());
+      await Promise.all([ap.waitForLoadState('domcontentloaded'), ap.click('button[name=sp_reset_2fa]')]);
+      ok('two-factor: an administrator can switch it off for someone', sql(`SELECT totp_enabled FROM staff WHERE email = '${STAFF[0]}'`) === '0');
+      await ap.close();
+      sql('DELETE FROM rate_limit');
+    }
 
     // self-service password reset (records-only staff account; run last, it changes the password)
     sql('DELETE FROM sp_password_reset'); sql('DELETE FROM rate_limit');

@@ -281,6 +281,13 @@ function sp_brand() {
 	);
 }
 
+/** ' nonce="…"' for an inline <style> (4.8.4: needed under $sp_csp = 'strict-styles'). */
+function sp_csp_style_nonce() {
+	$n = (string) ( $GLOBALS['sp_csp_nonce'] ?? '' );
+
+	return $n !== '' ? ' nonce="' . htmlspecialchars( $n, ENT_QUOTES ) . '"' : '';
+}
+
 /** <style>/<link> tags for the public pages; empty when no branding is configured. */
 function sp_brand_head() {
 	$b   = sp_brand();
@@ -292,7 +299,7 @@ function sp_brand_head() {
 	       . ' data-skip="' . htmlspecialchars( sp__( 'Skip to main content' ), ENT_QUOTES ) . '"'
 	       . ' data-newwin="' . htmlspecialchars( sp__( '(opens in a new window)' ), ENT_QUOTES ) . '"></script>' . "\n";
 	// language switcher and "Last reviewed" line (all public headers)
-	$out = $pre . '<style id="sp-public-extra">.sp-lang{float:right;font-size:.95em;margin:.4em 0;padding:2px 10px;background:rgba(255,255,255,.92);border-radius:12px}'
+	$out = $pre . '<style id="sp-public-extra"' . sp_csp_style_nonce() . '>.sp-lang{float:right;font-size:.95em;margin:.4em 0;padding:2px 10px;background:rgba(255,255,255,.92);border-radius:12px}'
 		. '.sp-lang a,.sp-lang strong{color:#1d1d1d!important;text-decoration:none;text-shadow:none}.sp-lang a{text-decoration:underline}'
 		. '.sp-lang [lang=hi],:lang(hi){font-family:"Noto Sans Devanagari","Mangal","Nirmala UI",Lato,sans-serif}'
 		. '.sp-reviewed{clear:both;color:#555;font-size:.9em;margin:1.5em 0 .5em;padding:.5em 16px 0;border-top:1px solid #ddd}</style>' . "\n";
@@ -307,7 +314,7 @@ function sp_brand_head() {
 	// Links sit on white: use the brand colour only if it is readable there (WCAG AA 4.5:1)
 	$link = sp_brand_contrast( $primary, '#ffffff' ) >= 4.5 ? $primary : ( sp_brand_contrast( $accent, '#ffffff' ) >= 4.5 ? $accent : '#1d4f91' );
 
-	return $out . '<style id="sp-brand">
+	return $out . '<style id="sp-brand"' . sp_csp_style_nonce() . '>
 :root{--sp-brand-primary:' . $primary . ';--sp-brand-on-primary:' . sp_brand_on( $primary ) . ';--sp-brand-accent:' . $accent . ';--sp-brand-on-accent:' . sp_brand_on( $accent ) . ';--sp-brand-link:' . $link . '}
 #header{background:var(--sp-brand-primary);height:auto;min-height:3em}
 #header_inner_wrap{height:auto}
@@ -368,6 +375,9 @@ function checkSession() {
 	global $salt, $sp_session_idle_minutes;
 
 	$result = "failure";
+	if ( ! empty( $_SESSION['sp_2fa_pending'] ) ) {
+		return "failure"; // password accepted, the code from the authenticator app is still to come (login.php)
+	}
 	if ( isset( $_SESSION['checkit'], $_SESSION['email'] ) && is_string( $_SESSION['checkit'] )
 		&& hash_equals( sp_session_checkit( $_SESSION['email'], $salt ), $_SESSION['checkit'] ) ) {
 		$result = "ok";
@@ -525,7 +535,7 @@ function generatejQuery( $use_jquery ) {
 // Check to see what additional jquery files need to be loaded
 	if ( in_array( "colorbox", $use_jquery ) ) {
 		$myjquery .= "<script type=\"text/javascript\" src=\"$AssetPath" . "jquery/libs/jquery.colorbox-min.js\"></script>\n
-	<style type=\"text/css\">@import url($AssetPath" . "css/shared/colorbox.css);</style>\n";
+	<link rel=\"stylesheet\" href=\"$AssetPath" . "css/shared/colorbox.css\">\n";
 	}
 	if ( in_array( "hover", $use_jquery ) ) {
 		$myjquery .= "<script type=\"text/javascript\" src=\"$AssetPath" . "jquery/libs/jquery.hoverIntent.js\"></script>\n";
@@ -2127,21 +2137,27 @@ function tokenizeText( $our_text, $our_subject_id = "" ) {
 						}
 						break;
 					case 'sss':
-						global $tel_prefix;
+						global $tel_prefix, $AssetPath;
 
-						$querier = new Querier();
-						$qs      = "SELECT lname, fname, email, tel, title from staff WHERE email IN ('" . str_replace( ',', "','", $fields[1] ) . "') ORDER BY lname, fname";
-
-						//print $qs;
-
-						$staffArray = $querier->query( $qs );
+						// The token lists staff email addresses; bind each one rather than pasting it into the SQL.
+						$emails = array_values( array_filter( array_map( 'trim', explode( ',', (string) $fields[1] ) ), 'strlen' ) );
+						$staffArray = array();
+						if ( $emails ) {
+							$querier = new Querier();
+							$marks   = implode( ',', array_fill( 0, count( $emails ), '?' ) );
+							$params  = array();
+							foreach ( $emails as $i => $one ) {
+								$params[ $i + 1 ] = $one;
+							}
+							$staffArray = $querier->queryWithPreparedStatement( "SELECT lname, fname, email, tel, title FROM staff WHERE email IN ($marks) ORDER BY lname, fname", null, $params );
+						}
 
 						foreach ( $staffArray as $value ) {
 
 							// get username from email
 							$truncated_email = explode( "@", (string) $value[2] );
 
-							$staff_picture = $relative_asset_path . "users/_" . $truncated_email[0] . "/headshot.jpg";
+							$staff_picture = $AssetPath . "users/_" . $truncated_email[0] . "/headshot.jpg";
 
 							// Output Picture and Contact Info
 							$tokenized .= "
@@ -2151,7 +2167,7 @@ function tokenizeText( $our_text, $our_subject_id = "" ) {
 						}
 						break;
 					case 'toc':
-						$lobjTocPluslet = new Pluslet_TOC( '', '', $our_subject_id );
+						$lobjTocPluslet = new \SubjectsPlus\Control\Pluslet_TOC( '', '', $our_subject_id );
 						$lobjTocPluslet->setTickedItems( explode( ',', (string) $fields[1] ) );
 						$lobjTocPluslet->setHideTitleBar( 1 );
 						$tokenized .= $lobjTocPluslet->output();

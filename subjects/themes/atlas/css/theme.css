@@ -1,0 +1,16 @@
+/* Atlas (4.8.4): search first. Fonts are served from assets/fonts (SIL Open Font License). */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../../../assets/fonts/inter/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../../../assets/fonts/inter/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../../../assets/fonts/inter/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("../../../../assets/fonts/space-grotesk/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../../../assets/fonts/space-grotesk/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+
+.sp-site-header { border-bottom: 0; }
+.sp-site-nav__list a[aria-current="page"] { border-bottom-color: var(--sp-color-nav-active); }
+.sp-page-title { letter-spacing: -0.01em; }
+.sp-search-hero--big { background: var(--sp-color-primary); color: #ffffff; text-align: left; }
+.sp-search-hero--big .sp-scope input:checked + span { background: #ffffff; color: var(--sp-color-primary); border-color: #ffffff; }
+.sp-home-search .sp-button--accent, .sp-search-form input[type="submit"] { background: var(--sp-color-accent); border-color: var(--sp-color-accent); color: var(--sp-color-on-accent); }
+.sp-finder__best { border-color: #fed7aa; background: #fff7ed; }
+.sp-finder__best h2 { color: #7c2d12; }
+.sp-public .pluslet { border-radius: var(--sp-radius-lg); }

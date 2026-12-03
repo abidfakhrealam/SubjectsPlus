@@ -128,10 +128,15 @@ class SystemHealth {
 			$c[]    = array( 'API', 'Keys', 'info', count( \SubjectsPlus\API\ApiClients::all() ) . ' client key(s)' . ( $legacy ? ' + site key' : '' ), $legacy ? 'Prefer one key per application (Admin → API Clients) so a leaked key can be revoked alone.' : '' );
 		}
 		$csp = (string) ( $GLOBALS['sp_csp'] ?? 'baseline' );
-		$c[] = array( 'Security', 'Content-Security-Policy', in_array( $csp, array( 'strict', 'report-only' ), true ) ? 'ok' : 'info', $csp,
+		$c[] = array( 'Security', 'Content-Security-Policy', in_array( $csp, array( 'strict', 'strict-styles', 'report-only' ), true ) ? 'ok' : 'info', $csp,
 			$csp === 'baseline' ? 'Try $sp_csp = "report-only", check the browser console on public and staff pages, then "strict".' : '' );
 		$c[] = array( 'Security', 'Session cookie', ini_get( 'session.cookie_httponly' ) ? 'ok' : 'warn', 'HttpOnly ' . ( ini_get( 'session.cookie_httponly' ) ? 'on' : 'off' ) . ', Secure ' . ( ini_get( 'session.cookie_secure' ) ? 'on' : 'off' ) . ', SameSite ' . ( ini_get( 'session.cookie_samesite' ) ?: '-' ), '' );
 		$admins = (int) $conn->query( "SELECT COUNT(*) FROM staff WHERE active = 1 AND ptags LIKE '%admin%'" )->fetchColumn();
+		if ( \SubjectsPlus\Control\TwoFactor::ready() ) {
+			$no2fa = \SubjectsPlus\Control\TwoFactor::adminsWithout();
+			$c[]   = array( 'Security', 'Administrators without two-factor sign-in', $no2fa ? 'warn' : 'ok', (string) $no2fa,
+				$no2fa ? 'Each administrator: your name menu → Two-factor sign-in (control/two-factor.php).' : '' );
+		}
 		$c[]    = array( 'Security', 'Active administrators', $admins > 5 ? 'warn' : 'ok', (string) $admins, $admins > 5 ? 'Give the admin permission to as few people as possible.' : '' );
 
 		return $c;

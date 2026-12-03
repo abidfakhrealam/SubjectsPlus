@@ -36,6 +36,23 @@ if ($check_id == TRUE) {
     $ok_record_id = "";
 }
 
+// two-factor sign-in (4.8.4): an administrator can switch it off for someone who lost their phone and codes
+$sp_2fa_box = '';
+if ( $ok_record_id !== '' && \SubjectsPlus\Control\TwoFactor::ready() ) {
+    if ( isset( $_POST['sp_reset_2fa'] ) ) { // header.php has checked the origin and the CSRF token
+        \SubjectsPlus\Control\TwoFactor::disable( (int) $ok_record_id );
+        \SubjectsPlus\Control\AuditLog::add( 'auth.two_factor_reset', 'staff', (string) (int) $ok_record_id, 'Two-factor sign-in switched off by an administrator' );
+    }
+    $sp_2fa_on  = \SubjectsPlus\Control\TwoFactor::enabled( (int) $ok_record_id );
+    $sp_2fa_box = '<div class="box sp-2fa-admin"><p><strong>' . sp_h( _( 'Two-factor sign-in' ) ) . ':</strong> ' . sp_h( $sp_2fa_on ? _( 'on' ) : _( 'off' ) ) . '</p>'
+        . ( $sp_2fa_on ? '<form method="post" action="user.php?staff_id=' . (int) $ok_record_id . '"><input type="hidden" name="sp_csrf" value="' . sp_h( sp_csrf_token() ) . '">'
+            . '<button type="submit" name="sp_reset_2fa" value="1" class="button" data-sp-confirm="' . sp_h( _( 'Switch two-factor sign-in off for this person? They can set it up again after signing in.' ) ) . '">'
+            . sp_h( _( 'Switch it off (lost phone)' ) ) . '</button></form>' : '' ) . '</div>';
+    if ( isset( $_POST['sp_reset_2fa'] ) ) {
+        unset( $_POST['sp_reset_2fa'] );
+    }
+}
+
 ///////////////////
 // Browse View
 ///////////////////
@@ -302,6 +319,7 @@ echo "<div class=\"feedback\">$feedback</div><br /><br />";
 if (isset($_POST["delete_record"]) || isset($_GET["delete_record"])) {
     print "<div class=\"box\"><p>" . _("We're really going to miss that staff person.  Search above to delete someone else!") . "</p></div>";
 } else {
+    print $sp_2fa_box;
     $record->outputForm($wintype);
 }
 

@@ -29,7 +29,24 @@ nobody. `php tools/editor-content-report.php` lists the content that opens in HT
   (to copy between sites or keep a backup); imports are validated and refused as a whole if anything is wrong.
 - **Restore defaults** for the appearance options.
 
-Themes: Modern Academic, Minimal Professional, Contemporary Library, Dark Mode, High Contrast Accessible.
+- **Databases page** (4.8.4): *filters* (default) opens the Databases page with filters for subject, type, access
+  and features, each with a count; *classic* keeps the A–Z letters.
+
+Themes include Modern Academic, Minimal Professional, Contemporary Library, Dark Mode, High Contrast Accessible
+and, from 4.8.4, Atlas (search first), Ledger (editorial index), Commons (task hub) and Mosaic (the three together).
+
+## Best bets (4.8.4)
+*Records → Best for a subject*: choose up to 6 databases per subject. When a visitor filters the Databases page
+by that subject, they are shown first under *Best for <subject> — chosen by your librarian*. Needs the database update
+`2026_12_30_rank_best_bet`.
+
+## Two-factor sign-in (4.8.4)
+Each staff member switches it on from their name menu → *Two-factor sign-in*: scan the QR code with an
+authenticator app (or type the key), enter a code to confirm, and keep the 10 recovery codes somewhere safe.
+After the password, the sign-in page then asks for a 6-digit code (or a recovery code, each usable once).
+Someone who lost their phone and codes: *Admin → Users → the person → Switch it off (lost phone)*.
+*System Health* warns while any administrator has it off. Changing `$salt` in config.php switches it off for
+everyone. Needs the database update `2026_12_31_two_factor`.
 
 ## Plugins
 Lists plugins and institution packs found in `plugins/`, with type, author, requirements and the
