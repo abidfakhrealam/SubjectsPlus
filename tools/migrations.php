@@ -485,6 +485,12 @@ function sp_migrations() {
 			'Store all text as utf8mb4 (emoji and every other Unicode character) in tables created before 4.7',
 			array( 'sp_migration_utf8mb4' ),
 		),
+		'2026_12_30_rank_best_bet' => array(
+			'Databases: "Best for this subject" (best bets) chosen by librarians',
+			array(
+				"ALTER TABLE `rank` ADD COLUMN `best_bet` TINYINT(1) NOT NULL DEFAULT 0",
+			),
+		),
 	);
 	return $migrations;
 }

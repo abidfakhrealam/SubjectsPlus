@@ -44,6 +44,7 @@ class BuildNav {
 			array( $t( 'Find & Bulk Edit' ), $c . 'records/bulk.php', 'records', $t( 'Change many records at once' ) ),
 			array( $t( 'Import & Export' ), $c . 'records/import_export.php', 'records', $t( 'CSV and other formats' ) ),
 			array( $t( 'Databases by Subject' ), $c . 'records/subject_databases.php', 'records', $t( 'Ranking per subject' ) ),
+			array( $t( 'Best for a Subject' ), $c . 'records/best_bets.php', 'records', $t( 'Databases shown first for a subject' ) ),
 		);
 		if ( ! empty( $is_um ) ) {
 			$records[] = array( $t( 'Reference Statistics' ), $c . 'stats/', 'records', $t( 'Overview and new transactions' ) );
