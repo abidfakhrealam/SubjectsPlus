@@ -1,5 +1,42 @@
 # Changelog
 
+## 4.8.3 — unreleased
+
+All themes now live in **`subjects/themes/`**, and the Splux look is a real theme.
+
+### Upgrading
+- Copy the files over as usual. Built-in themes are now shipped in `subjects/themes/<theme>/`.
+- **Your own themes** in `assets/themes/<slug>/` keep working (they are read after `subjects/themes/`).
+  Move them with `php tools/theme-pages.php move-old` (`--dry-run` first); it also lists the old copies of
+  the built-in themes left in `assets/themes/`, which are no longer used and can be deleted.
+  *Admin → System Health → Themes* shows what is still in the old folder. If you copied the release over
+  an older site instead of into a new folder, `move-old` also lists the old 4.7 page copies left in
+  `subjects/themes/splux/` and `subjects/themes/custom/` for you to delete.
+- **Nginx:** replace the two `assets/themes` rules with the `themes` rules in
+  `docs/server/nginx-subjectsplus.conf` (Apache: `subjects/themes/.htaccess` is included).
+- **Splux:** the 4.7 page copies in `subjects/themes/splux/` and `subjects/themes/custom/` are removed, and
+  `$subjects_theme` no longer swaps pages (it is still read by the Blackboard LTI views for `"med"`).
+  Sites that used `$subjects_theme = 'splux'`: choose **Splux** in *Admin → Themes*, then set
+  `$subjects_theme = ""`. Sites that used `custom`: make a theme with `php tools/theme-pages.php new`.
+
+### Themes
+- New **Splux (SubjectsPlus UX)** theme, built on base: the Splux site bar and footer with your site name
+  and logo from *Institution Settings*, a menu panel on small screens, and the accessible turquoise. Every
+  page is base's, so it gets the same fixes as the other themes. The "splux" header style a guide can pick
+  takes its site bar from this theme.
+- `tools/theme-pages.php move-old` moves themes from the old folder.
+- The old Splux and Custom page copies were broken on 4.8 (missing footers and titles, a fatal error on the
+  not-found page) and had not received the fixes made to the base pages since 4.8.0.
+
+### Fixed
+- `Version::current()` reported 4.8.0 on 4.8.1 and 4.8.2, so stylesheet cache keys (`?v=`) did not change
+  and theme/plugin "requires" checks saw the wrong release. It now reads `control/includes/version.php`.
+
+### Tests
+- The security suite checks that page scripts and `pages.lock.json` under `subjects/themes/` are refused,
+  that theme stylesheets are served, and that every theme (Splux included) renders the public pages.
+
+
 ## 4.8.2 — 2026-12-03
 
 Hardening release. Requires **PHP 8.3 or newer** and adds two database updates.
