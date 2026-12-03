@@ -2,7 +2,40 @@
 
 ## 4.8.4 — 2026-12-03
 
-Security and clean-up release. No database updates. **Everyone signed in is signed out once** by the update.
+New themes, a Databases page with filters, grouped search results, two-factor sign-in for staff, and security
+and clean-up fixes. **Everyone signed in is signed out once** by the update. **Two database updates**
+(`tools/migrate.php`, or Admin → Database Updates): `2026_12_30_rank_best_bet` and `2026_12_31_two_factor`.
+Both only add a column or a table. See UPGRADE.md (section 3, and items 9–13 of section 4).
+
+### New
+- **Four themes**: **Atlas** (search first), **Ledger** (an editorial index with a serif masthead),
+  **Commons** (a task hub: “What do you need to do?”) and **Mosaic** (the three together). They bring four
+  homepage layouts any theme can use: `search-first`, `index`, `tasks` and `mosaic`. Their fonts (Inter,
+  IBM Plex Sans, Source Serif 4, Figtree; SIL Open Font License) are served from `assets/fonts/`, so no
+  outside font host is needed.
+- **Databases page with filters**: subject, type, access and features, each with a count, plus a search box;
+  the filters are links, so every view has its own address and works without JavaScript. The A–Z letters and
+  `?letter=` / `?subject_id=` addresses still work. Admin → Themes → *Databases page* switches back to the
+  old page (`classic`).
+- **Best bets**: *Records → Best for a subject* picks up to 6 databases per subject; they are shown first when a
+  visitor filters by that subject.
+- **Search results grouped** by type (guides, databases, FAQs, staff, …) with counts, and a best match with the
+  subject's librarian when the search names a subject.
+- **Two-factor sign-in** for staff with any authenticator app (TOTP, RFC 6238), 10 single-use recovery codes,
+  *your name menu → Two-factor sign-in*. Administrators can switch it off for someone who lost their phone
+  (*Admin → Users*); System Health warns while an administrator has it off. The secrets are stored encrypted.
+- `$sp_csp = "strict-styles"`: like `strict`, and on public pages `<style>` blocks need the page's nonce, so CSS
+  injected into a page cannot run.
+
+### Themes
+- **Sparse themes**: a theme now keeps only the files it changes; every other page, stylesheet and script comes
+  from the theme it extends and from `base`, so fixes reach it with no action. The 13 built-in themes are sparse.
+  `php tools/theme-pages.php new` makes a sparse theme (`--full` for the old full copy), and
+  `php tools/theme-pages.php slim <theme>|--all` slims an existing theme (copies you changed are kept).
+- Theme pages include their parts through the theme chain, so a sparse theme can replace any one part.
+- `tools/theme-pages.php` recognises an unchanged copy from any release since 4.8.0 even when `pages.lock.json`
+  no longer lists it (for example after unpacking 4.8.4 over an older folder), so `slim --all` removes it.
+  `tools/release.sh check` fails while a built-in theme has copies to update or merge.
 
 ### Security
 - Staff sessions now end when the account's password is changed or reset elsewhere, or the account is switched
@@ -13,12 +46,14 @@ Security and clean-up release. No database updates. **Everyone signed in is sign
   member read or change any database record.
 - The "splux" header style no longer loads Bootstrap from cdnjs (the Content-Security-Policy blocked it anyway).
 - The "Organize resources" page escapes the guide name it shows.
+- The staff-list token in guide boxes (`{{sss}…}`) binds its email addresses instead of putting them into the SQL.
 
 ### Fixed
 - PHP warnings in Organize resources (`manage_items.php`) and the database-record helpers (`AzRecord`, `TitleFactory`).
 - Accessibility: the sign-in page has a language and a logo text alternative; TalkBack filter links are underlined.
 - The installer explains MariaDB/MySQL error 1698 (root may only sign in from the server's own command line,
   as on Ubuntu) and shows the SQL to create the database and user by hand.
+- The staff-list token shows the staff photos again, and the table-of-contents token works again.
 
 ### Clean-up
 - Removed `subjects/index_c.php` and `control/migrate_to_v1_from_v09.php` (unused).
@@ -31,7 +66,16 @@ Security and clean-up release. No database updates. **Everyone signed in is sign
   CI runs the check on every change.
 - New accessibility checks in CI (`tests/a11y/sp-a11y.cjs`, axe-core, WCAG 2.1 AA): the public pages of every
   theme and the main staff pages; serious problems fail unless listed in `tests/a11y/baseline.json` (empty).
-- The security suite checks that a password change elsewhere signs the account's other sessions out.
+- The security suite checks that a password change elsewhere signs the account's other sessions out, and
+  covers two-factor sign-in and the strict-styles policy on every theme.
+- CI screenshots every theme (17 themes × 4 pages × phone and desktop, `tests/visual/sp-visual.cjs`) and checks
+  each for horizontal scrolling, files that did not load, an empty page and the wrong font. The accessibility
+  audit covers every theme.
+- PHPStan level 3 (was 1) for all code, theme pages included. The baseline holds what was there before 4.8.4.
+- CI fails on any PHP warning or error logged while the tests run, and the nginx job runs with
+  `$sp_csp = "strict-styles"` so both policies are tested.
+- README → Development lists the tests that exist (the PHPUnit and Playwright-runner commands were left over
+  from before 4.8).
 
 
 ## 4.8.3 — 2026-12-03
