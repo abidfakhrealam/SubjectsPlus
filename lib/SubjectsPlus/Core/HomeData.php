@@ -202,15 +202,16 @@ final class HomeData {
 		$base = "SELECT t.title_id, t.title, t.description, l.location, l.access_restrictions FROM title t
 			JOIN location_title lt ON lt.title_id = t.title_id JOIN location l ON l.location_id = lt.location_id
 			WHERE l.eres_display = 'Y'";
-		$rows = self::rows( $base . " AND l.ctags LIKE '%New_Databases%' ORDER BY t.title_id DESC LIMIT :n", array( ':n' => $n ) );
+		// a record has a row per location: read more rows, keep one per record (4.8.6)
+		$rows = self::rows( $base . " AND l.ctags LIKE '%New_Databases%' ORDER BY t.title_id DESC LIMIT :n", array( ':n' => $n * 4 ) );
 		if ( ! $rows ) {
-			$rows = self::rows( $base . ' ORDER BY t.title_id DESC LIMIT :n', array( ':n' => $n ) );
+			$rows = self::rows( $base . ' ORDER BY t.title_id DESC LIMIT :n', array( ':n' => $n * 4 ) );
 		}
 		$out  = array();
 		$seen = array();
 		$subj = function_exists( 'getSubjectsURL' ) ? (string) getSubjectsURL() : '';
 		foreach ( $rows as $r ) {
-			if ( isset( $seen[ $r['title_id'] ] ) ) {
+			if ( isset( $seen[ $r['title_id'] ] ) || count( $out ) >= $n ) {
 				continue;
 			}
 			$seen[ $r['title_id'] ] = true;

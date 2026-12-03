@@ -111,20 +111,15 @@ $alphabet = getLetters("databases", $_GET["letter"], 1, TRUE);
 // Get our newest databases
 
 $connection = $db->getConnection();
-$statement = $connection->prepare("SELECT title, location, access_restrictions FROM title t, location_title lt, location l WHERE t.title_id = lt.title_id AND l.location_id = lt.location_id AND eres_display = 'Y' order by t.title_id DESC limit 0,5");
+// 4.8.6: one entry per record (a record with several locations was listed once per location); record.php opens its main link
+$statement = $connection->prepare("SELECT t.title_id, t.title FROM title t JOIN location_title lt ON lt.title_id = t.title_id JOIN location l ON l.location_id = lt.location_id
+	WHERE l.eres_display = 'Y' GROUP BY t.title_id, t.title ORDER BY t.title_id DESC LIMIT 0,5");
 $statement->execute();
-$rnew = $statement->fetchAll(); 
+$rnew = $statement->fetchAll();
 
 $newlist = "<ul>\n";
 foreach ($rnew as $myrow) {
-  $db_url = "";
-
-  // add proxy string if necessary
-  if ($myrow[0][2] != 1) {
-    $db_url = ""; // off-campus link now built by sp_access_url()
-  }
-
-  $newlist .= "<li><a href=\"" . htmlspecialchars( sp_access_url( $myrow[1], $myrow[2] ) ) . "\">$myrow[0]</a></li>\n";
+  $newlist .= "<li><a href=\"record.php?id=" . (int) $myrow[0] . "\">" . $myrow[1] . "</a></li>\n";
 }
 $newlist .= "</ul>\n";
 
@@ -135,12 +130,13 @@ $newlist .= "</ul>\n";
   
 // requires featured in ctags field in control/includes/config.php
 $connection = $db->getConnection();
-$featured_statement = $connection->prepare("select distinct title, location, access_restrictions, title.title_id as this_record
+$featured_statement = $connection->prepare("SELECT title.title_id AS this_record, title.title
         FROM title, location, location_title
         WHERE ctags LIKE '%featured%'
         AND title.title_id = location_title.title_id
         AND location.location_id = location_title.location_id
-        ORDER BY title");
+        GROUP BY title.title_id, title.title
+        ORDER BY title.title");
 $featured_statement->execute();
 
 $featured_list = "";
@@ -148,16 +144,7 @@ $featured_list = "";
 if ($rfeatured = $featured_statement->fetchAll()) {
   $featured_list = "<ul>\n";
   foreach ($rfeatured as $myrow) {
-
-    // add proxy string if necessary
-    if ($myrow[2] != 1) {
-      $db_url = ""; // off-campus link now built by sp_access_url()
-    } else {
-      $db_url = "";
-    }
-
-    $featured_list .= "<li><a href=\"" . htmlspecialchars( sp_access_url( $myrow[1], $myrow[2] ) ) . "\">$myrow[0]</a></li>\n";
-
+    $featured_list .= "<li><a href=\"record.php?id=" . (int) $myrow[0] . "\">" . $myrow[1] . "</a></li>\n";
   }
 
   $featured_list .= "</ul>\n";

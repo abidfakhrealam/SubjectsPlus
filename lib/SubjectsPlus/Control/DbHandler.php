@@ -413,7 +413,22 @@ ORDER BY newtitle
 		$colour1 = "oddrow";
 		$colour2 = "evenrow";
 
+		$sp_seen = array();
 		foreach ( $results as $myrow ) {
+
+			// 4.8.6: one row per record (and title it is listed under), with its main link; its other locations are
+			// listed under it. The query returns one row per location.
+			$sp_key = (int) $myrow[5] . '|' . $myrow[1];
+			if ( isset( $sp_seen[ $sp_key ] ) ) {
+				continue;
+			}
+			$sp_seen[ $sp_key ] = true;
+			$sp_rec             = \SubjectsPlus\Control\DatabaseFinder::record( (int) $myrow[5] );
+			if ( $sp_rec ) {
+				$myrow[3]              = $myrow['location'] = $sp_rec['url'];
+				$myrow[4]              = $myrow['access_restrictions'] = $sp_rec['access'];
+				$myrow['display_note'] = $sp_rec['note'] !== '' ? $sp_rec['note'] : null;
+			}
 
 			$row_colour = ($row_count % 2) ? $colour1 : $colour2;
 
@@ -462,6 +477,17 @@ ORDER BY newtitle
 				$display_note_text = "";
 			} else {
 				$display_note_text = "<div class=\"db-note\"><strong>" . sp__( "Note:" ) . " </strong>" . $myrow ['display_note'] . "</div>";
+			}
+
+			if ( $sp_rec && ! empty( $sp_rec['locations'] ) ) {
+				$sp_more = array();
+				foreach ( $sp_rec['locations'] as $sp_l ) {
+					$sp_lab    = \SubjectsPlus\Control\DatabaseFinder::locationLabel( $sp_l );
+					$sp_more[] = preg_match( '#^https?://#i', html_entity_decode( $sp_l['url'], ENT_QUOTES, 'UTF-8' ) )
+						? '<a href="record.php?id=' . (int) $myrow[5] . '&amp;loc=' . (int) $sp_l['id'] . '">' . htmlspecialchars( $sp_lab !== '' ? $sp_lab : sp__( 'Another link' ), ENT_QUOTES ) . '</a>'
+						: htmlspecialchars( $sp_lab, ENT_QUOTES );
+				}
+				$display_note_text .= '<div class="db-note db-more-locations"><strong>' . sp__( 'Also available:' ) . ' </strong>' . implode( ' · ', $sp_more ) . '</div>';
 			}
 
 			// tell users how to reach this resource off campus (e.g. through the MyLOFT app)

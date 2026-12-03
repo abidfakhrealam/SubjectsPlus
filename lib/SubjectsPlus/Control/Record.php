@@ -21,6 +21,8 @@ class Record {
 	private $_description;
   private $_internal_notes; /* added v 4.1 */
 	private $_location_id;
+	/** @var int|null the location the A–Z list links to (4.8.6); null: not in the form */
+	private $_primary_location = null;
 	private $_location;
 	private $_call_number;
 	private $_format;
@@ -65,6 +67,7 @@ class Record {
   			$this->_description = $_POST["description"];
         $this->_internal_notes = $_POST["internal_notes"];
         $this->_vendor = isset($_POST["vendor"]) && is_string($_POST["vendor"]) ? $_POST["vendor"] : null;
+        $this->_primary_location = isset($_POST["primary_location_id"]) && is_scalar($_POST["primary_location_id"]) ? (int) $_POST["primary_location_id"] : null; // 4.8.6
 
         // data stored in location table
         $this->_location_id = $_POST["location_id"]; // array
@@ -250,6 +253,10 @@ class Record {
 
   print $add_loc;
 
+  // 4.8.6: with more than one location, choose the one the A–Z list and record.php?id= open; the others are listed as
+  // "Also available" on the Databases page and the record's details page
+  print $this->primaryLocationBox();
+
 	echo "</div>
 	<!-- right hand column -->";
   print "<div class=\"pure-u-1-3\">";
@@ -407,6 +414,27 @@ class Record {
         print "<form id=\"sp-wf-form\" method=\"post\" action=\"workflow.php\"></form>";
     }
 }
+
+    /** "Main link" chooser (4.8.6): shown when the record has two or more saved locations. */
+    private function primaryLocationBox() {
+        if ( ! Schema::hasColumn( 'title', 'primary_location_id' ) || ! is_array( $this->_locations ) || count( $this->_locations ) < 2 ) {
+            return '';
+        }
+        $db  = ( new Querier() )->getConnection();
+        $st  = $db->prepare( 'SELECT primary_location_id FROM title WHERE title_id = ?' );
+        $st->execute( array( (int) $this->_record_id ) );
+        $cur = (int) $st->fetchColumn();
+        $h   = function ( $v ) { return htmlspecialchars( html_entity_decode( (string) $v, ENT_QUOTES, 'UTF-8' ), ENT_QUOTES, 'UTF-8' ); };
+        $out = '<div class="pluslet"><div class="titlebar"><div class="titlebar_text">' . _( 'Main link' ) . '</div></div><div class="pluslet_body">'
+            . '<label for="primary_location_id">' . _( 'The location the A–Z list opens' ) . '</label><select name="primary_location_id" id="primary_location_id">'
+            . '<option value="0">' . _( '(the first location shown on the A–Z list)' ) . '</option>';
+        foreach ( $this->_locations as $l ) {
+            $label = trim( (string) ( $l['location'] !== '' ? $l['location'] : $l['call_number'] ) );
+            $out  .= '<option value="' . (int) $l['location_id'] . '"' . ( (int) $l['location_id'] === $cur ? ' selected' : '' ) . '>' . $h( mb_strimwidth( $label, 0, 70, '…' ) ) . ( $l['eres_display'] === 'Y' ? '' : ' ' . _( '(not on the A–Z list)' ) ) . '</option>';
+        }
+
+        return $out . '</select><p class="smaller">' . _( 'The other locations are listed under “Also available” on the Databases page. Save the record to choose a location you have just added.' ) . '</p></div></div>';
+    }
 
     public function buildLocation() {
 
@@ -985,6 +1013,15 @@ public function updateRecord($notrack = 0) {
     ////////////////////
 
 	self::modifyLocation();
+
+	// 4.8.6: the main link, if it is one of this record's locations
+	if ( $this->_primary_location !== null && Schema::hasColumn( 'title', 'primary_location_id' ) ) {
+		$pdo = $db->getConnection();
+		$ok  = $pdo->prepare( 'SELECT COUNT(*) FROM location_title WHERE title_id = ? AND location_id = ?' );
+		$ok->execute( array( (int) $this->_title_id, $this->_primary_location ) );
+		$pdo->prepare( 'UPDATE title SET primary_location_id = ? WHERE title_id = ?' )
+			->execute( array( (int) $ok->fetchColumn() > 0 ? $this->_primary_location : null, (int) $this->_title_id ) );
+	}
 
     // /////////////////////
     // Alter chchchanges table

@@ -181,6 +181,25 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     sql("DELETE ss FROM subject_subject ss JOIN subject s ON s.subject_id = ss.subject_parent WHERE s.shortform = 'sec-parent'");
     sql("DELETE FROM subject WHERE shortform IN ('sec-parent', 'sec-kid-a', 'sec-kid-b')");
 
+    // every location of a database (4.8.6): one entry, the main link chosen in the record, the others "Also available"
+    sql("DELETE l, lt FROM location l JOIN location_title lt ON lt.location_id = l.location_id JOIN title t ON t.title_id = lt.title_id WHERE t.title = 'Zeta Multi Database'");
+    sql("DELETE FROM title WHERE title = 'Zeta Multi Database'");
+    sql("INSERT INTO title (title, description) VALUES ('Zeta Multi Database', 'Two links and a printed copy')");
+    const zt = sql("SELECT title_id FROM title WHERE title = 'Zeta Multi Database'");
+    sql("INSERT INTO location (format, call_number, location, access_restrictions, eres_display, display_note, ctags, helpguide, record_status) VALUES (1, '', 'https://first.example.org/', 1, 'Y', '', '', '', 'Active'), (1, '', 'https://second.example.org/', 1, 'Y', 'Mirror', '', '', 'Active'), (2, '', 'Z999 .Z4', 1, 'Y', 'Printed volumes', '', '', 'Active')");
+    sql(`INSERT INTO location_title (title_id, location_id) SELECT ${zt}, location_id FROM location WHERE location IN ('https://first.example.org/', 'https://second.example.org/', 'Z999 .Z4')`);
+    sql(`INSERT INTO \`rank\` (\`rank\`, title_id, subject_id, source_id, dbbysub_active, best_bet) SELECT 0, ${zt}, subject_id, 1, 1, 0 FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1`);
+    const second = sql("SELECT location_id FROM location WHERE location = 'https://second.example.org/'");
+    sql(`UPDATE title SET primary_location_id = ${second} WHERE title_id = ${zt}`);
+    try { for (const f of fs.readdirSync(path.join(ROOT, 'assets/cache')).filter(x => /^sp-finder-/.test(x))) fs.unlinkSync(path.join(ROOT, 'assets/cache', f)); } catch (e) { /* no cache */ }
+    const fz = await (await anon.request.get(B + '/subjects/databases.php?q=Zeta+Multi')).text();
+    const cz = ((await (await anon.request.get(B + '/subjects/databases.php?letter=Z')).text()).split('item_listing')[1] || '').split('</table>')[0];
+    const go = await anon.request.get(`${B}/subjects/record.php?id=${zt}`, { maxRedirects: 0 });
+    const dz = await (await anon.request.get(`${B}/subjects/record.php?id=${zt}&view=details`)).text();
+    ok('databases: one entry per record, every location listed', (fz.match(/class="sp-finder__item"/g) || []).length === 1 && /Also available/.test(fz) && /first\.example\.org/.test(fz) && /Z999 \.Z4/.test(fz)
+      && (cz.match(/Zeta Multi Database/g) || []).length === 1 && /Also available:/.test(cz), `finder entries: ${(fz.match(/class="sp-finder__item"/g) || []).length}; classic: ${(cz.match(/Zeta Multi Database/g) || []).length}`);
+    ok('databases: the record opens its main link; the details page lists the others', go.headers().location === 'https://second.example.org/' && /Printed volumes/.test(dz) && /loc=\d+/.test(dz), go.headers().location || '');
+
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
     ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));

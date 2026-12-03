@@ -543,6 +543,12 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 			),
 		),
+		'2027_02_02_primary_location' => array(
+			'Databases: the main link of a record with several locations (the others are listed as "Also available")',
+			array(
+				"ALTER TABLE `title` ADD COLUMN `primary_location_id` BIGINT NULL DEFAULT NULL",
+			),
+		),
 	);
 	return $migrations;
 }
