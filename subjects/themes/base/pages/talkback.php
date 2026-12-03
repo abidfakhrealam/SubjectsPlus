@@ -11,8 +11,7 @@ use SubjectsPlus\Control\Template;
 use SubjectsPlus\Control\ReCaptchaService;
 
 
-// the footer uses jQuery + colorbox, but this page never asked for them ("$ is not defined")
-$use_jquery = array( "colorbox" );
+// 4.8.5: the base footer no longer needs jQuery, so this page loads none
 
 require_once "../control/includes/config.php";
 require_once "../control/includes/functions.php";

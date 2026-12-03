@@ -34,7 +34,8 @@ if (isset($guide_index_page) && $guide_index_page != "") {
   }
 }
 
-$use_jquery = array("ui");
+// 4.8.5: only the classic homepage ("home": "standard") still uses jQuery UI
+$use_jquery = ( function_exists( 'sp_layout' ) && sp_layout( 'home' ) !== 'standard' && (string) ( $subjects_theme ?? '' ) === '' ) ? null : array("ui");
 
 $page_title = $resource_name;
 $description = sp__("The best stuff for your research.  No kidding.");

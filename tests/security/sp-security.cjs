@@ -240,6 +240,21 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     const adminAll = helper(['sanitize', '1', 'all'], dirty), rawAll = helper(['sanitize', '1', 'all', '1'], dirty), rawStaff = helper(['sanitize', '0', 'true', '1'], dirty);
     ok("staff HTML 'all': administrators cleaned too, the raw_html permission keeps HTML", !/script|onclick/.test(adminAll) && rawAll === dirty && rawStaff === dirty, adminAll.slice(0, 60));
 
+    // suggestions as you type without jQuery (4.8.5): ARIA combobox, keyboard, opens the guide
+    {
+      const gname = sql('SELECT subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+      const sp = await anon.newPage(); const errs = []; sp.on('pageerror', x => errs.push(String(x)));
+      await sp.goto(B + '/subjects/noguide.php', { waitUntil: 'networkidle' });
+      const box = sp.locator('input[data-sp-suggest]').first();
+      await box.fill(gname.slice(0, 4));
+      const opt = sp.locator('[role="listbox"] [role="option"]').first();
+      let shown = false; try { await opt.waitFor({ timeout: 4000 }); shown = true; } catch (x) { shown = false; }
+      const expanded = await box.getAttribute('aria-expanded');
+      if (shown) { await box.press('ArrowDown'); await Promise.all([sp.waitForNavigation({ timeout: 5000 }).catch(() => {}), box.press('Enter')]); }
+      ok('suggestions: listbox appears, keyboard opens the guide, no jQuery', shown && expanded === 'true' && /guide\.php|subject=/.test(sp.url()) && errs.length === 0, `${shown ? 'shown' : 'none'} → ${sp.url().replace(B, '')}${errs[0] ? ' ' + errs[0] : ''}`);
+      await sp.close();
+    }
+
     // guide collections (4.8.5): drafts hidden, text escaped everywhere, admin changes need the token
     {
       const hasColl = sql("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'collection' AND column_name = 'published'") === '1';

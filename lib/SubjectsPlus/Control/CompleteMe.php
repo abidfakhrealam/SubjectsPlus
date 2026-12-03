@@ -178,6 +178,19 @@ class CompleteMe {
     });
       </script>";
     
+    // 4.8.5: public pages get suggestions from assets/js/public/sp-suggest.js (no jQuery UI). The public
+    // endpoint only answers guides and the A–Z list; other searches are a plain form.
+    if ($this->display == "public") {
+      $kind = array("guides" => "guides", "guide" => "guides", "records" => "azrecords", "azrecords" => "azrecords")[$this->collection] ?? "";
+      if ($kind !== "") {
+        $search_form_html = str_replace("<input type=\"text\" id=\"$f_id\"", "<input type=\"search\" id=\"$f_id\" data-sp-suggest=\"$kind\" data-sp-suggest-url=\"" . $e($PublicPath . "includes/autocomplete_data.php") . "\"", $search_form_html);
+        $search_form_html = str_replace("autocomplete=\"on\"", "autocomplete=\"off\"", $search_form_html);
+        $js_autocomplete_html = function_exists('sp_suggest_script') ? sp_suggest_script() : "<script src=\"" . $e(($GLOBALS['AssetPath'] ?? '') . "js/public/sp-suggest.js") . "\" defer></script>";
+      } else {
+        $js_autocomplete_html = "";
+      }
+    }
+
     if ($printout) {
       echo $search_form_html;
       echo $js_autocomplete_html;

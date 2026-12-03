@@ -20,7 +20,6 @@ require_once "../control/includes/autoloader.php";
 $db = new Querier;
 $connection = $db->getConnection();
 
-$use_jquery = array();
 
     
 $page_title = sp__( "Library Staff Details" );
@@ -163,28 +162,14 @@ $page_title = sp__("Staff Listing: ") . $fullname;
 include(theme_file("includes/header.php", $subjects_theme));
 
 ?>
-<div class="pure-g">
-<div class="pure-u-2-3">
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"></div>
-        </div>
-        <div class="pluslet_body">
-<?php print $display; ?>
-        </div>
-    </div>
-</div>
-<div class="pure-u-1-3">
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__( "Other Information" ); ?></div>
-        </div>
-        <div class="pluslet_body"> Could go right here.</div>
-    </div>
-
-    <br />
-
-</div>
+<div class="sp-listing">
+	<div class="sp-listing__main">
+		<?php echo sp_card( '', $display, 'sp-staff-details' ); ?>
+	</div>
+	<aside class="sp-listing__aside" aria-label="<?php echo \SubjectsPlus\Core\Html::e( sp__( 'More' ) ); ?>">
+		<?php echo sp_card( sp__( 'Library staff' ), '<p><a href="staff.php">' . \SubjectsPlus\Core\Html::e( sp__( 'All staff, A–Z' ) ) . '</a></p><p><a href="staff.php?letter=Subject%20Librarians%20A-Z">'
+			. \SubjectsPlus\Core\Html::e( sp__( 'Subject librarians' ) ) . '</a></p>' . sp_side_search( 'search.php', sp__( 'Find someone else' ), 'searchterm', array( 'type' => 'staff' ) ) ); ?>
+	</aside>
 </div>
 
 <?php

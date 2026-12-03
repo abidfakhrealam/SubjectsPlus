@@ -12,7 +12,7 @@ require_once "../control/includes/config.php";
 require_once "../control/includes/functions.php";
 require_once "../control/includes/autoloader.php";
 
-$use_jquery = array( 'ui' );
+// 4.8.5: no jQuery on the search page
 $e          = fn( $s ) => Html::e( (string) $s );
 
 $sp_q = '';
