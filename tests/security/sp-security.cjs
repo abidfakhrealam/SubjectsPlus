@@ -229,6 +229,18 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
       }
     }
     sql(`UPDATE sp_setting SET setting_value = '${savedT.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
+    // staff pages (4.8.5): <style> blocks carry the nonce; the Report-Only style rule lists any that would be refused
+    {
+      const sa = await signIn(browser, ADMIN); const rep = [];
+      for (const u of ['/control/', '/control/admin/user.php', '/control/admin/guide_collections.php', '/control/admin/health.php', '/control/admin/audit_log.php',
+        '/control/admin/database_updates.php', '/control/records/', '/control/records/import_export.php', '/control/two-factor.php', '/control/admin/access.php']) {
+        const pg = await sa.newPage(); pg.on('console', m => { if (/Report Only/i.test(m.text()) && /style/i.test(m.text())) rep.push(u + ': ' + m.text().slice(0, 120)); });
+        await pg.goto(B + u, { waitUntil: 'networkidle' }).catch(() => {}); await pg.close();
+      }
+      const hdr = (await sa.request.get(B + '/control/')).headers()['content-security-policy-report-only'] || '';
+      ok('CSP strict-styles: staff pages report-only for <style>, none refused on 10 pages', /style-src 'self' 'nonce-/.test(hdr) && rep.length === 0, rep.slice(0, 2).join(' | ') || 'no reports');
+      await sa.close();
+    }
     config({ sp_csp: 'strict' });
     ok('CSP strict-styles: no violations on public pages of six themes', csp2.length === 0, csp2.slice(0, 2).join(' | '));
 

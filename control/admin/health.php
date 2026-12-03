@@ -69,7 +69,7 @@ print '<div class="pure-g"><div class="pure-u-1">';
 makePluslet( _( "System Health" ), $h, "no_overflow" );
 print '</div></div>';
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .hc-table td{vertical-align:top}.hc-g{background:var(--sp-color-surface-alt,#f3f5f9);text-align:left}.hc-fix{color:inherit;opacity:.9;font-size:.9em}
 .hc-b{display:inline-block;padding:1px 9px;border-radius:10px;font-weight:600;font-size:.88em;white-space:nowrap}
 .hc-ok{background:#e8f5e9;color:#1b5e20}.hc-warn{background:#fff8e1;color:#7a4f00}.hc-fail{background:#fdecea;color:#b71c1c}.hc-info{background:#e8eef7;color:#1d3c6b}

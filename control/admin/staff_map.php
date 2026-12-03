@@ -108,7 +108,7 @@ print "
   <script src='" . $AssetPath . "jquery/libs/mapbox-gl.js'></script>
   <link href='" . $AssetPath . "css/shared/mapbox-gl.css' rel='stylesheet' />
 
-  <style>
+  <style" . ( function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : '' ) . ">
     .mapboxgl-popup-content{
       width: 300px;
       border-radius: 5px;

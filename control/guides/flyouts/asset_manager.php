@@ -1,6 +1,6 @@
 <div id="asset_manager" class="second-level-content" style="display:none;">
 
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .dropzone {
     background: #484848 none repeat scroll 0 0;
     border-color: #3e3e3e #525252 #525252 #3e3e3e;

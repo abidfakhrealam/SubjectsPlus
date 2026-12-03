@@ -166,7 +166,7 @@ print '<div class="pure-g"><div class="pure-u-1">';
 makePluslet( sprintf( _( "Upgrade to SubjectsPlus %s" ), sp_h( $version ) ), $h, "no_overflow" );
 print '</div></div>';
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .up-step{border:1px solid #d6dbe4;border-left:6px solid #aab4c4;border-radius:6px;padding:.6em 1em;margin:0 0 1em}
 .up-step.up-done{border-left-color:#2e7d32}.up-step.up-todo{border-left-color:#e07b00}
 .up-step h3{margin:.2em 0 .5em}.up-n{display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:#1d3557;color:#fff;font-size:.85em}

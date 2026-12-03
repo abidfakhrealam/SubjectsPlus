@@ -21,8 +21,10 @@ if ( session_status() === PHP_SESSION_NONE && ! headers_sent() ) {
 
 include_once( "autoloader.php" );
 
-if ( file_exists( "config.php" ) ) {
-	include_once( "config.php" );
+// 4.8.5: by full path. file_exists("config.php") is relative to the page's folder, so on staff pages (control/…)
+// config.php was only loaded later by header.php: $sp_csp, $sp_force_https and $sp_debug did not apply there yet.
+if ( file_exists( __DIR__ . '/config.php' ) ) {
+	include_once( __DIR__ . '/config.php' );
 }
 if ( function_exists( 'sp_apply_error_policy' ) ) {
 	sp_apply_error_policy(); // re-apply now that $sp_debug from config.php is known

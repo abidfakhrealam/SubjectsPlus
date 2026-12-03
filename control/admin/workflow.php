@@ -242,7 +242,7 @@ makePluslet( _( "Date rules — trials, renewals, reminders" ), $ru, "no_overflo
 
 print '</div></div>';
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .wf-badge{display:inline-block;padding:.1em .5em;border-radius:1em;font-size:.85em;white-space:nowrap}
 .wf-counts{list-style:none;padding:0}.wf-counts li{margin:.2em 0}.wf-new{background:#f6f8fb}.wf-table td{vertical-align:middle}
 .wf-runlog{background:#f6f8fb;padding:.5em;border-radius:4px}

@@ -19,6 +19,6 @@ $css = new AssetCollection(array(
 <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 <?php // echo $js->dump(); ?>
 </script>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 <?php // echo $css->dump(); ?>
 </style>

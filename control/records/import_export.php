@@ -333,8 +333,8 @@ $tab = $_GET['tab'] ?? ( $job ? ( $job['kind'] ) : 'records' );
 if ( ! isset( $tabs[ $tab ] ) ) {
 	$tab = 'records';
 }
+print '<style' . ( function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : '' ) . '>';
 print <<<'CSS'
-<style>
 .ie-tabs .ie-tab{background:#fff;color:#333;border:1px solid #888}
 .ie-secondary{background:#fff;color:#333;border:1px solid #888}
 .ie-note{color:#555;font-size:.92em}

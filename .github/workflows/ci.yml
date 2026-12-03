@@ -182,6 +182,10 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/visual/sp-visual.cjs
+      - name: Every staff page under the strict-styles policy (no refused scripts or styles)
+        env:
+          SP_BASE: http://localhost
+        run: node tests/security/sp-csp-crawl.cjs
       - name: No PHP warnings or errors while the tests ran
         run: |
           if sudo grep -hE "PHP (Warning|Fatal error|Parse error|Deprecated)" /var/log/nginx/error.log /var/log/php8.4-fpm.log 2>/dev/null; then exit 1; fi

@@ -1,4 +1,4 @@
-<style type="text/css">
+<style type="text/css"<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     body {margin:0; padding:0; font-family:sans-serif; font-size:11pt;}
 </style>
 <?php

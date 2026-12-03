@@ -61,7 +61,7 @@ $about_tb_body = "<p>" . _("You may use this page to set the databases which sho
 ;
 
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     .error-dialog {
         display:none;
     }

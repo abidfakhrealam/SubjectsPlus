@@ -64,7 +64,7 @@ class Pluslet_HTML5Video extends Pluslet {
 	
 
 	
-  	$this->_body = " <style>
+  	$this->_body = " <style" . ( function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : '' ) . ">
         .html5_video input {
 
             display:  block;

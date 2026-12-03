@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="<?php echo $AssetPath; ?>js/select2/select2.css" type="text/css" media="all" />
 <script type="text/javascript" src="<?php echo $AssetPath; ?>js/select2/select2.min.js"></script>
 
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     .select2-container {
         width: 65%;
         margin-right: 3%;

@@ -21,7 +21,7 @@ if( (isset($this->_linkText)) && (!empty($this->_linkText)) ) {
 
 ?>
 
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     .link-list-display {
         display: none;
     }

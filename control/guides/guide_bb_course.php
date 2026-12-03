@@ -51,7 +51,7 @@ $associated_guides_viewport .= "</div>";
 
 
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     .error-dialog {
         display:none;
     }

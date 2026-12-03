@@ -367,7 +367,7 @@ if ( $tab === 'user_types' ) {
 
 print '</div></div>';
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .rs-table input[type=text]{min-width:8em}.rs-table td{vertical-align:middle}.rs-new{background:#f6f8fb}
 .rs-error{background:#fdecea}.rs-del{background:#fff;color:#a00;border:1px solid #c88}.rs-tab{background:#fff;color:#333;border:1px solid #888}
 </style>
