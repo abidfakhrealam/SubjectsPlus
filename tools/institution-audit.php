@@ -11,7 +11,7 @@ if ( PHP_SAPI !== 'cli' ) {
 	exit;
 }
 $root     = dirname( __DIR__ );
-$skipDirs = array( '.git', 'lib/vendor', 'assets/vendor', 'node_modules', 'plugins', 'contrib/institution-themes', 'assets/themes/jgu', 'docs/history', 'build', 'dist', 'test-results',
+$skipDirs = array( '.git', 'lib/vendor', 'assets/vendor', 'node_modules', 'plugins', 'contrib/institution-themes', 'assets/themes/jgu', 'subjects/themes/jgu', 'docs/history', 'build', 'dist', 'test-results',
 	'assets/locale', 'assets/css/shared', 'assets/jquery', 'assets/js/select2',
 	// bundled third-party code (author credits are not institutional coupling)
 	'docs/audit/evidence', 'lib/Assetic', 'lib/JSMin', 'lib/CSSMin', 'lib/Symfony', 'lib/ReCaptcha', 'lib/CSRF-Protector-PHP-nojs-support', 'lib/ims-blti', 'control/includes/upload', 'docs/editor' );

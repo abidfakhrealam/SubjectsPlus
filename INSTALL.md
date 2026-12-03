@@ -205,7 +205,7 @@ The scripts in `tools/` refuse to run from a browser.
 3. Copy from the old site:
    - `control/includes/config.php`
    - `assets/users/` (headshots, uploaded files), `assets/records/`, `assets/images/guide_thumbs/`
-   - `subjects/.htaccess` if you use pretty URLs, and any custom theme folders under `subjects/themes/`
+   - `subjects/.htaccess` if you use pretty URLs, and your own theme folders (`subjects/themes/<slug>/`; before 4.8.3 they were in `assets/themes/<slug>/`)
 4. Add to the old `config.php`, above the closing `?>` (all optional — defaults apply when missing):
 
    ```php

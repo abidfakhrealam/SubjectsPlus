@@ -1,5 +1,5 @@
-# Theme folders hold page scripts (pages/*.php) that run only through subjects/<page>.php.
-# Never execute or serve PHP from here.
+# Themes moved to subjects/themes/ in 4.8.3. A theme folder your site still keeps here is read
+# until you move it (php tools/theme-pages.php move-old). Never execute or serve PHP from here.
 <FilesMatch "\.(php|phtml|phar|bak|orig|swp)$">
     Require all denied
 </FilesMatch>

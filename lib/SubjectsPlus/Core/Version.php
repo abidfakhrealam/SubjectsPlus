@@ -3,10 +3,26 @@ namespace SubjectsPlus\Core;
 
 /** Release version and simple version-constraint checks (">=4.8.0", "^4.8", "4.8.*", ">=4.8 <5"). */
 final class Version {
-	public const RELEASE = '4.8.0';
+	/** Fallback only: the release number lives in control/includes/version.php ($sp_version). */
+	public const RELEASE = '4.8.3';
 
+	/**
+	 * The running release, read from control/includes/version.php so there is one place to change it
+	 * (until 4.8.3 this returned RELEASE, which had stayed at 4.8.0: asset ?v= cache keys and
+	 * "requires" checks of themes and plugins saw 4.8.0 on 4.8.1 and 4.8.2).
+	 */
 	public static function current(): string {
-		return self::RELEASE;
+		static $v = null;
+		if ( $v === null ) {
+			$sp_version = null;
+			$f          = dirname( __DIR__, 3 ) . '/control/includes/version.php';
+			if ( is_file( $f ) ) {
+				include $f;
+			}
+			$v = is_string( $sp_version ) && preg_match( '/^\d+\.\d+\.\d+/', $sp_version ) ? $sp_version : self::RELEASE;
+		}
+
+		return $v;
 	}
 
 	public static function satisfies( string $version, string $constraint ): bool {

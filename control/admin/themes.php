@@ -103,7 +103,7 @@ foreach ( ThemeManager::choosable() as $slug => $m ) {
 	$isActive = $slug === $saved;
 	$prev     = ThemeManager::preview( $slug );
 	$out     .= '<article class="sp-theme-card"' . ( $isActive ? ' aria-current="true"' : '' ) . '>'
-	          . ( $prev !== '' ? '<img class="sp-theme-card__preview" src="' . Html::e( rtrim( (string) $AssetPath, '/' ) . '/' . $prev ) . '" alt="" loading="lazy" width="640" height="400">' : '' )
+	          . ( $prev !== '' ? '<img class="sp-theme-card__preview" src="' . Html::e( sp_base_url() . $prev ) . '" alt="" loading="lazy" width="640" height="400">' : '' )
 	          . '<div class="sp-theme-card__swatch" aria-hidden="true">' . $sw . '</div><div class="sp-theme-card__body">'
 	          . '<h3>' . Html::e( $m['name'] ) . ( $isActive ? ' <span class="sp-badge sp-badge--success">Active</span>' : '' ) . '</h3><p>' . Html::e( $m['description'] ?? '' ) . '</p>'
 	          . '<p class="sp-meta">Version ' . Html::e( $m['version'] ) . ' · ' . Html::e( ThemeManager::scheme( $slug ) ) . ( ( $m['contrast'] ?? '' ) === 'high' ? ' · high contrast' : '' ) . '</p>'
@@ -114,7 +114,7 @@ foreach ( ThemeManager::choosable() as $slug => $m ) {
 	}
 	$out .= '<form method="post"><input type="hidden" name="sp_csrf" value="' . $token . '"><button class="sp-btn sp-btn--secondary" name="preview" value="' . Html::e( $slug ) . '">Preview<span class="sp-visually-hidden"> ' . Html::e( $m['name'] ) . '</span></button></form></div></div></article>';
 }
-$out .= '</div><p class="sp-help">Add your own theme by creating a folder in assets/themes/ (see docs/THEME-DEVELOPER-GUIDE.md). Core updates never overwrite folders they do not ship.</p></section>';
+$out .= '</div><p class="sp-help">Add your own theme by creating a folder in subjects/themes/ (see docs/THEME-DEVELOPER-GUIDE.md). Core updates never overwrite folders they do not ship.</p></section>';
 
 $out .= '<form method="post" novalidate><input type="hidden" name="sp_csrf" value="' . $token . '"><section class="sp-admin-section" aria-labelledby="h-custom"><h2 id="h-custom">Customise</h2>'
       . '<p class="sp-help">Applies to the active theme. The dark and high-contrast themes keep their own colours so they stay readable.</p><div class="sp-form-grid">';

@@ -291,9 +291,6 @@ function sp_brand_head() {
 	       . '<script src="' . htmlspecialchars( $ap . 'js/public/sp-public.js?v=' . $ver, ENT_QUOTES ) . '" defer'
 	       . ' data-skip="' . htmlspecialchars( sp__( 'Skip to main content' ), ENT_QUOTES ) . '"'
 	       . ' data-newwin="' . htmlspecialchars( sp__( '(opens in a new window)' ), ENT_QUOTES ) . '"></script>' . "\n";
-	if ( ( $GLOBALS['subjects_theme'] ?? '' ) === 'splux' ) {
-		$pre .= '<link rel="stylesheet" href="' . htmlspecialchars( $ap . 'css/public/sp-a11y-splux.css?v=' . $ver, ENT_QUOTES ) . '">' . "\n";
-	}
 	// language switcher and "Last reviewed" line (all public headers)
 	$out = $pre . '<style id="sp-public-extra">.sp-lang{float:right;font-size:.95em;margin:.4em 0;padding:2px 10px;background:rgba(255,255,255,.92);border-radius:12px}'
 		. '.sp-lang a,.sp-lang strong{color:#1d1d1d!important;text-decoration:none;text-shadow:none}.sp-lang a{text-decoration:underline}'
@@ -966,7 +963,8 @@ function blunDer( $message, $type = 1 ) {
 
 function theme_file( $filename, $subjects_theme = null, $header_type = null) {
 	// Page fragments (includes/header.php …) come from the active theme's pages/ folder when it has them
-	// (assets/themes/<theme>/pages/includes/…); see control/includes/theme-pages.php.
+	// (subjects/themes/<theme>/pages/includes/…); see control/includes/theme-pages.php.
+	// ($subjects_theme, the 4.7 page overrides in subjects/themes/<name>/, ended in 4.8.3: use a theme.)
 	$fromTheme = function ( $name ) {
 		return function_exists( 'sp_theme_page_path' ) && class_exists( '\SubjectsPlus\Core\ThemeManager' ) ? sp_theme_page_path( (string) $name, \SubjectsPlus\Core\ThemeManager::active() ) : null;
 	};
@@ -978,11 +976,6 @@ function theme_file( $filename, $subjects_theme = null, $header_type = null) {
 		// header types provided by an institution pack or plugin (e.g. plugins/<pack>/templates/includes/header_x.php)
 		$from_plugin = sp_apply_filters( 'theme.file', '', $guide_fname, $header_type );
 		if ( is_string( $from_plugin ) && $from_plugin !== '' && is_file( $from_plugin ) ) return $from_plugin;
-	}
-
-	if ( isset($subjects_theme) && $subjects_theme != "" && preg_match( '/^[A-Za-z0-9_-]+$/', (string) $subjects_theme ) ) {
-		$theme_fname = "themes/$subjects_theme/$filename";
-		if ( file_exists($theme_fname) ) return $theme_fname;
 	}
 
 	if ( ( $t = $fromTheme( $filename ) ) !== null ) return $t;

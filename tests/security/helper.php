@@ -58,6 +58,10 @@ $db = ( new \SubjectsPlus\Control\Querier() )->getConnection();
 switch ( $cmd ) {
 	case 'sql':
 		$st = $db->query( (string) ( $argv[3] ?? '' ) );
+		if ( $st === false ) {
+			fwrite( STDERR, 'SQL error: ' . implode( ' ', $db->errorInfo() ) . "\n" );
+			exit( 1 );
+		}
 		if ( $st && $st->columnCount() ) {
 			foreach ( $st->fetchAll( PDO::FETCH_NUM ) as $row ) {
 				echo implode( "\t", array_map( 'strval', $row ) ), "\n";

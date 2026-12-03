@@ -124,10 +124,31 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     let limited = 0;
     for (let i = 0; i < 32; i++) if ((await feed(anon, 'https://feeds.example.org/r' + i)).status() === 429) limited++;
     ok('feed proxy rate limit', limited > 0, `${limited} of 32 rapid requests answered 429`);
-    for (const p of ['/assets/cache/recordlist.xml', '/assets/cache/htmlpurifier/', '/control/includes/config.php.security-test', '/tests/security/helper.php']) {
+    for (const p of ['/assets/cache/recordlist.xml', '/assets/cache/htmlpurifier/', '/control/includes/config.php.security-test', '/tests/security/helper.php',
+      '/subjects/themes/base/pages/faq.php', '/subjects/themes/splux/pages/includes/splux-site-header.php', '/subjects/themes/base/pages.lock.json']) {
       const r = await anon.request.get(B + p, { maxRedirects: 0 });
       ok('not served: ' + p, [403, 404].includes(r.status()) || (r.status() === 200 && (await r.text()).trim() === ''), `HTTP ${r.status()}`);
     }
+
+    const css = await anon.request.get(B + '/subjects/themes/base/css/base.css');
+    ok('theme stylesheets are served from subjects/themes/', css.status() === 200 && /text\/css/.test(css.headers()['content-type'] || ''), `HTTP ${css.status()}`);
+
+    // every theme, Splux included: public pages work, no PHP errors
+    const themes = fs.readdirSync(path.join(ROOT, 'subjects/themes')).filter(t => t !== 'base' && fs.existsSync(path.join(ROOT, 'subjects/themes', t, 'theme.json')));
+    const savedTheme = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
+    const gsf = sql('SELECT shortform FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+    const bad = [];
+    for (const t of themes) {
+      sql(`INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('theme.active', '"${t}"', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = '"${t}"'`);
+      if (sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'") !== `"${t}"`) { bad.push(`${t}: could not select it`); continue; }
+      for (const p of ['/subjects/', '/subjects/databases.php', '/subjects/faq.php', '/subjects/guide.php?subject=' + encodeURIComponent(gsf)]) {
+        const r = await anon.request.get(B + p); const t2 = await r.text();
+        if (r.status() !== 200 || !t2.includes(`data-sp-theme="${t}"`) || /Warning|Fatal error|Notice: /.test(t2) || !/<\/html>/i.test(t2)) bad.push(`${t} ${p} ${r.status()}`);
+      }
+    }
+    if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
+    else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
+    ok(`all ${themes.length} themes render the public pages`, themes.length >= 13 && themes.includes('splux') && bad.length === 0, bad.slice(0, 4).join('; '));
 
     // OAI-PMH: published guides only, no PHP errors
     const pub = sql("SELECT subject_id, subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1").split('\t');
