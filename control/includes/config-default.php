@@ -532,6 +532,11 @@ $link_check_interval_days = 7;
 // "strict-styles" (4.8.4) is "strict" plus: on public pages <style> blocks need the page's nonce, so injected
 // CSS cannot run (style="…" attributes in guide content still work; <style> blocks typed into a guide box do not).
 $sp_csp = "baseline";
+
+// Two-factor sign-in (4.8.4): staff who switched it on are asked for the code after single sign-on (OpenID Connect,
+// SAML / Shibboleth through control/auth.php) as well (4.8.5). Set FALSE when the sign-in service already asks for a
+// second factor; or add 'trust_mfa' => TRUE to one provider in $sp_auth_providers. Not used with $use_shibboleth.
+$sp_2fa_after_sso = TRUE;
 $sp_csp_allow = array( "https://fonts.googleapis.com", "https://fonts.gstatic.com" );
 
 define("PATH_TO_SP", $BaseURL);

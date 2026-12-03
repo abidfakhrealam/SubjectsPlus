@@ -212,11 +212,37 @@ function sp_external_login( $email, array $provider ) {
 	sp_record_login_attempt( $email, $result === "success" );
 	if ( $result === "success" ) {
 		$_SESSION['sp_auth_provider'] = $provider['id'];
+		// 4.8.5: someone who switched two-factor sign-in on is asked for the code after single sign-on too,
+		// unless config.php trusts the sign-in service's own second factor ($sp_2fa_after_sso = FALSE, or
+		// 'trust_mfa' => TRUE for one provider in $sp_auth_providers). login.php asks for the code.
+		if ( ( $GLOBALS['sp_2fa_after_sso'] ?? true ) && empty( $provider['trust_mfa'] ) ) {
+			sp_2fa_hold();
+		}
 
 		return "success";
 	}
 
 	return sprintf( sp__( "%s does not have an active SubjectsPlus staff account. Ask your SubjectsPlus administrator to add you." ), htmlspecialchars( $email ) );
+}
+
+/**
+ * After a correct password (or single sign-on): when the account has two-factor sign-in on, keep the signed-in
+ * session aside until login.php has checked the code from the app (checkSession() fails meanwhile).
+ * @return bool true when the code is now awaited
+ */
+function sp_2fa_hold(): bool {
+	$sid = (int) ( $_SESSION['staff_id'] ?? 0 );
+	if ( ! $sid || ! \SubjectsPlus\Control\TwoFactor::ready() || ! \SubjectsPlus\Control\TwoFactor::enabled( $sid ) ) {
+		return false;
+	}
+	$hold     = $_SESSION;
+	$_SESSION = array( 'sp_2fa_pending' => $sid, 'sp_2fa_hold' => $hold, 'sp_2fa_since' => time(),
+		'sp_login_csrf' => $hold['sp_login_csrf'] ?? bin2hex( random_bytes( 16 ) ) );
+	if ( isset( $hold['desired_page'] ) ) {
+		$_SESSION['desired_page'] = $hold['desired_page'];
+	}
+
+	return true;
 }
 
 /** Where to go after signing in (only pages inside this SubjectsPlus control area). */

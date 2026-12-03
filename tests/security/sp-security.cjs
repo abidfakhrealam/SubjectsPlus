@@ -240,6 +240,18 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     const adminAll = helper(['sanitize', '1', 'all'], dirty), rawAll = helper(['sanitize', '1', 'all', '1'], dirty), rawStaff = helper(['sanitize', '0', 'true', '1'], dirty);
     ok("staff HTML 'all': administrators cleaned too, the raw_html permission keeps HTML", !/script|onclick/.test(adminAll) && rawAll === dirty && rawStaff === dirty, adminAll.slice(0, 60));
 
+    // two-factor sign-in after single sign-on (4.8.5)
+    {
+      const em = 'e2e.staff@library.edu';
+      const before = sql(`SELECT totp_enabled FROM staff WHERE email = '${em}'`);
+      sql(`UPDATE staff SET totp_enabled = 1 WHERE email = '${em}'`);
+      const withCode = helper(['sso', em]), trusted = helper(['sso', em, '1']);
+      sql(`UPDATE staff SET totp_enabled = 0 WHERE email = '${em}'`);
+      const without = helper(['sso', em]);
+      sql(`UPDATE staff SET totp_enabled = ${+before || 0} WHERE email = '${em}'`);
+      ok('two-factor: asked after single sign-on too (unless the provider is trusted)', withCode === 'pending' && trusted === 'signed-in' && without === 'signed-in', `${withCode} / trusted ${trusted} / off ${without}`);
+    }
+
     // suggestions as you type without jQuery (4.8.5): ARIA combobox, keyboard, opens the guide
     {
       const gname = sql('SELECT subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');

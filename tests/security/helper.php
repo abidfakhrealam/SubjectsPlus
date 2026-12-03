@@ -91,6 +91,12 @@ switch ( $cmd ) {
 		echo scrubData( stream_get_contents( STDIN ), 'richtext' );
 		break;
 
+	case 'sso': // sso <email> [trust_mfa 0|1]: sign in as after single sign-on; prints "pending" or "signed-in"
+		$_SESSION = array();
+		$r        = sp_external_login( (string) ( $argv[3] ?? '' ), array( 'id' => 'test', 'type' => 'oidc', 'trust_mfa' => ( $argv[4] ?? '0' ) === '1' ) );
+		echo $r === 'success' ? ( ! empty( $_SESSION['sp_2fa_pending'] ) ? 'pending' : ( checkSession() === 'ok' ? 'signed-in' : 'no-session' ) ) : 'refused: ' . $r, "\n";
+		break;
+
 	case 'charset':
 		echo (int) $db->query( "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
 			AND collation_name IS NOT NULL AND collation_name <> 'utf8mb4_unicode_ci'" )->fetchColumn(), "\n";
