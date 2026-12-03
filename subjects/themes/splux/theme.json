@@ -1,0 +1,33 @@
+{
+    "name": "Splux (SubjectsPlus UX)",
+    "slug": "splux",
+    "version": "1.0.0",
+    "description": "The SubjectsPlus UX (Splux) look from 4.7: a slim site bar, Bootstrap-style navigation and a menu panel on small screens. Built on base, so every page gets the same fixes as the other themes.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.3"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "tokens": {
+        "--sp-color-primary": "#0a6f80",
+        "--sp-color-accent": "#0a6f80",
+        "--sp-color-link": "#0a6f80",
+        "--sp-color-link-hover": "#085866",
+        "--sp-color-focus": "#0a6f80",
+        "--sp-color-nav-active": "#0a6f80"
+    },
+    "stylesheets": [
+        "css/base.css",
+        "css/layouts.css",
+        "css/theme.css"
+    ],
+    "standalone": true,
+    "head_scripts": [
+        "js/display.js"
+    ],
+    "scripts": [
+        "js/layouts.js"
+    ],
+    "preview": "images/preview.png"
+}

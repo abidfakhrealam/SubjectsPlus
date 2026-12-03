@@ -1,0 +1,36 @@
+/* Splux theme (SubjectsPlus UX). The site bar, menu panel and Bootstrap-style classes come from
+   assets/css/public/sp-lux-default.css, loaded by pages/includes/header.php after the base styles. */
+
+/* the 4.7 turquoise accent (#07adc7) has 2.7:1 contrast with white text; use a darker shade (5.9:1) */
+.pure-button-topsearch, .btn-default, a.btn-default, #pills-tab-guides .nav-link.active, .nav-pills .nav-link.active {
+	background-color: #0a6f80 !important; border-color: #0a6f80 !important; color: #fff !important;
+}
+.pure-button-topsearch:hover, .btn-default:hover, a.btn-default:hover { background-color: #085866 !important; }
+
+.splux-site-name { font-size: 1.35rem; font-weight: 600; color: inherit; }
+.splux-utility { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .75rem; }
+.splux-utility .sp-lang { order: 2; }
+.splux-search { flex: 1 1 22rem; max-width: 36rem; }
+.splux-search .sp-search-form { display: flex; gap: .4rem; }
+.splux-search input[type="text"] { flex: 1; min-width: 0; }
+.splux-powered { font-size: .8rem; text-align: center; margin: 1.5rem 0 .25rem; }
+
+/* site bar: name or logo on the left, links in one row (the menu button and panel take over on small screens) */
+.site-navbar-slim-nosliver .navbar-brand { display: inline-block; margin: .6rem 0; text-decoration: none; }
+.site-navbar-slim-nosliver .navbar-brand img { max-height: 48px; width: auto; }
+.splux-site-name, .site-navbar-slim-nosliver .navbar-brand:hover .splux-site-name { color: #fff; text-decoration: none; }
+.site-navbar-slim-nosliver .site-nav { justify-content: flex-start; gap: 2rem; }
+@media (min-width: 992px) { .site-navbar-slim-nosliver .container.position-relative { display: flex; justify-content: flex-start; } }
+.site-navbar-slim-nosliver .navbar-brand { margin-left: 0; margin-right: auto; text-align: left; }
+.site-navbar-slim-nosliver .container.position-relative { justify-content: space-between; }
+
+/* menu panel on small screens (simple toggle, or js-offcanvas when installed) */
+@media (max-width: 991.98px) {
+	.site-navbar-slim-nosliver .navbar-brand { padding-left: 0; }
+	#left.c-offcanvas:not(.is-hidden) { position: fixed; top: 0; left: 0; bottom: 0; width: min(80vw, 300px); z-index: 1050; overflow-y: auto; background: #002135; padding: 1rem; box-shadow: 0 0 1.5rem rgba(0,0,0,.4); }
+	#left .site-nav { flex-direction: column; gap: 0; }
+	#left .site-nav .nav-link { display: block; padding: .6rem 0; color: #fff; }
+	.js-sidebar-toggler { position: relative; z-index: 1060; }
+	.js-sidebar-toggler .nav-icon span { background: #fff; }
+}
+.js-sidebar-toggler, .js-sidebar-toggler:hover, .js-sidebar-toggler:focus { background: #0a6f80; border: 0; }
