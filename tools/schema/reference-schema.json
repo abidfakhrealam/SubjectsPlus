@@ -1981,6 +1981,51 @@
                 "unique:slug": true
             }
         },
+        "sp_form_event": {
+            "columns": {
+                "event_id": {
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "form": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "verdict": {
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "reason": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:created_at,form": true
+            },
+            "primary": [
+                "event_id"
+            ]
+        },
         "sp_guide_version": {
             "columns": {
                 "version_id": {
@@ -3177,6 +3222,13 @@
                     "default": null,
                     "auto": false,
                     "charset": "utf8mb4"
+                },
+                "primary_location_id": {
+                    "type": "bigint",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
                 }
             },
             "indexes": {
