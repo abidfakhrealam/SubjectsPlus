@@ -97,15 +97,18 @@ Full instructions, upgrades and hardening: **[INSTALL.md](INSTALL.md)**.
 ## Development
 
 ```sh
-(cd build/dev-tools && composer install)           # PHPUnit, PHPStan, PHP_CodeSniffer (not shipped)
-npm ci && npx playwright install chromium          # browser, accessibility and JS tests (not shipped)
-build/dev-tools/vendor/bin/phpunit                 # unit tests
-build/dev-tools/vendor/bin/phpstan analyse -c build/phpstan.neon
-npm run test:js && npm run lint:js
+npm ci && npx playwright install chromium          # browser tests (not shipped)
+php phpstan.phar analyse -c phpstan.neon.dist      # static analysis, level 3 (PHPStan 2.1)
+npm run lint:php                                   # php -l on every file
 php tools/institution-audit.php                    # core stays institution-neutral
-SP_BASE=http://localhost:8080 SP_ADMIN_EMAIL=… SP_ADMIN_PASS=… npx playwright test
-SP_BASE=… SP_ADMIN_EMAIL=… SP_ADMIN_PASS=… SP_STAFF_EMAIL=… SP_STAFF_PASS=… python3 tests/security/http_security_test.py
-UPSTREAM=… SERVERS="mysql8:127.0.0.1:3306" DBUSER=… DBPASS=… tests/db/upgrade-matrix.sh
+# against a test site (fresh database; the first suite installs it through the wizard with the code from
+# sudo -u www-data php tools/install-code.php):
+SP_BASE=http://localhost SP_INSTALL_CODE=… SP_DB_HOST=… SP_DB_USER=… SP_DB_PASS=… SP_DB_NAME=… \
+  node tests/e2e/sp-e2e.cjs --install              # end-to-end
+SP_BASE=http://localhost SP_ROOT=/var/www/html node tests/security/sp-security.cjs   # security regressions
+SP_BASE=http://localhost SP_ROOT=/var/www/html node tests/a11y/sp-a11y.cjs           # axe-core, every theme
+SP_BASE=http://localhost SP_ROOT=/var/www/html node tests/visual/sp-visual.cjs       # screenshots, every theme
+bash tools/release.sh check <version>               # versions, changelog, themes (see docs/RELEASING.md)
 bash build/package-release.sh                      # dist/: zip, tar.gz, SHA256SUMS.txt, SBOM
 ```
 

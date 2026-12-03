@@ -124,9 +124,10 @@ shadows; spacing; container width; link decoration).
   Every page file you change is one more file to merge after upgrades.
 - Escape everything you print (`Html::e()`), keep the `sp_csrf` fields in forms, and keep the
   `SP_THEME_PAGE` guard at the top of every PHP file.
-- Keep contrast: text 4.5:1, large text and focus indicators 3:1. Run
-  `build/dev-tools/vendor/bin/phpunit --filter ThemeTest` after adding your slug to the data provider,
-  and `npx playwright test` against a test site with your theme active (axe-core checks every page).
+- Keep contrast: text 4.5:1, large text and focus indicators 3:1. On a test site run
+  `node tests/a11y/sp-a11y.cjs` (axe-core on every theme's pages, yours included) and
+  `node tests/visual/sp-visual.cjs` (screenshots of every theme on desktop and phone, in
+  `tests/e2e/results/visual/index.html`); see README.md → Development.
 - Respect `prefers-reduced-motion`; never remove focus outlines; don't load fonts or images from other
   servers (privacy, CSP) — put files in your theme folder and reference them relatively.
 - Visitors may switch to dark / high contrast: those palettes come from the `dark` and `high-contrast`
@@ -156,7 +157,7 @@ Unknown parts or values make the manifest invalid (the theme is not listed). `<h
 Optional colour tokens used by the structures (each falls back to the header / primary colours, and
 visitors who choose dark or high contrast get safe values): `--sp-color-bar-bg` / `-bar-fg` (menu bar),
 `--sp-color-band-bg` / `-band-fg` (feature bands, search heroes), `--sp-color-rail-bg` / `-rail-fg`.
-ThemeTest checks each pair for 4.5:1.
+The accessibility test checks the result on every page.
 
 Homepage data: guide types (`$guide_types`) with their public guides; a guide that has **child guides**
 (Admin → guide → *Related guides*, table `subject_subject`) is shown as a collapsible group with a count;

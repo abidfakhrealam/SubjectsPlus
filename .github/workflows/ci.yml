@@ -105,6 +105,10 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/visual/sp-visual.cjs
+      - name: No PHP warnings or errors while the tests ran
+        run: |
+          if sudo grep -E "PHP (Warning|Fatal error|Parse error|Deprecated)" /var/log/apache2/error.log; then exit 1; fi
+          echo "none"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -133,6 +137,8 @@ jobs:
           sudo apt-get install -y -q nginx php8.4-fpm php8.4-mysql php8.4-mbstring php8.4-curl php8.4-gd php8.4-xml php8.4-intl php8.4-zip mysql-client
           sudo rm -rf /var/www/html && sudo cp -a "$GITHUB_WORKSPACE" /var/www/html
           sudo sed -i "s/^\$sp_db_sql_mode = .*/\$sp_db_sql_mode = 'server';/" /var/www/html/control/includes/config-default.php
+          # this job runs with the strictest Content-Security-Policy (the Apache job keeps the default)
+          sudo sed -i "s/^\$sp_csp = .*/\$sp_csp = 'strict-styles';/" /var/www/html/control/includes/config-default.php
           sudo rm -f /var/www/html/control/includes/config.php /etc/nginx/sites-enabled/default
           sh tests/ci/nginx-ci-conf.sh /var/www/html /run/php/php8.4-fpm.sock 80 | sudo tee /etc/nginx/sites-enabled/subjectsplus > /dev/null
           sudo nginx -t
@@ -176,6 +182,10 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/visual/sp-visual.cjs
+      - name: No PHP warnings or errors while the tests ran
+        run: |
+          if sudo grep -hE "PHP (Warning|Fatal error|Parse error|Deprecated)" /var/log/nginx/error.log /var/log/php8.4-fpm.log 2>/dev/null; then exit 1; fi
+          echo "none"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
