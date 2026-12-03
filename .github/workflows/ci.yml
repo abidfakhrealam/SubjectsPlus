@@ -195,3 +195,137 @@ jobs:
         with:
           name: e2e-results-nginx
           path: tests/e2e/results/
+
+  # 4.8.5: the archive people download, installed as they would install it (not the git checkout)
+  archive:
+    needs: lint
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: sp
+          MARIADB_USER: sp
+          MARIADB_PASSWORD: sp-ci-pass
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the release archive (build/package-release.sh)
+        run: bash build/package-release.sh
+      - name: Apache 2.4 + PHP 8.3, the archive unpacked as the site
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q apache2 libapache2-mod-php8.3 php8.3-mysql php8.3-mbstring php8.3-curl php8.3-gd php8.3-xml php8.3-intl mariadb-client unzip
+          sudo a2enmod rewrite headers
+          sudo rm -rf /var/www/html && sudo mkdir /var/www/html
+          sudo unzip -q dist/SubjectsPlus-*.zip -d /tmp/sp-archive && sudo cp -a /tmp/sp-archive/SubjectsPlus-*/. /var/www/html/
+          test ! -e /var/www/html/tests && test ! -e /var/www/html/package.json   # no development files in the archive
+          sudo sed -i "s/^\$sp_db_sql_mode = .*/\$sp_db_sql_mode = 'server';/" /var/www/html/control/includes/config-default.php
+          printf '<Directory /var/www/html>\n  AllowOverride All\n</Directory>\n' | sudo tee /etc/apache2/conf-enabled/sp.conf
+          sudo chown -R www-data:www-data /var/www/html
+          sudo systemctl restart apache2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Playwright
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Install code for the installer wizard
+        run: |
+          code=$(sudo -u www-data php /var/www/html/tools/install-code.php | grep -oE '[A-Z0-9]{4}(-[A-Z0-9]{4}){3}')
+          echo "SP_INSTALL_CODE=$code" >> "$GITHUB_ENV"
+      - name: Install the archive through the wizard and run the browser suite
+        env:
+          SP_BASE: http://localhost
+          SP_DB_HOST: 127.0.0.1
+          SP_DB_USER: sp
+          SP_DB_PASS: sp-ci-pass
+          SP_DB_NAME: sp
+        run: node tests/e2e/sp-e2e.cjs --install --label ci-archive
+      - name: No PHP warnings or errors while the tests ran
+        run: |
+          if sudo grep -E "PHP (Warning|Fatal error|Parse error|Deprecated)" /var/log/apache2/error.log; then exit 1; fi
+          echo "none"
+
+  # 4.8.5: the previous release, installed and filled by its own test suite, upgraded to this code
+  upgrade:
+    needs: lint
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: sp
+          MARIADB_USER: sp
+          MARIADB_PASSWORD: sp-ci-pass
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: The previous release
+        run: |
+          prev=$(git tag --list 'v*' --sort=-v:refname --merged HEAD | grep -vx "v$(sed -n "s/^\$sp_version = '\([^']*\)';.*/\1/p" control/includes/version.php)" | head -1)
+          echo "Upgrading from $prev"
+          echo "SP_PREV=$prev" >> "$GITHUB_ENV"
+          git worktree add -q /tmp/prev "$prev"
+      - name: Apache 2.4 + PHP 8.3 with the previous release
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q apache2 libapache2-mod-php8.3 php8.3-mysql php8.3-mbstring php8.3-curl php8.3-gd php8.3-xml php8.3-intl mariadb-client
+          sudo a2enmod rewrite headers
+          sudo rm -rf /var/www/html && sudo cp -a /tmp/prev /var/www/html
+          sudo sed -i "s/^\$sp_db_sql_mode = .*/\$sp_db_sql_mode = 'server';/" /var/www/html/control/includes/config-default.php
+          printf '<Directory /var/www/html>\n  AllowOverride All\n</Directory>\n' | sudo tee /etc/apache2/conf-enabled/sp.conf
+          sudo rm -f /var/www/html/control/includes/config.php
+          sudo chown -R www-data:www-data /var/www/html
+          sudo systemctl restart apache2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Playwright
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Install the previous release and fill it with its own test suite
+        env:
+          SP_BASE: http://localhost
+          SP_DB_HOST: 127.0.0.1
+          SP_DB_USER: sp
+          SP_DB_PASS: sp-ci-pass
+          SP_DB_NAME: sp
+        run: |
+          export SP_INSTALL_CODE=$(sudo -u www-data php /var/www/html/tools/install-code.php | grep -oE '[A-Z0-9]{4}(-[A-Z0-9]{4}){3}')
+          node /tmp/prev/tests/e2e/sp-e2e.cjs --install --label "ci-before-upgrade-$SP_PREV"
+      - name: Upgrade as docs/UPGRADE.md says (new folder, keep config.php), apply the database updates
+        run: |
+          sudo cp /var/www/html/control/includes/config.php /var/www/html/control/includes/.installed /tmp/
+          sudo rm -rf /var/www/html && sudo cp -a "$GITHUB_WORKSPACE" /var/www/html && sudo rm -rf /var/www/html/.git /var/www/html/node_modules
+          sudo cp /tmp/config.php /tmp/.installed /var/www/html/control/includes/
+          sudo chown -R www-data:www-data /var/www/html && sudo systemctl restart apache2
+          sudo -u www-data php /var/www/html/tools/migrate.php --preflight
+          sudo -u www-data php /var/www/html/tools/migrate.php
+          sudo -u www-data php /var/www/html/tools/migrate.php --verify | tee /tmp/verify.txt
+          grep -q "Schema matches the reference of this release" /tmp/verify.txt
+          sudo -u www-data php /var/www/html/tools/theme-pages.php status
+      - name: Security regression tests on the upgraded site
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/security/sp-security.cjs
+      - name: Every theme looked at on the upgraded site
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/visual/sp-visual.cjs
+      - name: No PHP warnings or errors after the upgrade
+        run: |
+          if sudo grep -E "PHP (Warning|Fatal error|Parse error|Deprecated)" /var/log/apache2/error.log; then exit 1; fi
+          echo "none"
