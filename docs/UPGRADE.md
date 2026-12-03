@@ -15,6 +15,7 @@ PHP 8.3 or newer is required (8.3 and 8.4 tested). PHP 8.1 and 8.2 no longer rec
 ## 2. Install the files
 Unpack the release into a **new folder**, then copy from the old site: `control/includes/config.php`,
 `control/includes/.installed`, `assets/users/`, `assets/records/`, `assets/images/guide_thumbs/`,
+`assets/images/collections/` (collection covers, 4.8.5 on), `assets/images/video_thumbs/`,
 your own theme folders (`subjects/themes/<slug>/`; from a site before 4.8.3 also `assets/themes/<slug>/`, see
 step 8 of section 4), `subjects/.htaccess` (pretty URLs) and your own plugin folders.
 Empty `assets/cache/`. Point the web server at the new folder (keep the old one for rollback).
@@ -43,6 +44,11 @@ shorter prefixes. Text that was already garbled before the update stays as it wa
 in `staff`, new table `sp_recovery_code`). Both are quick and delete nothing. Until they are applied the
 Databases page works without best bets and two-factor sign-in is not offered.
 
+**4.8.5 adds** `2027_01_05_retired_themes` (a site on a removed theme switches to Mosaic),
+`2027_01_06_collections` (columns `cover`, `featured`, `published`, `sort`, `staff_id`, `updated_at` in
+`collection`; indexes on `collection_subject`) and `2027_01_07_indexes` (indexes on `subject`, `location` and
+`rank`). All are quick and delete nothing; existing collections stay published, in alphabetical order.
+
 **Error 1171 "All parts of a PRIMARY KEY must be NOT NULL":** 4.8 refuses such a statement before
 running anything and tells you which table/column it is. If you see it from your *own* SQL, add
 `NOT NULL` to the column definition (fix NULL rows first).
@@ -51,7 +57,7 @@ running anything and tells you which table/column it is. If you see it from your
 1. Sign in, open *Admin → System Health*.
 2. *Admin → Institution Settings*: your values from `$sp_brand` / `$resource_name` / `$administrator_email`
    in config.php are used until you save this page; check them and save.
-3. *Admin → Themes*: the default is **Modern Academic**. Preview others before activating.
+3. *Admin → Themes*: the default is **Mosaic** (Modern Academic before 4.8.5). Preview others before activating.
    Sites that used `$subjects_theme = 'splux'`: choose the **Splux** theme here (4.8.3 on; the old
    template folders `subjects/themes/splux/` and `custom/` are gone).
 4. Add `"events"` to `$all_ptags` in config.php if staff other than administrators will manage
@@ -91,6 +97,26 @@ running anything and tells you which table/column it is. If you see it from your
    Try it on the staging site first and open guides that have their own styling; staff pages are not affected.
 13. **4.8.4: new themes** Atlas, Ledger, Commons and Mosaic are in *Admin → Themes*. Their fonts are in
    `assets/fonts/`; nothing is loaded from other servers.
+14. **4.8.5: five themes.** Mosaic (the default), Atlas, Ledger, Commons and Splux remain; the other twelve
+   built-in themes are gone and a site on one of them now shows Mosaic (choose another in *Admin → Themes*).
+   Dark and high-contrast display for visitors still work with every theme. If you unpacked over the old folder,
+   run `php tools/theme-pages.php retired --dry-run`, then without `--dry-run`: it deletes the folders of the
+   removed themes and keeps (and lists) any that hold files of your own. Copied and changed a removed theme? Give
+   the copy a new name and slug, and set its `"extends"` to `mosaic`, `atlas`, `ledger`, `commons` or `base`;
+   System Health lists themes that still extend a removed one.
+15. **4.8.5: Guide collections.** Open *Admin → Guide Collections*: add covers and a librarian, mark the
+   collections to feature on the homepage (when none is featured, the first ones are shown) and put them in order.
+   Make sure the web server can write to `assets/images/collections/` (it is created on the first upload).
+16. **4.8.5: the policy now applies to staff pages.** With `$sp_csp = "strict"`, `"report-only"` or
+   `"strict-styles"` it was only ever sent on public pages (a loading-order bug). From 4.8.5 staff pages get it
+   too. If you use one of these modes and added your own inline `<script>` to staff pages (a plugin, a custom
+   page), give it `nonce="<?php echo $GLOBALS['sp_csp_nonce']; ?>"` or move it to a file. Check with
+   `report-only` on staging first if unsure.
+17. **4.8.5: two-factor sign-in after single sign-on.** Staff who switched two-factor sign-in on now also enter
+   the code after OpenID Connect or SAML/Shibboleth sign-in. If your sign-in service already asks for a second
+   factor, set `$sp_2fa_after_sso = FALSE;` (or `'trust_mfa' => TRUE` for that provider) in config.php.
+18. **4.8.5: staff HTML.** `$sp_sanitize_staff_html = 'all';` cleans administrators' HTML too. Give the new
+   `raw_html` permission (*Admin → Users*) only to the people who must paste scripts or forms into guides.
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides
