@@ -1,0 +1,56 @@
+{
+    "name": "Commons",
+    "slug": "commons",
+    "version": "1.0.0",
+    "description": "A task hub: “What do you need to do?” tiles on the home page, guides and databases as cards, friendly rounded shapes. Teal and amber, Figtree.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.4"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "sparse": true,
+    "tokens": {
+        "--sp-color-bg": "#ffffff",
+        "--sp-color-surface": "#ffffff",
+        "--sp-color-surface-alt": "#f3f6f4",
+        "--sp-color-text": "#18211d",
+        "--sp-color-muted": "#4a5751",
+        "--sp-color-border": "#dfe6e2",
+        "--sp-color-primary": "#0f766e",
+        "--sp-color-on-primary": "#ffffff",
+        "--sp-color-accent": "#b45309",
+        "--sp-color-on-accent": "#ffffff",
+        "--sp-color-link": "#0f766e",
+        "--sp-color-link-hover": "#115e59",
+        "--sp-color-focus": "#0f766e",
+        "--sp-color-header-bg": "#ffffff",
+        "--sp-color-header-fg": "#18211d",
+        "--sp-color-nav-bg": "#ffffff",
+        "--sp-color-nav-fg": "#18211d",
+        "--sp-color-nav-active": "#0f766e",
+        "--sp-color-footer-bg": "#f3f6f4",
+        "--sp-color-footer-fg": "#4a5751",
+        "--sp-color-footer-link": "#0f766e",
+        "--sp-hero-bg": "#0f766e",
+        "--sp-hero-fg": "#ffffff",
+        "--sp-font-body": "Figtree, system-ui, \"Segoe UI\", sans-serif",
+        "--sp-font-heading": "Figtree, system-ui, \"Segoe UI\", sans-serif",
+        "--sp-heading-weight": "800",
+        "--sp-radius": "12px",
+        "--sp-radius-lg": "18px",
+        "--sp-shadow": "none",
+        "--sp-container": "1200px"
+    },
+    "layout": {
+        "header": "utility",
+        "home": "tasks",
+        "listing": "tiles",
+        "guide": "cards",
+        "footer": "band"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "preview": "images/preview.png"
+}

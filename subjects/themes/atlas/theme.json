@@ -1,0 +1,56 @@
+{
+    "name": "Atlas",
+    "slug": "atlas",
+    "version": "1.0.0",
+    "description": "Search first: a large search with scopes on the home page, shortcuts and subjects as chips, filters beside every list. Navy and orange, Inter and Space Grotesk.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.4"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "sparse": true,
+    "tokens": {
+        "--sp-color-bg": "#f5f7fa",
+        "--sp-color-surface": "#ffffff",
+        "--sp-color-surface-alt": "#eef2f7",
+        "--sp-color-text": "#1b2430",
+        "--sp-color-muted": "#4b5563",
+        "--sp-color-border": "#d6dde6",
+        "--sp-color-primary": "#0b2540",
+        "--sp-color-on-primary": "#ffffff",
+        "--sp-color-accent": "#c2410c",
+        "--sp-color-on-accent": "#ffffff",
+        "--sp-color-link": "#1d4ed8",
+        "--sp-color-link-hover": "#1e3a8a",
+        "--sp-color-focus": "#1d4ed8",
+        "--sp-color-header-bg": "#0b2540",
+        "--sp-color-header-fg": "#ffffff",
+        "--sp-color-nav-bg": "#0b2540",
+        "--sp-color-nav-fg": "#ffffff",
+        "--sp-color-nav-active": "#fdba74",
+        "--sp-color-footer-bg": "#0b2540",
+        "--sp-color-footer-fg": "#c9d6e6",
+        "--sp-color-footer-link": "#ffffff",
+        "--sp-hero-bg": "#0b2540",
+        "--sp-hero-fg": "#ffffff",
+        "--sp-font-body": "Inter, system-ui, \"Segoe UI\", Roboto, sans-serif",
+        "--sp-font-heading": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+        "--sp-heading-weight": "700",
+        "--sp-radius": "10px",
+        "--sp-radius-lg": "14px",
+        "--sp-shadow": "0 1px 2px rgba(11, 37, 64, 0.06)",
+        "--sp-container": "1200px"
+    },
+    "layout": {
+        "header": "compact",
+        "home": "search-first",
+        "listing": "sidebar",
+        "guide": "tabs",
+        "footer": "columns"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "preview": "images/preview.png"
+}

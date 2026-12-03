@@ -1,0 +1,13 @@
+/* Commons (4.8.4): a task hub with cards. Fonts are served from assets/fonts (SIL Open Font License). */
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../../../assets/fonts/figtree/figtree-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../../../assets/fonts/figtree/figtree-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 800; font-display: swap; src: url("../../../../assets/fonts/figtree/figtree-latin-800-normal.woff2") format("woff2"); }
+
+.sp-site-header { border-bottom: 1px solid var(--sp-color-border); }
+.sp-site-nav__list a[aria-current="page"] { background: rgba(0, 0, 0, 0.28); border-radius: var(--sp-radius); border-bottom-color: #ffffff; }
+.sp-button, .pure-button { border-radius: var(--sp-radius); }
+.sp-finder__filters { background: var(--sp-color-surface-alt); border: 0; }
+.sp-finder__item { border-radius: var(--sp-radius-lg); }
+.sp-finder__tag { border-radius: 999px; }
+.sp-tasks a { min-height: 8rem; }
+.sp-ask { background: #fdf6ec; }

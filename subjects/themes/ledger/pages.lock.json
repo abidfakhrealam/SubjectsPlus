@@ -1,0 +1,5 @@
+{
+    "about": "SHA-256 of the base theme files these copies were made from. tools/theme-pages.php uses it to update copies you have not changed.",
+    "base_version": "4.8.4",
+    "files": {}
+}

@@ -25,7 +25,8 @@ final class ThemeManager {
 	public const DEFAULT_THEME = 'modern-academic';
 	public const FALLBACK      = 'base';
 	public const BUILTIN       = array( 'modern-academic', 'minimal-professional', 'contemporary-library', 'dark', 'high-contrast',
-		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento', 'splux' );
+		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento', 'splux',
+		'mosaic', 'atlas', 'ledger', 'commons' );
 
 	/**
 	 * Page structures a theme can choose ("layout" in theme.json). The markup for each is in every
@@ -34,7 +35,7 @@ final class ThemeManager {
 	 */
 	public const LAYOUTS = array(
 		'header'  => array( 'standard', 'logo-bar', 'utility', 'split', 'slim', 'rail', 'masthead', 'compact' ),
-		'home'    => array( 'standard', 'tabs-sidebar', 'tabs-tips', 'browse-experts', 'feature', 'dashboard', 'cards', 'az-index', 'bento' ),
+		'home'    => array( 'standard', 'tabs-sidebar', 'tabs-tips', 'browse-experts', 'feature', 'dashboard', 'cards', 'az-index', 'bento', 'search-first', 'index', 'tasks', 'mosaic' ),
 		'listing' => array( 'standard', 'sidebar', 'tips', 'feature', 'rail', 'facets', 'index', 'tiles' ),
 		'guide'   => array( 'standard', 'tabs', 'letterhead', 'minimal', 'toc', 'cards', 'accordion', 'masonry' ),
 		'footer'  => array( 'standard', 'columns', 'wide', 'split', 'band', 'slim', 'line', 'tiles' ),

@@ -1,0 +1,56 @@
+{
+    "name": "Mosaic",
+    "slug": "mosaic",
+    "version": "1.0.0",
+    "description": "The best of Atlas, Ledger and Commons together: a big search with scopes, task tiles, the index of subjects in columns and filters beside every list. Navy and terracotta, Source Serif 4 headings and Inter.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.4"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "sparse": true,
+    "tokens": {
+        "--sp-color-bg": "#f7f6f2",
+        "--sp-color-surface": "#ffffff",
+        "--sp-color-surface-alt": "#efece4",
+        "--sp-color-text": "#1c2230",
+        "--sp-color-muted": "#4f5664",
+        "--sp-color-border": "#dcd8cd",
+        "--sp-color-primary": "#13294b",
+        "--sp-color-on-primary": "#ffffff",
+        "--sp-color-accent": "#a63f1a",
+        "--sp-color-on-accent": "#ffffff",
+        "--sp-color-link": "#1f4f99",
+        "--sp-color-link-hover": "#13294b",
+        "--sp-color-focus": "#1f4f99",
+        "--sp-color-header-bg": "#13294b",
+        "--sp-color-header-fg": "#ffffff",
+        "--sp-color-nav-bg": "#ffffff",
+        "--sp-color-nav-fg": "#1c2230",
+        "--sp-color-nav-active": "#a63f1a",
+        "--sp-color-footer-bg": "#13294b",
+        "--sp-color-footer-fg": "#d3dbe8",
+        "--sp-color-footer-link": "#ffffff",
+        "--sp-hero-bg": "#13294b",
+        "--sp-hero-fg": "#ffffff",
+        "--sp-font-body": "Inter, system-ui, \"Segoe UI\", Roboto, sans-serif",
+        "--sp-font-heading": "\"Source Serif 4\", Georgia, serif",
+        "--sp-heading-weight": "700",
+        "--sp-radius": "8px",
+        "--sp-radius-lg": "14px",
+        "--sp-shadow": "0 1px 2px rgba(19, 41, 75, 0.06)",
+        "--sp-container": "1200px"
+    },
+    "layout": {
+        "header": "split",
+        "home": "mosaic",
+        "listing": "facets",
+        "guide": "toc",
+        "footer": "columns"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "preview": "images/preview.png"
+}
