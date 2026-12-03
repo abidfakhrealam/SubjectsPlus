@@ -9,7 +9,8 @@
  *   sql "<query>"              run a query with the site's own database settings; rows as TSV
  *   config <name> <json> ...   set variables in config.php (the first call keeps a copy of the file)
  *   config-restore             put the copied config.php back
- *   age-session <id> <seconds> move the session's last activity back (idle sign-out test)
+ *   age-session <id> <seconds> [recheck]  move the session's last activity back (idle sign-out test);
+ *                              with recheck, the account is checked again on the next request
  *   sanitize <admin 0|1>       read HTML on stdin, print it as saved by staff with the setting on
  *   charset                    text columns that are not utf8mb4_unicode_ci, then an emoji round trip
  *
@@ -77,6 +78,9 @@ switch ( $cmd ) {
 		session_id( $id );
 		session_start();
 		$_SESSION['sp_last_activity'] = time() - (int) ( $argv[4] ?? 0 );
+		if ( ! empty( $argv[5] ) ) {
+			$_SESSION['sp_account_checked'] = 0; // re-check the account on the next request
+		}
 		session_write_close();
 		echo "ok\n";
 		break;

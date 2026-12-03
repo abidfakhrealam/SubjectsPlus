@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+/**
+ * Accessibility checks (axe-core, WCAG 2.1 A and AA) on the public pages of every theme and on the main
+ * staff pages. Run after tests/e2e/sp-e2e.cjs on the same test installation (it uses that suite's
+ * administrator account and sample content).
+ *
+ *   SP_BASE=http://localhost SP_ROOT=/var/www/html node tests/a11y/sp-a11y.cjs [--update-baseline]
+ *
+ * Serious and critical problems fail the run unless tests/a11y/baseline.json lists them (known
+ * problems, page and rule, with how many elements): new ones fail, fixed ones are reported so the
+ * baseline can shrink. --update-baseline rewrites it from this run. The theme is switched with
+ * tests/security/helper.php (SP_HELPER_PREFIX, default "sudo -u www-data php") and put back afterwards.
+ */
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const B = (process.env.SP_BASE || 'http://localhost').replace(/\/$/, '');
+const ROOT = process.env.SP_ROOT || '/var/www/html';
+const PREFIX = (process.env.SP_HELPER_PREFIX || 'sudo -u www-data php').split(' ').filter(Boolean);
+const HELPER = fs.existsSync(path.join(ROOT, 'tests/security/helper.php')) ? path.join(ROOT, 'tests/security/helper.php') : path.join(__dirname, '../security/helper.php');
+const ADMIN = [process.env.SP_ADMIN_EMAIL || 'admin@library.edu', process.env.SP_ADMIN_PASS || 'E2e-Admin-Pass-2026!'];
+const BASELINE = path.join(__dirname, 'baseline.json');
+const UPDATE = process.argv.includes('--update-baseline');
+const AXE = require.resolve('axe-core/axe.min.js');
+
+const sql = q => execFileSync(PREFIX[0], [...PREFIX.slice(1), HELPER, ROOT, 'sql', q], { encoding: 'utf8' }).trim();
+const setTheme = t => sql(`INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('theme.active', '"${t}"', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = '"${t}"'`);
+
+async function audit(page, url) {
+  await page.goto(B + url, { waitUntil: 'networkidle' });
+  await page.addScriptTag({ path: AXE });
+  const r = await page.evaluate(async () => (await window.axe.run(document, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    resultTypes: ['violations'],
+  })).violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: (v.nodes[0] && v.nodes[0].target.join(' ')) || '' })));
+  return r.filter(v => v.impact === 'serious' || v.impact === 'critical');
+}
+
+(async () => {
+  const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
+  const found = {};
+  const themes = fs.readdirSync(path.join(ROOT, 'subjects/themes')).filter(t => t !== 'base' && fs.existsSync(path.join(ROOT, 'subjects/themes', t, 'theme.json'))).sort();
+  const saved = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
+  const guide = sql('SELECT shortform FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+  const pub = ['/subjects/', '/subjects/databases.php', '/subjects/faq.php', '/subjects/staff.php', '/subjects/search.php?searchterm=research',
+    '/subjects/talkback.php', '/subjects/guide.php?subject=' + encodeURIComponent(guide)];
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ bypassCSP: true }); // axe is added as a script the policy would refuse
+  const page = await ctx.newPage();
+  try {
+    for (const t of themes) {
+      setTheme(t);
+      for (const u of pub) for (const v of await audit(page, u)) found[`${t} ${u.replace(/subject=.*/, 'subject=…')}|${v.id}`] = v;
+    }
+    if (saved) sql(`UPDATE sp_setting SET setting_value = '${saved.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
+    for (const v of await audit(page, '/control/login.php')) found[`staff /control/login.php|${v.id}`] = v;
+    await page.goto(B + '/control/login.php');
+    await page.fill('input[name=username]', ADMIN[0]); await page.fill('input[name=password]', ADMIN[1]);
+    await Promise.all([page.waitForLoadState('domcontentloaded'), page.click('form[action="login.php"] button[type=submit]')]);
+    for (const u of ['/control/', '/control/guides/', '/control/records/', '/control/faq/', '/control/talkback/', '/control/admin/', '/control/admin/themes.php'])
+      for (const v of await audit(page, u)) found[`staff ${u}|${v.id}`] = v;
+  } finally {
+    await browser.close();
+  }
+
+  if (UPDATE) {
+    const out = {};
+    for (const k of Object.keys(found).sort()) out[k] = found[k].nodes;
+    fs.writeFileSync(BASELINE, JSON.stringify(out, null, 2) + '\n');
+    console.log(`Baseline written: ${Object.keys(out).length} known problems.`);
+    return;
+  }
+  let fail = 0;
+  for (const [k, v] of Object.entries(found)) {
+    const allowed = baseline[k];
+    if (allowed === undefined || v.nodes > allowed) {
+      fail++;
+      console.log(`FAIL ${k.replace('|', ' · ')} — ${v.impact}: ${v.help} (${v.nodes} element${v.nodes > 1 ? 's' : ''}, e.g. ${v.sample})`);
+    }
+  }
+  const fixed = Object.keys(baseline).filter(k => !found[k]);
+  for (const k of fixed) console.log(`fixed ${k.replace('|', ' · ')} (remove it from tests/a11y/baseline.json)`);
+  console.log(`\n${themes.length} themes × ${pub.length} public pages + 8 staff pages: ${fail} new problem(s), ${Object.keys(found).length - fail} known, ${fixed.length} fixed`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('ERROR', e); process.exit(1); });
