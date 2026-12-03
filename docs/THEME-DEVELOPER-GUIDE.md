@@ -1,9 +1,23 @@
 # Theme developer guide
 
-A theme is a self-contained folder in `subjects/themes/<slug>/` (`assets/themes/<slug>/` before 4.8.3): its manifest, its own copies of every
-public page, and its own CSS, JavaScript and images. It is picked up automatically and appears in
+A theme is a folder in `subjects/themes/<slug>/` (`assets/themes/<slug>/` before 4.8.3): its manifest and the
+files it changes. From 4.8.4 a theme is normally **sparse** — it holds only `theme.json`, `css/theme.css`, a preview
+image and any page or part it really changes; everything else comes from the theme it extends and from `base`.
+A **full** theme (as before 4.8.4) carries its own copies of every public page, CSS and JavaScript. It is picked up automatically and appears in
 *Admin → Themes*. Core updates never overwrite folders that the release does not ship, so a local
 theme survives upgrades.
+
+A sparse theme:
+
+```
+subjects/themes/my-library/
+  theme.json           manifest with "sparse": true (required)
+  css/theme.css        this theme's styling
+  images/preview.png   shown in Admin → Themes
+  pages/includes/footer.php   (only if you change it: any page or part you add here replaces base's)
+```
+
+A full theme:
 
 ```
 subjects/themes/my-library/
@@ -40,11 +54,23 @@ still there keeps working (it is read after `subjects/themes/`), and `php tools/
 move-old` moves it to `subjects/themes/<slug>/`; the same command lists old copies of the built-in
 themes in `assets/themes/`, which are no longer used and can be deleted.
 
-**Starting a theme.** `php tools/theme-pages.php new my-library "My Library" --from=modern-academic`
-copies a whole theme folder (pages, CSS, JS, images) under a new name.
+**Starting a theme.** `php tools/theme-pages.php new my-library "My Library" --from=modern-academic` makes a
+sparse theme that extends Modern Academic (its `theme.json`, an empty `css/theme.css`). To change a page,
+copy just that file from `subjects/themes/base/pages/` into the same place in your theme. Add `--full` to copy
+every file instead (the pre-4.8.4 way).
 
-**After an upgrade.** Fixes reach `subjects/themes/base/` and the built-in themes. Your theme keeps its
-copies, so run:
+**Sparse or full.** Prefer sparse: fixes to pages you did not copy reach your theme with no action, and
+`status` only has your own files to report. A page or part is looked up in your theme, then in the theme it
+extends, then in `base`; pages include their parts with `sp_theme_page( 'includes/…' )`, so you can replace one
+part (say `includes/footer.php`) without copying the pages that use it. `php tools/theme-pages.php slim
+my-library` turns a full theme into a sparse one: it deletes the copies you never changed and keeps the rest.
+
+**Fonts.** Don't load fonts from other servers. Put `.woff2` files in your theme (or use the ones in
+`assets/fonts/`, which the Atlas, Ledger, Commons and Mosaic themes use: Inter, IBM Plex Sans, Source Serif 4,
+Figtree, all under the SIL Open Font License) and declare them with `@font-face` in `css/theme.css`.
+
+**After an upgrade.** Fixes reach `subjects/themes/base/` and the built-in themes. Your theme keeps the
+copies it has (all of them for a full theme, only the ones you added for a sparse one), so run:
 
 ```
 php tools/theme-pages.php status my-library     # current / changed by you / out of date / merge by hand / missing
@@ -64,21 +90,21 @@ this way — check `status` after every upgrade.
   "version": "1.0.0",
   "description": "Shown in the Theme Manager.",
   "extends": "modern-academic",
-  "requires": { "subjectsplus": "^4.8" },
+  "requires": { "subjectsplus": ">=4.8.4" },
   "scheme": "light",
   "contrast": "normal",
   "tokens": { "--sp-color-primary": "#00563f", "--sp-color-header-bg": "#00563f" },
-  "standalone": true,
-  "stylesheets": ["css/base.css", "css/layouts.css", "css/theme.css"],
-  "head_scripts": ["js/display.js"],
-  "scripts": ["js/layouts.js"],
+  "sparse": true,
+  "stylesheets": ["css/theme.css"],
   "preview": "images/preview.png"
 }
 ```
 - `slug` must equal the folder name (`a-z0-9-`). `version` is `x.y.z`.
 - `extends` inherits the tokens (and, for files a theme does not have, the pages) of another theme
   (any depth; every chain starts at `base`).
-- `standalone: true` — the theme carries its own `css/` and `js/`: stylesheets and scripts of the
+- `sparse: true` — the theme holds only the files it changes (see above); `tools/theme-pages.php` then reports
+  and updates only those. Leave `standalone` out, so base's CSS and JavaScript load first.
+- `standalone: true` (full themes) — the theme carries its own `css/` and `js/`: stylesheets and scripts of the
   themes it extends are not loaded. A theme without it adds its `stylesheets` after its parent's.
 - `stylesheets` (`css/<name>.css`), `head_scripts` (loaded in `<head>`, e.g. the display-preference
   script) and `scripts` (loaded with `defer`) are paths inside the theme (`js/<name>.js`).
@@ -119,7 +145,7 @@ Leave a part out to keep the standard structure.
 | Part | Values (first = default) |
 |---|---|
 | `header` | `standard` · `logo-bar` (brand bar, coloured menu bar with search) · `utility` (quick-link cells, mega menus) · `split` (brand · partner area) · `slim` (off-canvas menu) · `rail` (fixed left column) · `masthead` (centred name, text menu) · `compact` (one row) |
-| `home` | `standard` · `tabs-sidebar` · `tabs-tips` · `browse-experts` · `feature` · `dashboard` · `cards` · `az-index` · `bento` |
+| `home` | `standard` · `tabs-sidebar` · `tabs-tips` · `browse-experts` · `feature` · `dashboard` · `cards` · `az-index` · `bento` · `search-first` (big search with scopes, shortcuts, subject chips) · `index` (subjects in columns by letter) · `tasks` (“What do you need to do?” cards) · `mosaic` (search, tasks and index together) |
 | `listing` | `standard` · `sidebar` · `tips` · `feature` · `rail` · `facets` (sidebar on the left) · `index` (one column, sticky letters) · `tiles` |
 | `guide` | `standard` · `tabs` · `letterhead` · `minimal` · `toc` (tabs as contents + “On this page”) · `cards` · `accordion` · `masonry` |
 | `footer` | `standard` · `columns` · `wide` · `split` · `band` · `slim` · `line` · `tiles` |

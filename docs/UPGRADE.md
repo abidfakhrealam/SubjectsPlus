@@ -39,6 +39,10 @@ so emoji and all other characters can be stored. It rebuilds each table: allow a
 hold the same number of characters; the old multi-column search indexes on `subject` and `title` get
 shorter prefixes. Text that was already garbled before the update stays as it was.
 
+**4.8.4 adds** `2026_12_30_rank_best_bet` (column `rank.best_bet`) and `2026_12_31_two_factor` (three columns
+in `staff`, new table `sp_recovery_code`). Both are quick and delete nothing. Until they are applied the
+Databases page works without best bets and two-factor sign-in is not offered.
+
 **Error 1171 "All parts of a PRIMARY KEY must be NOT NULL":** 4.8 refuses such a statement before
 running anything and tells you which table/column it is. If you see it from your *own* SQL, add
 `NOT NULL` to the column definition (fix NULL rows first).
@@ -69,6 +73,24 @@ running anything and tells you which table/column it is. If you see it from your
    `$subjects_theme = 'splux'` the old Splux page copies are no longer used: pick the Splux theme in
    *Admin → Themes*. Nginx: replace the `assets/themes` rules with the new `themes` rules from
    `docs/server/nginx-subjectsplus.conf`.
+
+9. **4.8.4: themes are sparse.** The built-in themes now hold only the files they change. If you unpacked
+   4.8.4 over an older folder instead of into a new one, old copies are left in the built-in theme folders and
+   are used instead of base's (with their old bugs): run `php tools/theme-pages.php slim --all --dry-run`,
+   then without `--dry-run`. It deletes only copies that match the base version they were made from; files
+   you changed are kept and listed. Your own full themes keep working; `slim <theme>` makes one sparse.
+10. **4.8.4: Databases page.** It now opens with filters (subject, type, access, features). To keep the A–Z
+   page, choose *classic* under *Admin → Themes → Databases page*. Pick best bets per subject in
+   *Records → Best for a subject*.
+11. **4.8.4: two-factor sign-in.** Ask every administrator to switch it on (*name menu → Two-factor sign-in*);
+   System Health lists administrators without it. The secrets are encrypted with a key made from `$salt`
+   (and `$sp_encryption_key`): **changing `$salt` switches two-factor sign-in off for everyone**, who then set
+   it up again. An administrator can switch it off for one person in *Admin → Users*.
+12. **4.8.4: optional stricter policy.** `$sp_csp = "strict-styles";` in config.php also blocks `<style>` blocks
+   that are not part of the page (for example typed into a guide box; `style="…"` attributes still work).
+   Try it on the staging site first and open guides that have their own styling; staff pages are not affected.
+13. **4.8.4: new themes** Atlas, Ledger, Commons and Mosaic are in *Admin → Themes*. Their fonts are in
+   `assets/fonts/`; nothing is loaded from other servers.
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides
