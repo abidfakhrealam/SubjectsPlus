@@ -307,6 +307,10 @@ foreach ($collections_result as $myrow1) {
 		<?php if ( ! empty( $index ) && $result_count > 1 ) : ?>
 		<nav class="sp-card sp-faq-index" aria-label="<?php echo \SubjectsPlus\Core\Html::e( sp__( 'Questions on this page' ) ); ?>"><div class="sp-card__body"><ol class="sp-link-list"><?php echo $index; ?></ol></div></nav>
 		<?php endif; ?>
+		<?php if ( $result_count > 3 ) : // 4.8.6: narrow the questions on this page as you type (layouts.js) ?>
+		<div class="sp-faq-filter" data-sp-faq-filter hidden><label for="sp-faq-filter"><?php echo \SubjectsPlus\Core\Html::e( sp__( 'Filter these questions' ) ); ?></label>
+			<input type="search" id="sp-faq-filter" autocomplete="off"><span class="sp-meta" role="status" aria-live="polite"></span></div>
+		<?php endif; ?>
 		<?php echo $results; ?>
 	</div>
 	<aside class="sp-listing__aside" aria-label="<?php echo \SubjectsPlus\Core\Html::e( sp__( 'Find FAQs' ) ); ?>">

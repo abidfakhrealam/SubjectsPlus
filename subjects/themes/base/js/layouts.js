@@ -129,6 +129,43 @@
     }
   }
 
+  /* ── FAQ page (4.8.6): narrow the questions as you type ── */
+  function initFaqFilter(box) {
+    var input = box.querySelector('input'), status = box.querySelector('[role="status"]');
+    var items = $all('.sp-faq'), index = $all('.sp-faq-index li');
+    if (!input || !items.length) { return; }
+    box.hidden = false;
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      items.forEach(function (it, i) {
+        var hit = !q || it.textContent.toLowerCase().indexOf(q) !== -1;
+        it.hidden = !hit; if (index[i]) { index[i].hidden = !hit; }
+        if (hit) { shown++; }
+      });
+      if (status) { status.textContent = q ? shown + ' / ' + items.length : ''; }
+    });
+  }
+
+  /* ── "Back to top" on long pages (4.8.6) ── */
+  function initBackToTop() {
+    if (document.documentElement.scrollHeight < window.innerHeight * 3) { return; }
+    var a = document.createElement('a');
+    a.href = '#'; a.className = 'sp-back-to-top'; a.textContent = txt('back_to_top', 'Back to top');
+    a.hidden = true;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      var target = document.getElementById('main') || document.querySelector('main, h1');
+      if (target) { if (!target.hasAttribute('tabindex')) { target.setAttribute('tabindex', '-1'); } target.focus({ preventScroll: true }); }
+    });
+    document.body.appendChild(a);
+    var tick = false;
+    window.addEventListener('scroll', function () {
+      if (tick) { return; } tick = true;
+      window.requestAnimationFrame(function () { a.hidden = window.scrollY < window.innerHeight * 1.5; tick = false; });
+    }, { passive: true });
+  }
+
   /* ── A–Z filter ── */
   function initFilter(input) {
     var wrap = input.closest('.sp-az__filter');
@@ -264,6 +301,8 @@
     $all('[data-sp-recent]').forEach(initRecent);
     if (document.body.classList.contains('sp-page-guide')) { rememberGuide(); }
     $all('[data-sp-copy-link]').forEach(initCopyLink);
+    $all('[data-sp-faq-filter]').forEach(initFaqFilter);
+    initBackToTop();
     $all('[data-sp-filter]').forEach(initFilter);
     initMega();
     initDrawer();

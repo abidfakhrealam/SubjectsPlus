@@ -455,13 +455,15 @@ if ( isset( $_POST['the_suggestion'] ) && $_SERVER['REQUEST_METHOD'] === 'POST' 
 	}
 	if ( $sp_fg_verdict === 'refuse' ) {
 		$is_robot              = true;
-		$insertCommentFeedback = '<p class="sp-notice sp-notice--error" role="alert">' . htmlspecialchars( $sp_fg_reason === 'empty' ? sp__( 'Please write your question or comment.' ) : \SubjectsPlus\Control\FormGuard::message( $sp_fg_reason ), ENT_QUOTES, 'UTF-8' ) . '</p>';
+		$insertCommentFeedback = '<p class="sp-alert sp-alert--danger" role="alert">' . htmlspecialchars( $sp_fg_reason === 'empty' ? sp__( 'Please write your question or comment.' ) : \SubjectsPlus\Control\FormGuard::message( $sp_fg_reason ), ENT_QUOTES, 'UTF-8' ) . '</p>';
 	} elseif ( $sp_fg_verdict === 'hold' ) {
 		// kept for staff under "Possible spam"; no email or Slack message, the visitor sees the usual thanks
 		$is_robot = true;
 		$newComment->setDisplay( 'Spam' );
 		$talkbackService->insertComment( $newComment );
 		$insertCommentFeedback = $insertCommentSuccessFeedback;
+		$this_comment          = '';
+		$this_name             = '';
 	} else {
 		$is_robot = false;
 	}
@@ -471,6 +473,8 @@ if ( isset( $_POST['the_suggestion'] ) && $_SERVER['REQUEST_METHOD'] === 'POST' 
 		// insert the new comment into the db, send to email option, send to slack option, and provide user feedback
 		if( $talkbackService->sendCommunications(true, $newComment, $talkback_use_email, $mailer, $talkback_use_slack, $slackMsg) ) {
 			$insertCommentFeedback = $insertCommentSuccessFeedback;
+			$this_comment          = ''; // 4.8.6: sent: an empty form again
+			$this_name             = '';
 		} else {
 			$insertCommentFeedback = $insertCommentFeedbackFail;
 		}
