@@ -1,11 +1,12 @@
 # Static analysis (PHPStan). Run:  php phpstan.phar analyse   (or vendor/bin/phpstan analyse)
-# Level 1 for all SubjectsPlus code; phpstan-baseline.neon lists what was already there in 4.8.0, so CI fails
-# only on new problems. Raise the level step by step as the baseline shrinks.
+# Level 3 for all SubjectsPlus code, including theme pages (themes are sparse since 4.8.4). phpstan-baseline.neon lists what was
+# already there before 4.8.4 (most of it settings from config.php that PHPStan cannot see), so CI fails only on
+# new problems. Raise the level step by step as the baseline shrinks.
 includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 1
+    level: 3
     phpVersion:
         min: 80300
         max: 80599
@@ -21,7 +22,6 @@ parameters:
         analyseAndScan:
             - lib/vendor
             - assets
-            - subjects/themes   # theme page copies (in assets/themes before 4.8.3, never analysed)
             - control/includes/config.php (?)
     bootstrapFiles:
         - tests/phpstan-bootstrap.php

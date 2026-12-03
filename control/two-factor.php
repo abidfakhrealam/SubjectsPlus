@@ -111,8 +111,8 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' ) {
 	</form>
 	<p><a href="two-factor.php?restart=1"><?php echo $e( sp__( 'Start again with a new key' ) ); ?></a></p>
 </section>
-<script src="<?php echo $e( $AssetPath ); ?>js/vendor/qrcode-generator/qrcode.js"></script>
-<script src="<?php echo $e( $AssetPath ); ?>js/admin/sp-two-factor.js"></script>
+<script src="<?php echo $e( $GLOBALS['AssetPath'] ); ?>js/vendor/qrcode-generator/qrcode.js"></script>
+<script src="<?php echo $e( $GLOBALS['AssetPath'] ); ?>js/admin/sp-two-factor.js"></script>
 <?php endif; ?>
 </div>
 <?php

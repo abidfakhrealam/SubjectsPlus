@@ -237,7 +237,7 @@ parameters:
 		-
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
-			count: 2
+			count: 1
 			path: control/admin/themes.php
 
 		-
@@ -275,6 +275,12 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: control/auth.php
+
+		-
+			message: '#^Cannot access offset 1 on true\.$#'
+			identifier: offsetAccess.nonOffsetAccessible
+			count: 1
+			path: control/edit-config.php
 
 		-
 			message: '#^Variable \$api_key might not be defined\.$#'
@@ -631,27 +637,9 @@ parameters:
 			path: control/guides/manage_items.php
 
 		-
-			message: '#^Variable \$response might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: control/guides/manage_items.php
-
-		-
 			message: '#^Variable \$rusure might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
-			path: control/guides/manage_items.php
-
-		-
-			message: '#^Variable \$shortform might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: control/guides/manage_items.php
-
-		-
-			message: '#^Variable \$subject_id might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
 			path: control/guides/manage_items.php
 
 		-
@@ -781,6 +769,12 @@ parameters:
 			path: control/guides/stats.php
 
 		-
+			message: '#^Function _assetic_urls\(\) should return array but returns Assetic\\Util\\TraversableString\.$#'
+			identifier: return.type
+			count: 1
+			path: control/includes/assetic_functions.php
+
+		-
 			message: '#^Instantiated class Assetic\\Util\\TraversableString not found\.$#'
 			identifier: class.notFound
 			count: 1
@@ -789,7 +783,7 @@ parameters:
 		-
 			message: '#^Parameter \$factory of function assetic_init\(\) has invalid type Assetic\\Factory\\AssetFactory\.$#'
 			identifier: class.notFound
-			count: 1
+			count: 2
 			path: control/includes/assetic_functions.php
 
 		-
@@ -805,10 +799,34 @@ parameters:
 			path: control/includes/assets.php
 
 		-
+			message: '#^Call to method register\(\) on an unknown class Symfony\\Component\\ClassLoader\\UniversalClassLoader\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/autoloader.php
+
+		-
+			message: '#^Call to method registerNamespace\(\) on an unknown class Symfony\\Component\\ClassLoader\\UniversalClassLoader\.$#'
+			identifier: class.notFound
+			count: 4
+			path: control/includes/autoloader.php
+
+		-
 			message: '#^Instantiated class Symfony\\Component\\ClassLoader\\UniversalClassLoader not found\.$#'
 			identifier: class.notFound
 			count: 1
 			path: control/includes/autoloader.php
+
+		-
+			message: '#^Call to method dump\(\) on an unknown class Assetic\\Asset\\AssetCollection\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/css.php
+
+		-
+			message: '#^Call to method set\(\) on an unknown class Assetic\\AssetManager\.$#'
+			identifier: class.notFound
+			count: 8
+			path: control/includes/css.php
 
 		-
 			message: '#^Instantiated class Assetic\\AssetManager not found\.$#'
@@ -859,20 +877,8 @@ parameters:
 			path: control/includes/functions.php
 
 		-
-			message: '#^Instantiated class Pluslet_TOC not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: control/includes/functions.php
-
-		-
 			message: '#^Path in include_once\(\) "config\.php" is not a file or it does not exist\.$#'
 			identifier: includeOnce.fileNotFound
-			count: 1
-			path: control/includes/functions.php
-
-		-
-			message: '#^Undefined variable\: \$relative_asset_path$#'
-			identifier: variable.undefined
 			count: 1
 			path: control/includes/functions.php
 
@@ -961,6 +967,18 @@ parameters:
 			path: control/includes/header.php
 
 		-
+			message: '#^Call to method dump\(\) on an unknown class Assetic\\Asset\\AssetCollection\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/js_custom.php
+
+		-
+			message: '#^Call to method set\(\) on an unknown class Assetic\\AssetManager\.$#'
+			identifier: class.notFound
+			count: 2
+			path: control/includes/js_custom.php
+
+		-
 			message: '#^Instantiated class Assetic\\AssetManager not found\.$#'
 			identifier: class.notFound
 			count: 1
@@ -995,6 +1013,18 @@ parameters:
 			identifier: class.notFound
 			count: 2
 			path: control/includes/js_custom.php
+
+		-
+			message: '#^Call to method dump\(\) on an unknown class Assetic\\Asset\\AssetCollection\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/js_vendor.php
+
+		-
+			message: '#^Call to method set\(\) on an unknown class Assetic\\AssetManager\.$#'
+			identifier: class.notFound
+			count: 5
+			path: control/includes/js_vendor.php
 
 		-
 			message: '#^Instantiated class Assetic\\AssetManager not found\.$#'
@@ -1087,8 +1117,524 @@ parameters:
 			path: control/includes/upload/class.upload.php
 
 		-
+			message: '#^Binary operation "/" between string and 100 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 4
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Method upload\:\:imagecopymergealpha\(\) should return resource but returns true\.$#'
+			identifier: return.type
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Method upload\:\:imagecreatenew\(\) should return resource but returns \(GdImage\|false\)\.$#'
+			identifier: return.type
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
 			message: '#^Method upload\:\:process\(\) should return string but return statement is missing\.$#'
 			identifier: return.missing
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$dst_img$#'
+			identifier: parameter.notFound
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$src_img$#'
+			identifier: parameter.notFound
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(boolean;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 126 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(boolean;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 127 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(boolean;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 225 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(integer;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 171 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(mixed;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 307 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(mixed;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 378 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 183 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 199 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 205 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 219 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 2
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 221 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 229 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 239 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 243 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 250 on line 11$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 261 on line 11$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 354 on line 11$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 386 on line 13$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 529 on line 15$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 554 on line 18$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 938 on line 23$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Parameter \$offsets of method upload\:\:getoffsets\(\) has invalid type misc\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$dir_chmod \(bool\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$file_name_body_add \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$file_name_body_pre \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$file_new_name_body \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$file_new_name_ext \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$file_src_error \(string\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$file_src_mime \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 7
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$file_src_size \(float\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_background_color \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_background_color \(string\) does not accept true\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_bevel \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_border \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_border_transparent \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_brightness \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_contrast \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_crop \(string\) does not accept array\<int, int\>\.$#'
+			identifier: assign.propertyType
+			count: 4
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_crop \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_default_color \(bool\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 3
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_dst_x \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_dst_y \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_frame \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_max_height \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_max_pixels \(long\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_max_pixels has unknown class long as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_max_ratio \(float\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_max_width \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_min_height \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_min_pixels \(long\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_min_pixels has unknown class long as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_min_ratio \(float\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_min_width \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_opacity \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_overlay_opacity \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_overlay_percent \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_precrop \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_src_bits \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_src_pixels \(long\) does not accept int\<0, max\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_src_pixels \(long\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_src_pixels has unknown class long as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_src_type \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_src_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_src_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_text_padding_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_text_padding_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_text_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_text_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_threshold \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_transparent_color \(bool\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_transparent_color \(bool\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_unsharp_amount \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_unsharp_radius \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_watermark_no_zoom_in \(int\) does not accept true\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_watermark_no_zoom_out \(int\) does not accept false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_watermark_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$image_watermark_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$jpeg_quality \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$jpeg_size \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$png_compression \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: control/includes/upload/class.upload.php
+
+		-
+			message: '#^Property upload\:\:\$preserve_transparency \(int\) does not accept false\.$#'
+			identifier: assign.propertyType
 			count: 1
 			path: control/includes/upload/class.upload.php
 
@@ -1459,12 +2005,6 @@ parameters:
 			path: control/talkback/talkback.php
 
 		-
-			message: '#^Instantiated class Querier not found\.$#'
-			identifier: class.notFound
-			count: 1
-			path: control/talkback/tb_bits.php
-
-		-
 			message: '#^Variable \$CpanelPath might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -1579,6 +2119,60 @@ parameters:
 			path: control/videos/video.php
 
 		-
+			message: '#^Parameter \$lobjDBConnector of method SubjectsPlus\\API\\DatabaseWebService\:\:__construct\(\) has invalid type SubjectsPlus\\API\\DBConnector\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/API/DatabaseWebService.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$lobjParams with type mixed is not subtype of native type array\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: lib/SubjectsPlus/API/FaqWebService.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(\)\: Unexpected token "\\n\\t ", expected type at offset 180 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/API/FaqWebService.php
+
+		-
+			message: '#^Parameter \$lobjDBConnector of method SubjectsPlus\\API\\FaqWebService\:\:__construct\(\) has invalid type SubjectsPlus\\API\\sp_DBConnector\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/API/FaqWebService.php
+
+		-
+			message: '#^Method SubjectsPlus\\API\\GuidesWebService\:\:generateQuery\(\) should return string but empty return statement found\.$#'
+			identifier: return.empty
+			count: 3
+			path: lib/SubjectsPlus/API/GuidesWebService.php
+
+		-
+			message: '#^Parameter \$lobjDBConnector of method SubjectsPlus\\API\\GuidesWebService\:\:__construct\(\) has invalid type SubjectsPlus\\API\\DBConnector\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/API/GuidesWebService.php
+
+		-
+			message: '#^Parameter \$lobjDBConnector of method SubjectsPlus\\API\\LtiWebService\:\:__construct\(\) has invalid type SubjectsPlus\\API\\DBConnector\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/API/LtiWebService.php
+
+		-
+			message: '#^Parameter \$lobjDBConnector of method SubjectsPlus\\API\\StaffWebService\:\:__construct\(\) has invalid type SubjectsPlus\\API\\DBConnector\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/API/StaffWebService.php
+
+		-
+			message: '#^Parameter \$lobjDBConnector of method SubjectsPlus\\API\\TalkbackWebService\:\:__construct\(\) has invalid type SubjectsPlus\\API\\DBConnector\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/API/TalkbackWebService.php
+
+		-
 			message: '#^Call to an undefined method SubjectsPlus\\API\\WebService\:\:generateQuery\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1621,18 +2215,6 @@ parameters:
 			path: lib/SubjectsPlus/API/WebServiceHandler.php
 
 		-
-			message: '#^Variable \$locations_array might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: lib/SubjectsPlus/Control/AzRecord/AzRecord.php
-
-		-
-			message: '#^Variable \$subjects_array might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: lib/SubjectsPlus/Control/AzRecord/AzRecord.php
-
-		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\AzRecord\\LocationDb\:\:\$connection\.$#'
 			identifier: property.notFound
 			count: 10
@@ -1654,6 +2236,12 @@ parameters:
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\AzRecord\\TitleDb\:\:\$connection\.$#'
 			identifier: property.notFound
 			count: 13
+			path: lib/SubjectsPlus/Control/AzRecord/TitleDb.php
+
+		-
+			message: '#^Call to method getMessage\(\) on an unknown class SubjectsPlus\\Control\\AzRecord\\PDOExecption\.$#'
+			identifier: class.notFound
+			count: 1
 			path: lib/SubjectsPlus/Control/AzRecord/TitleDb.php
 
 		-
@@ -1705,10 +2293,28 @@ parameters:
 			path: lib/SubjectsPlus/Control/CompleteMe.php
 
 		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$lobjOptions$#'
+			identifier: parameter.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Config.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$lstrType$#'
+			identifier: parameter.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Config.php
+
+		-
 			message: '#^Variable \$lobjValues might not be defined\.$#'
 			identifier: variable.undefined
 			count: 15
 			path: lib/SubjectsPlus/Control/Config.php
+
+		-
+			message: '#^Call to an undefined method SubjectsPlus\\Control\\Querier\:\:prepare\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/DbHandler.php
 
 		-
 			message: '#^Undefined variable\: \$q$#'
@@ -1843,6 +2449,12 @@ parameters:
 			path: lib/SubjectsPlus/Control/Guide/CopyGuide.php
 
 		-
+			message: '#^Call to an undefined method DOMNameSpaceNode\|DOMNode\:\:getAttribute\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Guide/GuideA11y.php
+
+		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Guide\\GuideBase\:\:\$_keyswords\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1879,6 +2491,12 @@ parameters:
 			path: lib/SubjectsPlus/Control/Guide/PlusletData.php
 
 		-
+			message: '#^Call to method exec\(\) on an unknown class SubjectsPlus\\Control\\Guide\\Querier\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Guide/SectionData.php
+
+		-
 			message: '#^Instantiated class SubjectsPlus\\Control\\Guide\\Querier not found\.$#'
 			identifier: class.notFound
 			count: 1
@@ -1895,6 +2513,24 @@ parameters:
 			identifier: constructor.unusedParameter
 			count: 1
 			path: lib/SubjectsPlus/Control/Guide/UserGuide.php
+
+		-
+			message: '#^Comparison operation "\>" between array\<int, int\> and 0 results in an error\.$#'
+			identifier: greater.invalid
+			count: 1
+			path: lib/SubjectsPlus/Control/Installer.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(\)\: Unexpected token "\\n\\t ", expected type at offset 154 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Installer.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(\)\: Unexpected token "\\n\\t ", expected type at offset 194 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Installer.php
 
 		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\LGImport\:\:\$cm\.$#'
@@ -1943,6 +2579,12 @@ parameters:
 			identifier: variable.undefined
 			count: 2
 			path: lib/SubjectsPlus/Control/LGImport.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$lintSubjectID \(string\) of method SubjectsPlus\\Control\\LinkChecker\:\:checkSubjectLinks\(\) is incompatible with type int\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: lib/SubjectsPlus/Control/LinkChecker.php
 
 		-
 			message: '#^Variable \$body might not be defined\.$#'
@@ -2020,6 +2662,12 @@ parameters:
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\PGFeed\:\:\$textInputElements\.$#'
 			identifier: property.notFound
 			count: 2
+			path: lib/SubjectsPlus/Control/PGFeed.php
+
+		-
+			message: '#^Access to an undefined property XMLReader\:\:\$close\.$#'
+			identifier: property.notFound
+			count: 1
 			path: lib/SubjectsPlus/Control/PGFeed.php
 
 		-
@@ -2170,6 +2818,12 @@ parameters:
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Pluslet_Clone\:\:\$db\.$#'
 			identifier: property.notFound
 			count: 2
+			path: lib/SubjectsPlus/Control/Pluslet/Clone.php
+
+		-
+			message: '#^Cannot access property \$_isclone on string\|SubjectsPlus\\Control\\Pluslet_Basic\|SubjectsPlus\\Control\\Pluslet_BookList\|SubjectsPlus\\Control\\Pluslet_Card\|SubjectsPlus\\Control\\Pluslet_Chat\|SubjectsPlus\\Control\\Pluslet_Feed\|SubjectsPlus\\Control\\Pluslet_HTML5Video\|SubjectsPlus\\Control\\Pluslet_LinkList\|SubjectsPlus\\Control\\Pluslet_PrimoSearch\|SubjectsPlus\\Control\\Pluslet_QP\|SubjectsPlus\\Control\\Pluslet_Related\|SubjectsPlus\\Control\\Pluslet_SocialMedia\|SubjectsPlus\\Control\\Pluslet_SubjectSpecialist\|SubjectsPlus\\Control\\Pluslet_TOC\.$#'
+			identifier: property.nonObject
+			count: 1
 			path: lib/SubjectsPlus/Control/Pluslet/Clone.php
 
 		-
@@ -2677,7 +3331,19 @@ parameters:
 			path: lib/SubjectsPlus/Control/Pluslet/views/SubjectSpecialistEdit.php
 
 		-
+			message: '#^Call to method setExpectedHostname\(\) on an unknown class ReCaptcha\\ReCaptcha\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/ReCaptchaService.php
+
+		-
 			message: '#^Instantiated class ReCaptcha\\ReCaptcha not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/ReCaptchaService.php
+
+		-
+			message: '#^Method SubjectsPlus\\Control\\ReCaptchaService\:\:verify\(\) has invalid return type ReCaptcha\\Response\.$#'
 			identifier: class.notFound
 			count: 1
 			path: lib/SubjectsPlus/Control/ReCaptchaService.php
@@ -2705,6 +3371,12 @@ parameters:
 			identifier: property.notFound
 			count: 10
 			path: lib/SubjectsPlus/Control/Record.php
+
+		-
+			message: '#^Method SubjectsPlus\\Control\\RecordFields\:\:storeUpload\(\) should return array but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/SubjectsPlus/Control/RecordFields.php
 
 		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\RefStat\:\:\$_debug\.$#'
@@ -2741,6 +3413,12 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: lib/SubjectsPlus/Control/RefStat.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$order$#'
+			identifier: parameter.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Search.php
 
 		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Staff\:\:\$_active\.$#'
@@ -2851,6 +3529,12 @@ parameters:
 			path: lib/SubjectsPlus/Control/TextTokenizer.php
 
 		-
+			message: '#^PHPDoc tag @return has invalid value \(\)\: Unexpected token "\\n\\t ", expected type at offset 142 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Updater.php
+
+		-
 			message: '#^Access to an undefined property SubjectsPlus\\Control\\Upload\:\:\$file_max_size_raw\.$#'
 			identifier: property.notFound
 			count: 2
@@ -2869,14 +3553,536 @@ parameters:
 			path: lib/SubjectsPlus/Control/Upload.php
 
 		-
+			message: '#^Binary operation "/" between string and 100 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 4
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Call to method file\(\) on an unknown class SubjectsPlus\\Control\\finfo\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
 			message: '#^Instantiated class SubjectsPlus\\Control\\finfo not found\.$#'
 			identifier: class.notFound
 			count: 1
 			path: lib/SubjectsPlus/Control/Upload.php
 
 		-
+			message: '#^Method SubjectsPlus\\Control\\Upload\:\:imagecopymergealpha\(\) should return resource but returns true\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Method SubjectsPlus\\Control\\Upload\:\:imagecreatenew\(\) should return resource but returns \(GdImage\|false\)\.$#'
+			identifier: return.type
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
 			message: '#^Method SubjectsPlus\\Control\\Upload\:\:process\(\) should return string but return statement is missing\.$#'
 			identifier: return.missing
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$dst_img$#'
+			identifier: parameter.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$src_img$#'
+			identifier: parameter.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(boolean;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 150 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(boolean;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 151 on line 7$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(boolean;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 257 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(integer;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 203 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(mixed;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 343 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(mixed;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 414 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 1026 on line 23$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 215 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 231 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 237 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 251 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 2
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 253 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 265 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 275 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 279 on line 10$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 290 on line 11$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 301 on line 11$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 394 on line 11$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 434 on line 13$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 585 on line 15$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(string;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 622 on line 18$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Parameter \$offsets of method SubjectsPlus\\Control\\Upload\:\:getoffsets\(\) has invalid type SubjectsPlus\\Control\\misc\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$dir_chmod \(bool\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$file_name_body_add \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$file_name_body_pre \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$file_new_name_body \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$file_new_name_ext \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$file_src_error \(string\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$file_src_mime \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 7
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$file_src_size \(float\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_background_color \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_background_color \(string\) does not accept true\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_bevel \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_border \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_border_transparent \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_brightness \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_contrast \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_crop \(string\) does not accept array\<int, int\>\.$#'
+			identifier: assign.propertyType
+			count: 4
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_crop \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_default_color \(bool\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 3
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_dst_x \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_dst_y \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_frame \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_max_height \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_max_pixels \(SubjectsPlus\\Control\\long\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_max_pixels has unknown class SubjectsPlus\\Control\\long as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_max_ratio \(float\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_max_width \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_min_height \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_min_pixels \(SubjectsPlus\\Control\\long\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_min_pixels has unknown class SubjectsPlus\\Control\\long as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_min_ratio \(float\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_min_width \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_opacity \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_overlay_opacity \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_overlay_percent \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_precrop \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_src_bits \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_src_pixels \(SubjectsPlus\\Control\\long\) does not accept int\<0, max\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_src_pixels \(SubjectsPlus\\Control\\long\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_src_pixels has unknown class SubjectsPlus\\Control\\long as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_src_type \(string\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_src_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_src_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_text_padding_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_text_padding_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_text_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_text_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_threshold \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_transparent_color \(bool\) does not accept int\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_transparent_color \(bool\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_unsharp_amount \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_unsharp_radius \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 2
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_watermark_no_zoom_in \(int\) does not accept true\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_watermark_no_zoom_out \(int\) does not accept false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_watermark_x \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$image_watermark_y \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$jpeg_quality \(int\) does not accept float\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$jpeg_size \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$png_compression \(int\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: lib/SubjectsPlus/Control/Upload.php
+
+		-
+			message: '#^Property SubjectsPlus\\Control\\Upload\:\:\$preserve_transparency \(int\) does not accept false\.$#'
+			identifier: assign.propertyType
 			count: 1
 			path: lib/SubjectsPlus/Control/Upload.php
 
@@ -2987,6 +4193,1320 @@ parameters:
 			identifier: includeOnce.fileNotFound
 			count: 1
 			path: subjects/includes/feedme.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/accessibility.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/accessibility.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/accessibility.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/accessibility.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/blank-404.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/blank-404.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/blank-404.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/blank-404.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/collection.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/collection.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/collection.php
+
+		-
+			message: '#^Variable \$mod_rewrite might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/collection.php
+
+		-
+			message: '#^Variable \$proxyURL might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/collection.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/collection.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/databases.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/databases.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/databases.php
+
+		-
+			message: '#^Variable \$layout might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/databases.php
+
+		-
+			message: '#^Variable \$proxyURL might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/databases.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/databases.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/event.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/event.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/event.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/event.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/events.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/events.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/events.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/events.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/faq.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/faq.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/faq.php
+
+		-
+			message: '#^Variable \$full_query might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/faq.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/faq.php
+
+		-
+			message: '#^Path in include\(\) "\.\./assets/js/guides/ArticlesPlus\.js" is not a file or it does not exist\.$#'
+			identifier: include.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Path in include\(\) "\.\./assets/js/guides/Catalog\.js" is not a file or it does not exist\.$#'
+			identifier: include.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Path in include\(\) "\.\./assets/js/guides/PrimoSearchBox\.js" is not a file or it does not exist\.$#'
+			identifier: include.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Path in include\(\) "\.\./assets/js/guides/SubjectSpecialist\.js" is not a file or it does not exist\.$#'
+			identifier: include.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Path in include\(\) "\.\./assets/js/guides/bookList\.js" is not a file or it does not exist\.$#'
+			identifier: include.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/guide.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/databases-finder.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/includes/databases-finder.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/footer.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/footer.php
+
+		-
+			message: '#^Variable \$administrator might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/footer_custom.php
+
+		-
+			message: '#^Variable \$administrator_email might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/footer_custom.php
+
+		-
+			message: '#^Variable \$google_analytics_ua might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/google-analytics-tag-manager.php
+
+		-
+			message: '#^Variable \$google_tag_manager might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/google-analytics-tag-manager.php
+
+		-
+			message: '#^Variable \$google_analytics_ua might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/google-analytics-tracker.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 5
+			path: subjects/themes/base/pages/includes/header.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/header.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: subjects/themes/base/pages/includes/header_custom.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/header_custom.php
+
+		-
+			message: '#^Variable \$page_title might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: subjects/themes/base/pages/includes/header_custom.php
+
+		-
+			message: '#^Variable \$v2styles in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: subjects/themes/base/pages/includes/header_custom.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/includes/header_splux.php
+
+		-
+			message: '#^Variable \$page_title might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/includes/header_splux.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Variable \$guide_path might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Variable \$guide_types might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Variable \$mod_rewrite might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Variable \$proxyURL might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Variable \$resource_name might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: subjects/themes/base/pages/index.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/noguide.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/noguide.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/noguide.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/noguide.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/record.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/record.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/record.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/record.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/request.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/request.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/request.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/request.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/search.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/search.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/search.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/search.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/search.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/staff.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/staff.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/staff.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/staff.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Variable \$UserPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Variable \$mod_rewrite might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Variable \$ok_names might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Variable \$tel_prefix might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/staff_details.php
+
+		-
+			message: '#^Call to method getScore\(\) on an unknown class ReCaptcha\\Response\.$#'
+			identifier: class.notFound
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$branch_filter\)\: Unexpected token "\$branch_filter", expected type at offset 106 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$cat_filters\)\: Unexpected token "\$cat_filters", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$comments\)\: Unexpected token "\$comments", expected type at offset 46 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$comments_response\)\: Unexpected token "\$comments_response", expected type at offset 87 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$db\)\: Unexpected token "\$db", expected type at offset 61 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$email_port\)\: Unexpected token "\$email_port", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$email_smtp_auth\)\: Unexpected token "\$email_smtp_auth", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$email_smtp_debug\)\: Unexpected token "\$email_smtp_debug", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$form_action\)\: Unexpected token "\$form_action", expected type at offset 60 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$html_message\)\: Unexpected token "\$html_message", expected type at offset 81 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$insertCommentFeedback\)\: Unexpected token "\$insertCommentFeedback", expected type at offset 67 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$insertCommentFeedbackFail\)\: Unexpected token "\$insertCommentFeedbackFail", expected type at offset 67 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$insertCommentSuccessFeedback\)\: Unexpected token "\$insertCommentSuccessFeedback", expected type at offset 67 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$is_robot\)\: Unexpected token "\$is_robot", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$mailMessege\)\: Unexpected token "\$mailMessege", expected type at offset 39 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$mailer\)\: Unexpected token "\$mailer", expected type at offset 49 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$mday\)\: Unexpected token "\$mday", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$month\)\: Unexpected token "\$month", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$newComment\)\: Unexpected token "\$newComment", expected type at offset 40 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$page_description\)\: Unexpected token "\$page_description", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$page_keywords\)\: Unexpected token "\$page_keywords", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$page_title\)\: Unexpected token "\$page_title", expected type at offset 63 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$recaptcha_response\)\: Unexpected token "\$recaptcha_response", expected type at offset 110 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$recaptcha_response\)\: Unexpected token "\$recaptcha_response", expected type at offset 67 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$recaptcha_response_fail\)\: Unexpected token "\$recaptcha_response_fail", expected type at offset 67 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$recaptcha_service\)\: Unexpected token "\$recaptcha_service", expected type at offset 41 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$set_filter\)\: Unexpected token "\$set_filter", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$slackMsg\)\: Unexpected token "\$slackMsg", expected type at offset 56 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkbackService\)\: Unexpected token "\$talkbackService", expected type at offset 97 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkback_recaptcha_secret_key\)\: Unexpected token "\$talkback_recaptcha_secret_key", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkback_recaptcha_site_key\)\: Unexpected token "\$talkback_recaptcha_site_key", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkback_slack_channel\)\: Unexpected token "\$talkback_slack_channel", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkback_slack_emoji\)\: Unexpected token "\$talkback_slack_emoji", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkback_slack_webhook_url\)\: Unexpected token "\$talkback_slack_webhook_url", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkback_subject_line\)\: Unexpected token "\$talkback_subject_line", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$talkback_to_address_label\)\: Unexpected token "\$talkback_to_address_label", expected type at offset 67 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$this_comment\)\: Unexpected token "\$this_comment", expected type at offset 47 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$this_name\)\: Unexpected token "\$this_name", expected type at offset 53 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$this_year\)\: Unexpected token "\$this_year", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$today\)\: Unexpected token "\$today", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$todaycomputer\)\: Unexpected token "\$todaycomputer", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl\)\: Unexpected token "\$tpl", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl\)\: Unexpected token "\$tpl", expected type at offset 67 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl_folder\)\: Unexpected token "\$tpl_folder", expected type at offset 123 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl_name\)\: Unexpected token "\$tpl_name", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl_name\)\: Unexpected token "\$tpl_name", expected type at offset 48 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$year\)\: Unexpected token "\$year", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^Variable \$tb_bonus_css might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/talkback.php
+
+		-
+			message: '#^Call to method getScore\(\) on an unknown class ReCaptcha\\Response\.$#'
+			identifier: class.notFound
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$branch_filter\)\: Unexpected token "\$branch_filter", expected type at offset 106 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$email_message\)\: Unexpected token "\$email_message", expected type at offset 102 on line 6$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$email_port\)\: Unexpected token "\$email_port", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$email_smtp_auth\)\: Unexpected token "\$email_smtp_auth", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$email_smtp_debug\)\: Unexpected token "\$email_smtp_debug", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$form_action\)\: Unexpected token "\$form_action", expected type at offset 60 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$mailMessege\)\: Unexpected token "\$mailMessege", expected type at offset 39 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$mailer\)\: Unexpected token "\$mailer", expected type at offset 49 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$problem_report_recaptcha_secret_key\)\: Unexpected token "\$problem_report_recaptcha_secret_key", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$problem_report_recaptcha_site_key\)\: Unexpected token "\$problem_report_recaptcha_site_key", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$recaptcha_response\)\: Unexpected token "\$recaptcha_response", expected type at offset 165 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$recaptcha_response_fail\)\: Unexpected token "\$recaptcha_response_fail", expected type at offset 67 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$recaptcha_service\)\: Unexpected token "\$recaptcha_service", expected type at offset 41 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$set_filter\)\: Unexpected token "\$set_filter", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$slackMsg\)\: Unexpected token "\$slackMsg", expected type at offset 56 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl\)\: Unexpected token "\$tpl", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl\)\: Unexpected token "\$tpl", expected type at offset 48 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl_folder\)\: Unexpected token "\$tpl_folder", expected type at offset 122 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl_folder\)\: Unexpected token "\$tpl_folder", expected type at offset 81 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl_name\)\: Unexpected token "\$tpl_name", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$tpl_name\)\: Unexpected token "\$tpl_name", expected type at offset 62 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Variable \$affiliation might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Variable \$page_description might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Variable \$page_keywords might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Variable \$page_title might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Variable \$problem_type might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: subjects/themes/base/pages/usearch-problem-report.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/autoloader\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Path in require_once\(\) "\.\./control/includes/functions\.php" is not a file or it does not exist\.$#'
+			identifier: requireOnce.fileNotFound
+			count: 1
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Variable \$all_vtags might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Variable \$location might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Variable \$pretty_tag in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Variable \$subjects_theme might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: subjects/themes/base/pages/video.php
+
+		-
+			message: '#^Variable \$form_action might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form.php
+
+		-
+			message: '#^Variable \$tb_bonus_css might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form.php
+
+		-
+			message: '#^Variable \$this_comment might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form.php
+
+		-
+			message: '#^Variable \$this_name might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form.php
+
+		-
+			message: '#^Variable \$form_action might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
+
+		-
+			message: '#^Variable \$talkback_recaptcha_site_key might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
+
+		-
+			message: '#^Variable \$tb_bonus_css might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
+
+		-
+			message: '#^Variable \$this_comment might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
+
+		-
+			message: '#^Variable \$this_name might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/comment_form_recaptcha.php
+
+		-
+			message: '#^Variable \$datetime might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/html_msg.php
+
+		-
+			message: '#^Variable \$this_comment might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/html_msg.php
+
+		-
+			message: '#^Variable \$this_name might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/html_msg.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$page_description\)\: Unexpected token "\$page_description", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/page_metadata.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$page_keywords\)\: Unexpected token "\$page_keywords", expected type at offset 15 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/page_metadata.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$page_title\)\: Unexpected token "\$page_title", expected type at offset 63 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/page_metadata.php
+
+		-
+			message: '#^Variable \$comment_header might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/public.php
+
+		-
+			message: '#^Variable \$comments might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/public.php
+
+		-
+			message: '#^Variable \$current_comments_label might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/public.php
+
+		-
+			message: '#^Variable \$current_comments_link might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/public.php
+
+		-
+			message: '#^Variable \$form_action might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/public.php
+
+		-
+			message: '#^Variable \$talkback_show_headshot might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/base/pages/views/talkback/public.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/splux/pages/includes/footer.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: subjects/themes/splux/pages/includes/header.php
+
+		-
+			message: '#^Variable \$PublicPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 7
+			path: subjects/themes/splux/pages/includes/splux-site-header.php
+
+		-
+			message: '#^Variable \$AssetPath might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: subjects/themes/splux/pages/includes/splux-site-scripts.php
 
 		-
 			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'

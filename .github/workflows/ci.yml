@@ -37,7 +37,7 @@ jobs:
           php-version: '8.3'
           coverage: none
           tools: phpstan:2.1
-      - name: PHPStan (level 1; phpstan-baseline.neon holds the problems known in 4.8 — new code must be clean)
+      - name: PHPStan (level 3; phpstan-baseline.neon holds the problems known before 4.8.4 — new code must be clean)
         run: phpstan analyse --no-progress --memory-limit=2G -c phpstan.neon.dist
       - name: Release number is the same in every file, and the changelog has its section
         run: bash tools/release.sh check "$(sed -n "s/^\$sp_version = '\([^']*\)';.*/\1/p" control/includes/version.php)"

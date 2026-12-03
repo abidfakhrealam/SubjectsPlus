@@ -24,7 +24,7 @@ $err  = '';
 
 print '<div class="sp-page sp-section-page">' . sp_section_head( sp__( 'Records' ), sp__( 'Best for a subject' ),
 	sp__( 'Choose up to 6 databases per subject. When a visitor filters the Databases page by that subject, they are shown first.' ),
-	array( array( sp__( 'Databases page' ), $PublicPath . 'databases.php' ) ) );
+	array( array( sp__( 'Databases page' ), $GLOBALS['PublicPath'] . 'databases.php' ) ) );
 
 if ( ! Schema::hasColumn( 'rank', 'best_bet' ) ) {
 	print '<p class="sp-alert sp-alert--warning">' . $e( sp__( 'Apply the database updates first (Admin → Database Updates).' ) ) . '</p></div>';
