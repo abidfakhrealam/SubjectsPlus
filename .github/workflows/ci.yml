@@ -100,6 +100,11 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/a11y/sp-a11y.cjs
+      - name: Every theme looked at (screenshots of every theme's pages on desktop and phone, saved with the results)
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/visual/sp-visual.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -166,6 +171,11 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/a11y/sp-a11y.cjs
+      - name: Every theme looked at (screenshots of every theme's pages on desktop and phone, saved with the results)
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/visual/sp-visual.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:
