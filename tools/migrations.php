@@ -491,6 +491,21 @@ function sp_migrations() {
 				"ALTER TABLE `rank` ADD COLUMN `best_bet` TINYINT(1) NOT NULL DEFAULT 0",
 			),
 		),
+		'2026_12_31_two_factor' => array(
+			'Two-factor sign-in for staff (authenticator app codes and recovery codes)',
+			array(
+				"ALTER TABLE `staff` ADD COLUMN `totp_secret` VARCHAR(255) NULL DEFAULT NULL, ADD COLUMN `totp_enabled` TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN `totp_last_step` BIGINT NOT NULL DEFAULT 0",
+				"CREATE TABLE IF NOT EXISTS `sp_recovery_code` (
+					`code_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`staff_id` INT NOT NULL,
+					`code_hash` CHAR(64) NOT NULL,
+					`created_at` DATETIME NOT NULL,
+					`used_at` DATETIME NULL DEFAULT NULL,
+					PRIMARY KEY (`code_id`),
+					KEY `idx_recovery_staff` (`staff_id`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
 	);
 	return $migrations;
 }

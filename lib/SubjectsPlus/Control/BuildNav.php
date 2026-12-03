@@ -211,6 +211,7 @@ class BuildNav {
 		      . $photo . '<span class="sp-staff-nav__user-name">' . $h( $name ) . '</span><span aria-hidden="true">▾</span></button>'
 		      . '<div class="sp-mega sp-mega--small" id="sp-mega-user"><div class="sp-mega__inner"><ul>'
 		      . '<li><a href="' . $h( $CpanelPath . 'admin/profile.php' ) . '">' . $h( $t( 'Edit Your Profile' ) ) . '</a></li>'
+		      . '<li><a href="' . $h( $CpanelPath . 'two-factor.php' ) . '">' . $h( $t( 'Two-factor sign-in' ) ) . '</a></li>'
 		      . '<li><a href="' . $h( $PublicPath ) . '" target="_blank" rel="noopener">' . $h( $t( 'View public site' ) ) . '<span class="sp-visually-hidden"> ' . $h( $t( '(opens in a new tab)' ) ) . '</span></a></li>'
 		      . '<li><a href="' . $h( $CpanelPath . 'logout.php' ) . '">' . $h( $t( 'Log Out' ) ) . '</a></li>'
 		      . '</ul></div></div></div>';

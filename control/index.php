@@ -123,6 +123,7 @@ $sp_current_bg = (string) ( $_SESSION['css'] ?? '' );
         </div>
         <ul class="sp-linklist">
           <li><a href="admin/profile.php"><?php echo sp_h( sp__( 'Edit your profile' ) ); ?></a></li>
+          <li><a href="two-factor.php"><?php echo sp_h( sp__( 'Two-factor sign-in' ) ); ?></a></li>
           <?php
           // the older links (password, biography, photo, staff contacts) keep their own pop-up pages
           foreach ( array( $reset_password, $mod_bio, $mod_photo, $view_contact_info ) as $sp_l ) {
