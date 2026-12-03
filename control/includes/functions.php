@@ -2137,21 +2137,27 @@ function tokenizeText( $our_text, $our_subject_id = "" ) {
 						}
 						break;
 					case 'sss':
-						global $tel_prefix;
+						global $tel_prefix, $AssetPath;
 
-						$querier = new Querier();
-						$qs      = "SELECT lname, fname, email, tel, title from staff WHERE email IN ('" . str_replace( ',', "','", $fields[1] ) . "') ORDER BY lname, fname";
-
-						//print $qs;
-
-						$staffArray = $querier->query( $qs );
+						// The token lists staff email addresses; bind each one rather than pasting it into the SQL.
+						$emails = array_values( array_filter( array_map( 'trim', explode( ',', (string) $fields[1] ) ), 'strlen' ) );
+						$staffArray = array();
+						if ( $emails ) {
+							$querier = new Querier();
+							$marks   = implode( ',', array_fill( 0, count( $emails ), '?' ) );
+							$params  = array();
+							foreach ( $emails as $i => $one ) {
+								$params[ $i + 1 ] = $one;
+							}
+							$staffArray = $querier->queryWithPreparedStatement( "SELECT lname, fname, email, tel, title FROM staff WHERE email IN ($marks) ORDER BY lname, fname", null, $params );
+						}
 
 						foreach ( $staffArray as $value ) {
 
 							// get username from email
 							$truncated_email = explode( "@", (string) $value[2] );
 
-							$staff_picture = $relative_asset_path . "users/_" . $truncated_email[0] . "/headshot.jpg";
+							$staff_picture = $AssetPath . "users/_" . $truncated_email[0] . "/headshot.jpg";
 
 							// Output Picture and Contact Info
 							$tokenized .= "
@@ -2161,7 +2167,7 @@ function tokenizeText( $our_text, $our_subject_id = "" ) {
 						}
 						break;
 					case 'toc':
-						$lobjTocPluslet = new Pluslet_TOC( '', '', $our_subject_id );
+						$lobjTocPluslet = new \SubjectsPlus\Control\Pluslet_TOC( '', '', $our_subject_id );
 						$lobjTocPluslet->setTickedItems( explode( ',', (string) $fields[1] ) );
 						$lobjTocPluslet->setHideTitleBar( 1 );
 						$tokenized .= $lobjTocPluslet->output();
