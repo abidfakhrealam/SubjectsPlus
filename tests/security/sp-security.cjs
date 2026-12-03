@@ -148,7 +148,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     }
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
-    ok(`all ${themes.length} themes render the public pages`, themes.length >= 13 && themes.includes('splux') && bad.length === 0, bad.slice(0, 4).join('; '));
+    ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
 
     // OAI-PMH: published guides only, no PHP errors
     const pub = sql("SELECT subject_id, subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1").split('\t');
@@ -237,6 +237,37 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     const asStaff = helper(['sanitize', '0'], dirty), asAdmin = helper(['sanitize', '1'], dirty);
     ok('staff HTML: scripts, handlers and unknown iframes removed for non-admins', !/script|onclick|javascript:|evil\.example/.test(asStaff) && /youtube\.com\/embed/.test(asStaff) && /<table>/.test(asStaff), asStaff.slice(0, 100));
     ok('staff HTML: administrators keep their HTML', asAdmin === dirty);
+    // guide collections (4.8.5): drafts hidden, text escaped everywhere, admin changes need the token
+    {
+      const hasColl = sql("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'collection' AND column_name = 'published'") === '1';
+      if (hasColl) {
+        sql("DELETE FROM collection WHERE shortform IN ('sec-pub', 'sec-draft')");
+        sql(`INSERT INTO collection (title, description, shortform, published, featured, sort) VALUES ('Sec <img src=x onerror=alert(1)> pub', 'D <script>alert(2)</script>', 'sec-pub', 1, 1, 90), ('Sec draft', 'x', 'sec-draft', 0, 0, 91)`);
+        const gid = sql('SELECT subject_id FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+        sql(`INSERT INTO collection_subject (collection_id, subject_id, sort) SELECT collection_id, ${+gid}, 1 FROM collection WHERE shortform = 'sec-pub'`);
+        const pages = ['/subjects/collection.php', '/subjects/collection.php?d=sec-pub', '/subjects/search.php?searchterm=Sec', '/subjects/'];
+        const raw = [];
+        for (const u of pages) { const t = await (await anon.request.get(B + u)).text(); if (/<img src=x onerror|<script>alert\(2\)/.test(t)) raw.push(u); }
+        ok('collections: titles and descriptions are escaped on 4 pages', raw.length === 0, raw.join(', ') || 'escaped');
+        const dr = await anon.request.get(B + '/subjects/collection.php?d=sec-draft');
+        const listed = /sec-draft/.test(await (await anon.request.get(B + '/subjects/collection.php')).text());
+        ok('collections: a draft is not shown to visitors', dr.status() === 404 && !listed, `HTTP ${dr.status()}, listed: ${listed}`);
+        const cid = sql("SELECT collection_id FROM collection WHERE shortform = 'sec-pub'");
+        const adm = await signIn(browser, ADMIN);
+        const noTok = await adm.request.post(B + '/control/admin/guide_collections.php?id=' + cid, { form: { do: 'delete' }, headers: { Origin: B, Referer: B + '/control/' } });
+        const still = sql("SELECT COUNT(*) FROM collection WHERE shortform = 'sec-pub'");
+        ok('collections: admin change without the CSRF token refused', noTok.status() === 403 && still === '1', `HTTP ${noTok.status()}`);
+        const ap = await adm.newPage(); await ap.goto(B + '/control/admin/guide_collections.php?id=' + cid);
+        await ap.setInputFiles('#gc-cover', { name: 'cover.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('<?php echo "x"; ?>') });
+        await ap.click('form[enctype] button[type=submit]');
+        const coverRow = sql("SELECT cover FROM collection WHERE shortform = 'sec-pub'");
+        const left = fs.existsSync(path.join(ROOT, 'assets/images/collections')) ? fs.readdirSync(path.join(ROOT, 'assets/images/collections')).filter(f => !/^\d+\.(jpg|png|webp)$/.test(f)) : [];
+        ok('collections: a cover that is not an image is refused', coverRow === '' && left.length === 0 && /JPEG, PNG or WebP/.test(await ap.textContent('body')), `cover="${coverRow}"`);
+        await adm.close();
+        sql("DELETE cs FROM collection_subject cs JOIN collection c ON c.collection_id = cs.collection_id WHERE c.shortform IN ('sec-pub', 'sec-draft')");
+        sql("DELETE FROM collection WHERE shortform IN ('sec-pub', 'sec-draft')");
+      }
+    }
 
     // utf8mb4
     const cs = helper(['charset']).split('\n');

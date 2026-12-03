@@ -199,10 +199,11 @@ final class HomeData {
 		if ( ! Db::hasTable( 'collection' ) ) {
 			return array();
 		}
-		$out  = array();
 		$subj = function_exists( 'getSubjectsURL' ) ? (string) getSubjectsURL() : '';
-		foreach ( self::rows( 'SELECT title, description, shortform FROM collection ORDER BY title' ) as $r ) {
-			$out[] = array( 'title' => (string) $r['title'], 'description' => trim( strip_tags( (string) $r['description'] ) ), 'url' => $subj . 'collection.php?d=' . rawurlencode( (string) $r['shortform'] ) );
+		$out  = array();
+		// published collections only (4.8.5), in their own order, with their number of public guides
+		foreach ( \SubjectsPlus\Control\Collections::all( true, 0 ) as $c ) {
+			$out[] = array( 'title' => $c['title'], 'description' => $c['description'], 'url' => $subj . $c['url'], 'count' => $c['count'] );
 		}
 
 		return $out;

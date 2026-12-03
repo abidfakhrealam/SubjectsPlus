@@ -2376,166 +2376,52 @@ function apiGetTopicGuidesList() {
 }
 
 function listCollections( $search = "", $display = "default", $show_children = "false" ) {
-	$db = new Querier();
+	// 4.8.5: built on SubjectsPlus\Control\Collections (published collections in their own order, everything
+	// escaped). $search is no longer used: it built invalid SQL and nothing called it.
+	$e     = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+	$colls = \SubjectsPlus\Control\Collections::all( true, $show_children !== "false" ? 100 : 0 );
+	if ( ! $colls ) {
+		return "";
+	}
+	if ( $display !== "2col" ) {
+		$out = '<ul class="sp-link-list sp-coll-legacy">';
+		foreach ( $colls as $c ) {
+			$out .= '<li><span><a href="' . $e( $c['url'] ) . '">' . $e( $c['title'] ) . '</a>'
+				. ( $c['description'] !== '' ? '<br><span class="sp-meta">' . $e( $c['description'] ) . '</span>' : '' ) . '</span><span class="sp-count">' . (int) $c['count'] . '</span></li>';
+		}
 
-	$whereclause = "";
-	global $guide_path;
-
-	if ( $search != "" ) {
-		$search      = scrubData( $search );
-		$whereclause .= " WHERE subject LIKE '%" . $db->quote( $search ) . "%'";
+		return $out . '</ul>';
+	}
+	// "2col": the Collections tab of the classic homepage
+	$half = (int) ceil( count( $colls ) / 2 );
+	$cols = array( '', '' );
+	foreach ( $colls as $i => $c ) {
+		$kids = '';
+		foreach ( $c['preview'] as $g ) {
+			$kids .= '<li><a href="' . $e( $g['url'] ) . '" class="no-decoration default">' . $e( $g['title'] ) . '</a></li>';
+		}
+		$cols[ $i < $half ? 0 : 1 ] .= '<li title="' . $e( sp__( 'See all guides in this collection' ) ) . '"><i class="fas fa fa-plus-circle" aria-hidden="true"></i> <a href="' . $e( $c['url'] ) . '" class="no-decoration default">' . $e( $c['title'] ) . '</a>'
+			. '<div class="guide_list_bonus"><p class="collection-description">' . $e( $c['description'] ) . '</p>' . ( $kids !== '' ? '<ul class="collection_list">' . $kids . '</ul>' : '' ) . '</div></li>';
 	}
 
-
-	$q        = "SELECT collection_id, title, description, shortform FROM $whereclause collection ORDER BY title";
-	$r        = $db->query( $q );
-	$num_rows = count( $r );
-
-	$switch_row = round( $num_rows / 2 );
-
-	$layout = "";
-
-	//print $q;
-	$row_count = 1;
-	$colour1   = "oddrow";
-	$colour2   = "evenrow";
-
-	if ( $num_rows < 1 ) {
-		return;
-	}
-
-	switch ( $display ) {
-		case "default":
-
-			$list_collections = "<table class=\"item_listing\" width=\"98%\">";
-
-			foreach ( $r as $myrow ) {
-
-				$row_colour = ( $row_count % 2 ) ? $colour1 : $colour2;
-
-				$guide_location = "collection.php?d=" . $myrow[3];
-
-				$list_collections .= "<tr class=\"zebra $row_colour\" style=\"height: 1.5em;\">
-        <td><a href=\"$guide_location\">" . htmlspecialchars_decode( $myrow[1] ) . "</a>
-        <div style=\"font-size: .9em;\">$myrow[2]</div></td></tr>\n";
-
-				$row_count ++;
-			}
-
-			$list_collections .= "</table>";
-			break;
-
-		case "2col":
-
-			// for 2 col
-			$col_1 = "<div class=\"col-sm-6 col-lg-12 col-xl-6\"><ul class=\"guide-listing list-unstyled\">";
-			$col_2 = "<div class=\"col-sm-6 col-lg-12 col-xl-6\"><ul class=\"guide-listing list-unstyled\">";
-
-			foreach ( $r as $myrow ) {
-
-				$icon        = "fa-plus-circle";
-				$title_hover = "See all guides in this collection";
-
-				$guide_location = "collection.php?d=" . $myrow[3];
-				$list_bonus     = "<p class=\"collection-description\">$myrow[2]</p><ul class=\"collection_list\">";
-
-				// Here, we want to show the guides associated with that collection
-				if ( $show_children != "false" ) {
-					// get all kids
-					$q2        = "SELECT s.subject_id, s.subject, s.shortform FROM subject s, collection_subject cs, collection c 
-        WHERE s.subject_id = cs.subject_id AND cs.collection_id = c.collection_id AND c.collection_id = $myrow[0] AND s.active = 1 ORDER BY cs.sort";
-					$r2        = $db->query( $q2 );
-					$num_rows2 = count( $r2 );
-
-					foreach ( $r2 as $mysubguide ) {
-
-						$guide_location2 = $guide_path . $mysubguide[2];
-
-						$list_bonus .= "<li><a href=\"$guide_location2\" class=\"no-decoration default\">$mysubguide[1]</a></li>";
-					}
-
-				}
-
-				$our_item = "<li title=\"{$title_hover}\"><i class=\"fas fa {$icon}\"></i> <a href=\"$guide_location\" class=\"no-decoration default\">" . htmlspecialchars_decode( $myrow[1] ) . "</a>
-      <div class=\"guide_list_bonus\">$list_bonus</ul></div>
-      </li>";
-
-				if ( $row_count <= $switch_row ) {
-					// first col
-					$col_1 .= $our_item;
-
-				} else {
-					// even
-					$col_2 .= $our_item;
-				}
-
-				$row_count ++;
-
-			} // end foreach
-
-			$col_1 .= "</ul></div>";
-			$col_2 .= "</ul></div>";
-
-			$layout           .= "<div class=\"tab-pane guide_list active\" id=\"section-Collection\" role=\"tabpanel\" aria-labelledby=\"show-Collection\"><div class=\"guide-list-expand\">Expand/hide all</div><div class=\"guide_list_header\"><a name=\"section-Collection\"></a><h2>" . sp__( "Guide Collections" ) . "</h2></div><div class=\"row\">" . $col_1 . $col_2 . "</div></div>";
-			$list_collections = $layout;
-
-			break;
-	}
-
-	return $list_collections;
+	return '<div class="tab-pane guide_list active" id="section-Collection" role="tabpanel" aria-labelledby="show-Collection"><div class="row">'
+		. '<div class="col-sm-6 col-lg-12 col-xl-6"><ul class="guide-listing list-unstyled">' . $cols[0] . '</ul></div>'
+		. '<div class="col-sm-6 col-lg-12 col-xl-6"><ul class="guide-listing list-unstyled">' . $cols[1] . '</ul></div></div></div>';
 }
 
+/** The guides of one collection as a list (4.8.5: escaped; thumbnails are checked on disk, not fetched over HTTP). */
 function listGuideCollections( $collection_shortform ) {
-
-	global $guide_path;
-	global $AssetPath;
-	global $collection_thumbnail_default;
-
-	$db = new Querier();
-
-	$collection_shortform = scrubData( $collection_shortform, "text" );
-
-	$qCollection = "SELECT c.collection_id, c.title, c.description, s.subject, s.shortform, s.redirect_url, s.description, s.keywords, s.type, s.last_modified 
-FROM collection c, collection_subject cs, subject s
-WHERE c.collection_id = cs.collection_id
-AND cs.subject_id = s.subject_id
-AND c.shortform = " . $db->quote( html_entity_decode( (string) $collection_shortform, ENT_QUOTES, 'UTF-8' ) ) . " 
-AND s.active = '1'
-ORDER BY cs.sort";
-
-	$rCollection = $db->query( $qCollection );
-
-// prepare striping
-	$colour1 = "oddrow";
-	$colour2 = "evenrow";
-
-	$list_guides = "<table class=\"item_listing\" width=\"98%\">";
-
-	foreach ( $rCollection as $key => $value ) {
-
-		$row_colour = ( $key % 2 ) ? $colour1 : $colour2;
-
-		$guide_location = $guide_path . $value[4];
-		$thumbnail      = $AssetPath . "images/guide_thumbs/$value[4].jpg";
-		$thumbnail_default = $collection_thumbnail_default;
-
-		//check if appropriate image exists; otherwise use the default one
-		if ( ! @getimagesize( $thumbnail ) ) {
-			$thumbnail = $thumbnail_default;
-		}
-
-		// Stick in the title if it's the first row
-		if ( $key == 0 ) {
-			$list_guides .= "<span id=\"collection_parent_title\">$value[1]</span>";
-		}
-
-		$list_guides .= "<tr class=\"zebra $row_colour\">
-    <td><div class=\"d-flex flex-row flex-nowrap mb-3\"><div class=\"collection-image\"><img class=\"staff_photo\" title=\"" . $value[3] . "\" alt=\"" . $value[3] . "\" src=\"$thumbnail\" /></div><div><h4><a href=\"$guide_location\" class=\"default\">" . htmlspecialchars_decode( $value[3] ) . "</a></h4>{$value[6]}</div></div></td></tr>";
+	$e = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+	$c = \SubjectsPlus\Control\Collections::find( (string) $collection_shortform );
+	if ( ! $c ) {
+		return '';
+	}
+	$out = '<h2 id="collection_parent_title">' . $e( $c['title'] ) . '</h2><ul class="sp-link-list">';
+	foreach ( $c['guides'] as $g ) {
+		$out .= '<li><span><a href="' . $e( $g['url'] ) . '">' . $e( $g['title'] ) . '</a>' . ( $g['description'] !== '' ? '<br><span class="sp-meta">' . $e( mb_strimwidth( $g['description'], 0, 200, '…' ) ) . '</span>' : '' ) . '</span></li>';
 	}
 
-	$list_guides .= "</table>";
-
-	return $list_guides;
+	return $out . '</ul>';
 }
 
 

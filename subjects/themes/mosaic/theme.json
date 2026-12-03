@@ -47,7 +47,8 @@
         "home": "mosaic",
         "listing": "facets",
         "guide": "toc",
-        "footer": "columns"
+        "footer": "columns",
+        "collection": "facets"
     },
     "stylesheets": [
         "css/theme.css"

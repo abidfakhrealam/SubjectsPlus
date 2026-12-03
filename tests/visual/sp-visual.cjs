@@ -27,7 +27,11 @@ const sql = q => execFileSync(PREFIX[0], [...PREFIX.slice(1), HELPER, ROOT, 'sql
   const themes = fs.readdirSync(path.join(ROOT, 'subjects/themes')).filter(t => t !== 'base' && fs.existsSync(path.join(ROOT, 'subjects/themes', t, 'theme.json'))).sort();
   const saved = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
   const guide = sql('SELECT shortform FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
-  const pages = [['home', '/subjects/'], ['databases', '/subjects/databases.php'], ['guide', '/subjects/guide.php?subject=' + encodeURIComponent(guide)], ['search', '/subjects/search.php?searchterm=research']];
+  let coll = '';
+  try { coll = sql('SELECT shortform FROM collection WHERE published = 1 ORDER BY sort LIMIT 1'); } catch (e) { coll = ''; }
+  const pages = [['home', '/subjects/'], ['databases', '/subjects/databases.php'], ['guide', '/subjects/guide.php?subject=' + encodeURIComponent(guide)], ['search', '/subjects/search.php?searchterm=research'],
+    ['collections', '/subjects/collection.php'], ...(coll ? [['collection', '/subjects/collection.php?d=' + encodeURIComponent(coll)]] : []),
+    ['staff', '/subjects/staff.php'], ['faq', '/subjects/faq.php']];
   const views = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
   const browser = await chromium.launch();
   const problems = [];

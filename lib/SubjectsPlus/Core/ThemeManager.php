@@ -40,6 +40,8 @@ final class ThemeManager {
 		'listing' => array( 'standard', 'sidebar', 'tips', 'feature', 'rail', 'facets', 'index', 'tiles' ),
 		'guide'   => array( 'standard', 'tabs', 'letterhead', 'minimal', 'toc', 'cards', 'accordion', 'masonry' ),
 		'footer'  => array( 'standard', 'columns', 'wide', 'split', 'band', 'slim', 'line', 'tiles' ),
+		// 4.8.5: guide collections (subjects/collection.php) – the list of collections and one collection
+		'collection' => array( 'cards', 'tiles', 'list', 'index', 'facets' ),
 	);
 
 	/** @var array<string, array>|null */

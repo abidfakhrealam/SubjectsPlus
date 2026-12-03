@@ -21,5 +21,8 @@
         "css/theme.css"
     ],
     "preview": "images/preview.png",
-    "sparse": true
+    "sparse": true,
+    "layout": {
+        "collection": "cards"
+    }
 }

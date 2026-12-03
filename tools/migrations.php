@@ -512,6 +512,15 @@ function sp_migrations() {
 				"UPDATE `sp_setting` SET `setting_value` = '\"mosaic\"', `updated_at` = NOW() WHERE `setting_key` = 'theme.active' AND `setting_value` IN ('\"modern-academic\"', '\"minimal-professional\"', '\"contemporary-library\"', '\"dark\"', '\"high-contrast\"', '\"campus-mega\"', '\"health-sciences\"', '\"feature-hero\"', '\"navigator\"', '\"discovery\"', '\"directory\"', '\"bento\"')",
 			),
 		),
+		'2027_01_06_collections' => array(
+			'Guide collections: cover image, librarian, featured, published/draft and their own order',
+			array(
+				"ALTER TABLE `collection` ADD COLUMN `cover` VARCHAR(40) NOT NULL DEFAULT '', ADD COLUMN `featured` TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN `published` TINYINT(1) NOT NULL DEFAULT 1, ADD COLUMN `sort` INT NOT NULL DEFAULT 0, ADD COLUMN `staff_id` INT NULL DEFAULT NULL, ADD COLUMN `updated_at` DATETIME NULL DEFAULT NULL",
+				"SET @sp_n := 0",
+				"UPDATE `collection` SET `sort` = (@sp_n := @sp_n + 1) ORDER BY `title`",
+				"ALTER TABLE `collection_subject` ADD KEY `idx_cs_collection` (`collection_id`, `sort`), ADD KEY `idx_cs_subject` (`subject_id`)",
+			),
+		),
 	);
 	return $migrations;
 }

@@ -96,12 +96,32 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 		if ( $colls ) {
 			$out .= '<div class="sp-typetabs__panel' . ( $i === 0 ? ' is-active' : '' ) . '" role="tabpanel" id="sp-guides-collections" aria-labelledby="sp-tab-collections" tabindex="0"><h3 class="sp-typetabs__panel-title">' . sp_home_e( 'Collections' ) . '</h3><ul class="sp-guide-list sp-guide-list--cols">';
 			foreach ( $colls as $c ) {
-				$out .= '<li><a href="' . Html::e( $c['url'] ) . '">' . Html::e( $c['title'] ) . '</a>' . ( $c['description'] !== '' ? '<p class="sp-guide-desc">' . Html::e( $c['description'] ) . '</p>' : '' ) . '</li>';
+				$out .= '<li><a href="' . Html::e( $c['url'] ) . '">' . Html::e( $c['title'] ) . '</a> <span class="sp-count">' . (int) ( $c['count'] ?? 0 ) . '</span>' . ( $c['description'] !== '' ? '<p class="sp-guide-desc">' . Html::e( $c['description'] ) . '</p>' : '' ) . '</li>';
 			}
 			$out .= '</ul></div>';
 		}
 
 		return $out . '</section>';
+	}
+
+	/** "Guide collections" (4.8.5): featured published collections as cards, with a link to all of them. */
+	function sp_home_collections( string $publicPath, int $limit = 4 ): string {
+		$colls = \SubjectsPlus\Control\Collections::featured( $limit );
+		if ( ! $colls ) {
+			return '';
+		}
+		$base = rtrim( $publicPath, '/' ) . '/';
+		$out  = '<section class="sp-home-colls" aria-labelledby="sp-colls-h"><div class="sp-home-colls__head"><h2 id="sp-colls-h">' . sp_home_e( 'Guide collections' ) . '</h2>'
+			. '<a href="' . Html::e( $base . 'collection.php' ) . '">' . sp_home_e( 'All collections' ) . '</a></div><ul class="sp-coll-grid">';
+		foreach ( $colls as $c ) {
+			$out .= '<li class="sp-coll-card">' . ( $c['cover_url'] !== '' ? '<img class="sp-coll-card__cover" src="' . Html::e( $c['cover_url'] ) . '" alt="" loading="lazy">'
+				: '<span class="sp-coll-card__cover sp-coll-card__cover--letter" aria-hidden="true">' . Html::e( mb_strtoupper( mb_substr( $c['title'], 0, 1 ) ) ) . '</span>' )
+				. '<div class="sp-coll-card__text"><h3 class="sp-coll-card__title"><a href="' . Html::e( $base . $c['url'] ) . '">' . Html::e( $c['title'] ) . '</a></h3>'
+				. ( $c['description'] !== '' ? '<p>' . Html::e( mb_strimwidth( $c['description'], 0, 120, '…' ) ) . '</p>' : '' )
+				. '<p class="sp-meta">' . Html::e( sprintf( $c['count'] === 1 ? sp_lt( '%d guide' ) : sp_lt( '%d guides' ), $c['count'] ) ) . '</p></div></li>';
+		}
+
+		return $out . '</ul></section>';
 	}
 
 	/** Guides as cards (title, description, number of related guides). */
@@ -373,17 +393,17 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 					. sp_home_search( $publicPath, 'sp-home-q', 'Search everything the library has put together', true ) . '</div>' . sp_home_type_cards() . $w
 					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_subject_chips() . sp_home_updated_cards() . '</div>'
 					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">' . ( HomeData::popularGuides( 1 ) ? sp_home_popular() : '' ) . sp_home_new_resources( $publicPath ) . sp_home_experts( $publicPath, 'cards' ) . '</aside></div>'
-					. '<div id="guides">' . sp_home_type_tabs( 'pills' ) . '</div></div>';
+					. sp_home_collections( $publicPath ) . '<div id="guides">' . sp_home_type_tabs( 'pills' ) . '</div></div>';
 
 			case 'index': // 4.8.4 (Ledger): an inline search, the index of subjects in columns, a side column
 				return '<div class="sp-home sp-home--index">' . sp_home_search( $publicPath, 'sp-home-q', 'Search the guides', false, 'sp-home-search--inline' ) . $w
 					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_index( $publicPath ) . '</div>'
 					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">' . sp_home_newest_guides() . sp_home_new_resources( $publicPath ) . sp_home_popular() . '</aside></div>'
-					. '<div id="guides">' . sp_home_type_tabs( 'tabs' ) . '</div></div>';
+					. sp_home_collections( $publicPath ) . '<div id="guides">' . sp_home_type_tabs( 'tabs' ) . '</div></div>';
 
 			case 'tasks': // 4.8.4 (Commons): task tiles first, then guides as cards and quick answers
 				return '<div class="sp-home sp-home--tasks">' . sp_home_tasks( $publicPath ) . $w
-					. '<div id="guides">' . sp_home_type_tabs( 'pills', 'cards', 'Browse guides' ) . '</div>'
+					. sp_home_collections( $publicPath ) . '<div id="guides">' . sp_home_type_tabs( 'pills', 'cards', 'Browse guides' ) . '</div>'
 					. '<div class="sp-home__row">' . sp_home_new_resources( $publicPath ) . sp_home_popular() . '</div>'
 					. '<section class="sp-ask" aria-labelledby="sp-ask-h"><h2 id="sp-ask-h">' . sp_home_e( 'Still stuck? Ask us' ) . '</h2><p>' . sp_home_e( 'Send a question; a librarian will reply.' ) . '</p>'
 					. '<p><a class="sp-button sp-button--accent" href="' . Html::e( rtrim( $publicPath, '/' ) . '/talkback.php' ) . '">' . sp_home_e( 'Ask a question' ) . '</a></p></section></div>';
@@ -393,7 +413,7 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 					. sp_home_search( $publicPath, 'sp-home-q', 'Search guides, databases, FAQs and staff', true ) . '</div>' . sp_home_tasks( $publicPath ) . $w
 					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_index( $publicPath ) . sp_home_updated_cards() . '</div>'
 					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">' . sp_home_new_resources( $publicPath ) . sp_home_experts( $publicPath, 'cards' ) . '</aside></div>'
-					. '<div id="guides">' . sp_home_type_tabs( 'pills', 'cards', 'All guides' ) . '</div></div>';
+					. sp_home_collections( $publicPath ) . '<div id="guides">' . sp_home_type_tabs( 'pills', 'cards', 'All guides' ) . '</div></div>';
 
 			case 'bento':
 				$base  = rtrim( $publicPath, '/' ) . '/';

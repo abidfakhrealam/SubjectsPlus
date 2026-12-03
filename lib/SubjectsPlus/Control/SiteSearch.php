@@ -13,12 +13,12 @@ final class SiteSearch {
 
 	/** Group key => label. */
 	public static function types(): array {
-		return array( 'guides' => sp__( 'Guides' ), 'databases' => sp__( 'Databases' ), 'faq' => sp__( 'FAQs' ), 'staff' => sp__( 'Staff' ) );
+		return array( 'guides' => sp__( 'Guides' ), 'collections' => sp__( 'Collections' ), 'databases' => sp__( 'Databases' ), 'faq' => sp__( 'FAQs' ), 'staff' => sp__( 'Staff' ) );
 	}
 
 	/** Old ?category= values (4.8 and before) to the group keys. */
 	public static function type( string $in ): string {
-		$map = array( 'records' => 'databases', 'all' => 'all', 'guides' => 'guides', 'faq' => 'faq', 'staff' => 'staff', 'databases' => 'databases' );
+		$map = array( 'records' => 'databases', 'all' => 'all', 'guides' => 'guides', 'faq' => 'faq', 'staff' => 'staff', 'databases' => 'databases', 'collections' => 'collections' );
 
 		return $map[ $in ] ?? 'all';
 	}
@@ -34,7 +34,7 @@ final class SiteSearch {
 		$sort   = in_array( $sort, self::SORTS, true ) ? $sort : 'relevance';
 		$search = new Search();
 		$search->setSearch( $q );
-		$groups = array( 'guides' => array(), 'databases' => array(), 'faq' => array(), 'staff' => array() );
+		$groups = array( 'guides' => array(), 'collections' => array(), 'databases' => array(), 'faq' => array(), 'staff' => array() );
 
 		$guides = $search->getSubjectGuideSearch( $sort, true );
 		$types  = array();
@@ -75,6 +75,14 @@ final class SiteSearch {
 						'text' => (string) $r['title'], 'meta' => '' );
 				}
 			}
+		}
+
+		foreach ( Collections::search( $q ) as $c ) { // 4.8.5
+			$groups['collections'][] = array( 'id' => $c['id'], 'title' => $c['title'], 'url' => $c['url'], 'text' => self::snippet( $c['description'] ),
+				'meta' => sprintf( $c['count'] === 1 ? sp__( '%d guide' ) : sp__( '%d guides' ), $c['count'] ) );
+		}
+		if ( $sort === 'alphabetical_ascending' || $sort === 'alphabetical_descending' ) {
+			usort( $groups['collections'], fn( $a, $b ) => strcasecmp( $a['title'], $b['title'] ) * ( $sort === 'alphabetical_descending' ? -1 : 1 ) );
 		}
 
 		$best = null;
