@@ -521,6 +521,14 @@ function sp_migrations() {
 				"ALTER TABLE `collection_subject` ADD KEY `idx_cs_collection` (`collection_id`, `sort`), ADD KEY `idx_cs_subject` (`subject_id`)",
 			),
 		),
+		'2027_01_07_indexes' => array(
+			'Indexes for the public pages: guides by status and type, guide addresses, the A–Z list, databases by subject',
+			array(
+				"ALTER TABLE `subject` ADD KEY `idx_subject_active_type` (`active`, `type`), ADD KEY `idx_subject_shortform` (`shortform`)",
+				"ALTER TABLE `location` ADD KEY `idx_location_eres_display` (`eres_display`)",
+				"ALTER TABLE `rank` ADD KEY `idx_rank_subject_active` (`subject_id`, `dbbysub_active`)",
+			),
+		),
 	);
 	return $migrations;
 }

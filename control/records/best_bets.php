@@ -46,6 +46,7 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' && $sid ) { // header.php has checked
 			$in = implode( ',', array_fill( 0, count( $chosen ), '?' ) );
 			$conn->prepare( "UPDATE `rank` SET best_bet = 1 WHERE subject_id = ? AND title_id IN ($in)" )->execute( array_merge( array( $sid ), $chosen ) );
 		}
+		\SubjectsPlus\Control\DatabaseFinder::clearCache();
 		AuditLog::add( 'records.best_bets', 'subject', (string) $sid, 'Best databases for a subject changed', array( 'titles' => $chosen ) );
 		$msg = sp__( 'Saved.' );
 	}

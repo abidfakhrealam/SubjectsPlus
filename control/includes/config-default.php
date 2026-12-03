@@ -537,6 +537,9 @@ $sp_csp = "baseline";
 // SAML / Shibboleth through control/auth.php) as well (4.8.5). Set FALSE when the sign-in service already asks for a
 // second factor; or add 'trust_mfa' => TRUE to one provider in $sp_auth_providers. Not used with $use_shibboleth.
 $sp_2fa_after_sso = TRUE;
+
+// The Databases page keeps the A–Z records this many seconds in assets/cache/ (4.8.5); saving a record clears it. 0 = off.
+$sp_finder_cache_seconds = 60;
 $sp_csp_allow = array( "https://fonts.googleapis.com", "https://fonts.gstatic.com" );
 
 define("PATH_TO_SP", $BaseURL);

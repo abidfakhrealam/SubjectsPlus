@@ -795,6 +795,7 @@ class Record {
  }
 
     public function deleteRecord() {
+		DatabaseFinder::clearCache(); // the Databases page keeps the A–Z records for a minute (4.8.5)
 
         // make sure they're allowed to delete
         if (!isset($_SESSION["eresource_mgr"]) || $_SESSION["eresource_mgr"] != "1") {
@@ -850,6 +851,7 @@ class Record {
      }
 
  public function insertRecord($notrack = 0) {
+		DatabaseFinder::clearCache(); // the Databases page keeps the A–Z records for a minute (4.8.5)
 
     // dupe check
     ////////////////
@@ -917,6 +919,7 @@ $this->_message = _("Thy Will Be Done.  Record added.");
 }
 
 public function updateRecord($notrack = 0) {
+		DatabaseFinder::clearCache(); // the Databases page keeps the A–Z records for a minute (4.8.5)
 
   $db  = new Querier;
 
