@@ -4707,3 +4707,6 @@ Blackboard Special Codes Integration Admin
 .sp-a11y-flash { outline: 4px solid #ff9800; outline-offset: 2px; transition: outline .3s; }
 .sp-rev-overdue { color: #ffab91; font-weight: 700; }
 .sp-rev-soon { color: #ffe082; }
+
+/* filter links in running text: underlined, not told apart by colour alone (WCAG 1.4.1, 4.8.4) */
+.ctag-off a.filter_results, .ctag-on a.filter_results { text-decoration: underline; }
