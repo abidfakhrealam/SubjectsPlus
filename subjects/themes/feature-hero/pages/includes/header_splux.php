@@ -35,7 +35,7 @@
 
 <!-- Vendor Scripts-->
 <script src="<?php print $AssetPath; ?>jquery/jquery-3.7.1.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
+<?php // Bootstrap's script came from cdnjs here until 4.8.4; the Content-Security-Policy blocked it and the Splux bar does not need it ?>
 
 <!-- Google Tag Manager (noscript) -->
 <noscript>
