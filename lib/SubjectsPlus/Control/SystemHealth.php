@@ -101,7 +101,7 @@ class SystemHealth {
 			$c[] = array( 'Themes', 'Old 4.7 page copies in subjects/themes/', 'warn', implode( ', ', $left ), 'Not used since 4.8.3. php tools/theme-pages.php move-old lists them; delete them.' );
 		}
 		$legacy = (string) ( $GLOBALS['subjects_theme'] ?? '' );
-		if ( $legacy !== '' && $legacy !== 'med' ) {
+		if ( $legacy !== '' && $legacy !== 'med' ) { // "med" is the LTI layout ($lti_layout since 4.8.4)
 			$c[] = array( 'Themes', '$subjects_theme in config.php', 'warn', $legacy,
 				'Page overrides in subjects/themes/' . $legacy . '/ are not used since 4.8.3.' . ( $legacy === 'splux' ? ' Choose the Splux theme in Admin → Themes.' : ' Make a theme instead (php tools/theme-pages.php new).' ) . ' Then set $subjects_theme = "".' );
 		}

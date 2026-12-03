@@ -56,7 +56,7 @@ class LTICourseController
     private function updateBBCoursesCodeTable()
     {
         global $lti_courses_dir_path;
-        global $subjects_theme;
+        $subjects_theme = (string) ( $GLOBALS['lti_layout'] ?? $GLOBALS['subjects_theme'] ?? '' ); // config: $lti_layout (4.8.4; $subjects_theme before)
         $file_path = $this->getLatestFileFromServer($lti_courses_dir_path);
         sleep(10);
         $file = fopen($file_path, "r");
@@ -151,7 +151,7 @@ class LTICourseController
     private function updateBBCourseInstructorTable()
     {
         global $lti_instructors_dir_path;
-        global $subjects_theme;
+        $subjects_theme = (string) ( $GLOBALS['lti_layout'] ?? $GLOBALS['subjects_theme'] ?? '' ); // config: $lti_layout (4.8.4; $subjects_theme before)
         $file_path = $this->getLatestFileFromServer($lti_instructors_dir_path);
         sleep(10);
         $file = fopen($file_path, "r");

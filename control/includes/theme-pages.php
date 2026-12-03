@@ -22,6 +22,9 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/autoloader.php';
 
+// pages pass $subjects_theme to theme_file(); since 4.8.4 config.php may not set it (it became $lti_layout)
+$subjects_theme = isset( $subjects_theme ) && is_string( $subjects_theme ) ? $subjects_theme : '';
+
 if ( ! defined( 'SP_THEME_PAGE' ) ) {
 	define( 'SP_THEME_PAGE', true );
 }

@@ -1237,82 +1237,10 @@ parameters:
 			path: control/lti_controller/coursesCodeImport.php
 
 		-
-			message: '#^Constant admin not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant article_linker not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant audio_files not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant faq not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant fulltextCol not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant image_files not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant rxs not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant rxs_eres not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Constant talkback not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Instantiated class Querier not found\.$#'
-			identifier: class.notFound
-			count: 4
-			path: control/migrate_to_v1_from_v09.php
-
-		-
-			message: '#^Variable \$db might not be defined\.$#'
-			identifier: variable.undefined
-			count: 18
-			path: control/migrate_to_v1_from_v09.php
-
-		-
 			message: '#^Variable \$AssetPath might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
 			path: control/records/bulk.php
-
-		-
-			message: '#^Path in include\(\) "\.\./includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: control/records/get_record.php
 
 		-
 			message: '#^Path in include\(\) "\.\./includes/config\.php" is not a file or it does not exist\.$#'
@@ -1439,12 +1367,6 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: control/records/subject_databases.php
-
-		-
-			message: '#^Path in include\(\) "\.\./includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: control/records/update_record.php
 
 		-
 			message: '#^Variable \$CpanelPath might not be defined\.$#'
@@ -3065,12 +2987,6 @@ parameters:
 			identifier: includeOnce.fileNotFound
 			count: 1
 			path: subjects/includes/feedme.php
-
-		-
-			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'
-			identifier: include.fileNotFound
-			count: 1
-			path: subjects/index_c.php
 
 		-
 			message: '#^Path in include\(\) "\.\./control/includes/config\.php" is not a file or it does not exist\.$#'

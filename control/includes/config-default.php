@@ -214,9 +214,9 @@ $target_blank = TRUE;
 //////////////////////
 
 /////////////////////
-// Only used by the Blackboard LTI views ("med" = medical-library layout). The public site theme is
-// chosen in Admin → Themes; 4.7-style page overrides in subjects/themes/<name>/ ended in 4.8.3.
-$subjects_theme = "";
+// Blackboard LTI views only: "med" = the medical-library layout. (Called $subjects_theme until 4.8.4,
+// which is still read. The public site theme is chosen in Admin → Themes.)
+$lti_layout = "";
 /////////////////////
 
 /////////////////////
