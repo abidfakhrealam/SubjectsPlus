@@ -77,8 +77,8 @@ running anything and tells you which table/column it is. If you see it from your
 9. **4.8.4: themes are sparse.** The built-in themes now hold only the files they change. If you unpacked
    4.8.4 over an older folder instead of into a new one, old copies are left in the built-in theme folders and
    are used instead of base's (with their old bugs): run `php tools/theme-pages.php slim --all --dry-run`,
-   then without `--dry-run`. It deletes only copies that match the base version they were made from; files
-   you changed are kept and listed. Your own full themes keep working; `slim <theme>` makes one sparse.
+   then without `--dry-run`. It deletes only copies nobody changed (identical to a file base shipped in 4.8.0 or
+   later, listed in `tools/theme-pages-history.json`); files you changed are kept and listed. Your own full themes keep working; `slim <theme>` makes one sparse.
 10. **4.8.4: Databases page.** It now opens with filters (subject, type, access, features). To keep the A–Z
    page, choose *classic* under *Admin → Themes → Databases page*. Pick best bets per subject in
    *Records → Best for a subject*.

@@ -69,6 +69,17 @@ function sp_tp_write_lock( string $dir, array $files ): void {
 	file_put_contents( "$dir/pages.lock.json", json_encode( $j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
 }
 
+/** Hashes of the files base shipped in earlier releases (tools/theme-pages-history.json), by relative path. */
+function sp_tp_history(): array {
+	static $h = null;
+	if ( $h === null ) {
+		$j = json_decode( (string) @file_get_contents( __DIR__ . '/theme-pages-history.json' ), true );
+		$h = is_array( $j['files'] ?? null ) ? $j['files'] : array();
+	}
+
+	return $h;
+}
+
 function sp_tp_manifest( string $dir ): array {
 	$m = json_decode( (string) @file_get_contents( "$dir/theme.json" ), true );
 
@@ -106,6 +117,7 @@ function sp_tp_themes( string $themes ): array {
 function sp_tp_status( string $base, string $dir ): array {
 	$lock   = sp_tp_lock( $dir );
 	$sparse = sp_tp_is_sparse( $dir );
+	$old    = sp_tp_history();
 	$out  = array();
 	foreach ( sp_tp_shared( $base ) as $rel ) {
 		$b = sp_tp_hash( "$base/$rel" );
@@ -115,6 +127,10 @@ function sp_tp_status( string $base, string $dir ): array {
 			$out[ $rel ] = $sparse ? 'inherited' : 'missing';
 		} elseif ( $t === $b ) {
 			$out[ $rel ] = 'current';
+		} elseif ( in_array( $t, $old[ $rel ] ?? array(), true ) ) {
+			// exactly a file an earlier release shipped in base: an old copy nobody changed (its lock entry
+			// may be gone, for example when a new release was unpacked over the old folder)
+			$out[ $rel ] = 'outdated';
 		} elseif ( $l !== null && $t === $l ) {
 			$out[ $rel ] = 'outdated';
 		} elseif ( $l !== null && $l === $b ) {
