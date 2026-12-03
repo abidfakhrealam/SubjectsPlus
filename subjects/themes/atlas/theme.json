@@ -47,7 +47,8 @@
         "home": "search-first",
         "listing": "sidebar",
         "guide": "tabs",
-        "footer": "columns"
+        "footer": "columns",
+        "collection": "tiles"
     },
     "stylesheets": [
         "css/theme.css"

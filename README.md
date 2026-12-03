@@ -47,9 +47,10 @@ checks to do on your servers: [docs/VERIFICATION-CHECKLISTS.md](docs/VERIFICATIO
 - Optional strict Content-Security-Policy; signed release archives (build-provenance attestation + SBOM)
 
 **Public site and appearance**
-- Five themes (Modern Academic, Minimal Professional, Contemporary Library, Dark Mode, High Contrast
-  Accessible) on one token-based theme system, Theme Manager with preview, customisation, import/export;
-  visitors can switch to dark or high-contrast display
+- Five themes (Mosaic, Atlas, Ledger, Commons, Splux) on one token-based theme system, Theme Manager with
+  preview, customisation, import/export; visitors can switch to dark or high-contrast display with any theme
+- Guide collections (themed pages, homepage section, search), Databases page with filters and best bets,
+  search results grouped by type, two-factor sign-in for staff
 - Institution Settings: names, contact details, logo, footer, policies, navigation, social links, homepage
 - Events with calendar, archive, iCalendar feed; recycle bin
 - Plugins and institution packs with review-before-enable and tamper detection

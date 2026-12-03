@@ -54,8 +54,8 @@ still there keeps working (it is read after `subjects/themes/`), and `php tools/
 move-old` moves it to `subjects/themes/<slug>/`; the same command lists old copies of the built-in
 themes in `assets/themes/`, which are no longer used and can be deleted.
 
-**Starting a theme.** `php tools/theme-pages.php new my-library "My Library" --from=modern-academic` makes a
-sparse theme that extends Modern Academic (its `theme.json`, an empty `css/theme.css`). To change a page,
+**Starting a theme.** `php tools/theme-pages.php new my-library "My Library" --from=mosaic` makes a
+sparse theme that extends Mosaic (its `theme.json`, an empty `css/theme.css`). To change a page,
 copy just that file from `subjects/themes/base/pages/` into the same place in your theme. Add `--full` to copy
 every file instead (the pre-4.8.4 way).
 
@@ -89,7 +89,7 @@ this way — check `status` after every upgrade.
   "slug": "my-library",
   "version": "1.0.0",
   "description": "Shown in the Theme Manager.",
-  "extends": "modern-academic",
+  "extends": "mosaic",
   "requires": { "subjectsplus": ">=4.8.4" },
   "scheme": "light",
   "contrast": "normal",
@@ -130,8 +130,9 @@ shadows; spacing; container width; link decoration).
   `tests/e2e/results/visual/index.html`); see README.md → Development.
 - Respect `prefers-reduced-motion`; never remove focus outlines; don't load fonts or images from other
   servers (privacy, CSP) — put files in your theme folder and reference them relatively.
-- Visitors may switch to dark / high contrast: those palettes come from the `dark` and `high-contrast`
-  themes and override yours with `:root[data-sp-display=…]`.
+- Visitors may switch to dark / high contrast: those palettes are in `subjects/themes/base/display.json`
+  (4.8.5; before, the Dark Mode and High Contrast themes) and override yours with `:root[data-sp-display=…]`.
+  Check your theme in both: the *Display* menu in the page header switches them.
 
 ## Layouts (page structure)
 A theme can also choose a ready-made **structure** for the pages with a `layout` object, without
@@ -150,9 +151,17 @@ Leave a part out to keep the standard structure.
 | `listing` | `standard` · `sidebar` · `tips` · `feature` · `rail` · `facets` (sidebar on the left) · `index` (one column, sticky letters) · `tiles` |
 | `guide` | `standard` · `tabs` · `letterhead` · `minimal` · `toc` (tabs as contents + “On this page”) · `cards` · `accordion` · `masonry` |
 | `footer` | `standard` · `columns` · `wide` · `split` · `band` · `slim` · `line` · `tiles` |
+| `collection` (4.8.5) | `cards` · `tiles` (image-led) · `list` (numbered reading list) · `index` (compact columns) · `facets` (filters and related collections on the left) |
+
+**Shared page structure (4.8.5).** Public pages other than the homepage, a guide and the Databases page are a main
+column and a side column: `<div class="sp-listing"><div class="sp-listing__main">…</div><aside
+class="sp-listing__aside">…</aside></div>`, boxes made with `sp_card( $title, $html )` and side search boxes with
+`sp_side_search( $action, $label )`. The `listing` part arranges them (`facets` puts the side column first,
+`index` puts it under the main column). Suggestions as you type: `<input data-sp-suggest="guides|azrecords"
+data-sp-suggest-url="…/includes/autocomplete_data.php">` and `sp_suggest_script()`; no jQuery needed.
 
 Unknown parts or values make the manifest invalid (the theme is not listed). `<html>` carries
-`data-sp-layout-header|home|listing|guide|footer`, so `theme.css` can refine a structure.
+`data-sp-layout-header|home|listing|guide|footer|collection`, so `theme.css` can refine a structure.
 
 Optional colour tokens used by the structures (each falls back to the header / primary colours, and
 visitors who choose dark or high contrast get safe values): `--sp-color-bar-bg` / `-bar-fg` (menu bar),

@@ -48,7 +48,7 @@ $db                = new Querier;
 $guide_list_output = $db->getConnection()->query( "SELECT subject_id, subject, active, extra FROM subject ORDER BY subject" )->fetchAll( PDO::FETCH_ASSOC );
 
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     .metadata-url {
         display: none;
     }
@@ -118,7 +118,7 @@ $guide_list_output = $db->getConnection()->query( "SELECT subject_id, subject, a
 <link rel="stylesheet" href="<?php echo $AssetPath; ?>js/select2/select2.css" type="text/css" media="all"/>
 
 <script type="text/javascript" src="<?php echo $AssetPath; ?>/js/select2/select2.min.js"></script>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     .select2-container {
         width: 65%;
         margin-right: 3%;

@@ -24,7 +24,7 @@ nobody. `php tools/editor-content-report.php` lists the content that opens in HT
 - **Customise**: primary and secondary colour (text colours are corrected automatically for
   contrast), typefaces (system font stacks; no external font services), base text size, header
   layout (standard / centred / compact), corner style, and whether visitors may switch to dark or
-  high-contrast display. Dark and High Contrast themes keep their own palettes.
+  high-contrast display (those palettes apply on top of any theme).
 - **Export / Import** theme, colours, logo, navigation, footer and homepage options as a JSON file
   (to copy between sites or keep a backup); imports are validated and refused as a whole if anything is wrong.
 - **Restore defaults** for the appearance options.
@@ -32,8 +32,16 @@ nobody. `php tools/editor-content-report.php` lists the content that opens in HT
 - **Databases page** (4.8.4): *filters* (default) opens the Databases page with filters for subject, type, access
   and features, each with a count; *classic* keeps the A–Z letters.
 
-Themes include Modern Academic, Minimal Professional, Contemporary Library, Dark Mode, High Contrast Accessible
-and, from 4.8.4, Atlas (search first), Ledger (editorial index), Commons (task hub) and Mosaic (the three together).
+Themes (4.8.5): Mosaic (the default: search, tasks and the subject index together), Atlas (search first), Ledger
+(editorial index), Commons (task hub) and Splux. The older built-in themes were removed in 4.8.5.
+
+## Guide collections (4.8.5)
+*Admin → Guide Collections*: sets of guides for a course, a program or a group of readers. Each has a name, a short
+name (its address, `collection.php?d=<short name>`), a description, an optional cover image (JPEG, PNG or WebP up to
+2 MB) and librarian ("Put together by"), and is *published* or a draft. *Featured* collections appear on the homepage
+of the Atlas, Ledger, Commons and Mosaic themes (when none is featured, the first ones). Put collections, and the
+guides of each, in order with the arrows or by dragging. Guides that are not public are marked and are not shown
+to visitors. Visitors find collections on the Guide collections page, on the homepage and in search results.
 
 ## Best bets (4.8.4)
 *Records → Best for a subject*: choose up to 6 databases per subject. When a visitor filters the Databases page
@@ -45,7 +53,8 @@ Each staff member switches it on from their name menu → *Two-factor sign-in*: 
 authenticator app (or type the key), enter a code to confirm, and keep the 10 recovery codes somewhere safe.
 After the password, the sign-in page then asks for a 6-digit code (or a recovery code, each usable once).
 Someone who lost their phone and codes: *Admin → Users → the person → Switch it off (lost phone)*.
-*System Health* warns while any administrator has it off. Changing `$salt` in config.php switches it off for
+*System Health* warns while any administrator has it off. From 4.8.5 the code is asked after single sign-on too
+(`$sp_2fa_after_sso`). Changing `$salt` in config.php switches it off for
 everyone. Needs the database update `2026_12_31_two_factor`.
 
 ## Plugins

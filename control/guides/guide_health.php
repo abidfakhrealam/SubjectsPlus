@@ -186,7 +186,7 @@ if ( $tab === 'reviews' ) {
 	print '</div></div>';
 }
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .gh-tab{background:#fff;color:#333;border:1px solid #888}
 .gh-msg{background:#fff4e5;border-left:4px solid #e07b00;padding:8px 12px}
 .gh-table{width:100%;font-size:.93em}.gh-table td{vertical-align:top}

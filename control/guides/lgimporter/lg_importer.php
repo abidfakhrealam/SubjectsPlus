@@ -23,7 +23,7 @@ use SubjectsPlus\Control\Import\LinkRewriter;
 ?>
 
 
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .link_results {
 	display: none;
 }
@@ -181,7 +181,7 @@ console.log(previously_imported);
 	media="all" />
 <script type="text/javascript"
 	src="<?php echo $AssetPath; ?>/js/select2/select2.min.js"></script>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .select2-container {
 	width: 20%;
 	margin-right: 3%;

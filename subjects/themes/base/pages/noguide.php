@@ -11,38 +11,19 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 
 $page_title = "Search Results";
 
-$use_jquery = array("ui"); 
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 
 include(theme_file("includes/header.php", $subjects_theme));
 
 ?>
-
-  <div class="pure-g">
-    <div class="pure-u-1-2">
-
-  <div class="pluslet no_overflow">
-    <div class="titlebar">
-      <div class="titlebar_text"><?php print sp__("Guide Unavailable"); ?></div>
-      <div class="titlebar_options"></div>
-    </div>
-    <div class="pluslet_body">
-    <?php print sp__("This guide is currently unavailable. It may be under maintenance, or just resting.") ?>
-    <br />
-    <a href="index.php"><?php print sp__("Find another guide."); ?></a>
-    </div>
-    </div>
-
-    </div>
-    <div class="pure-u-1-2">
-
-    </div>
-  </div>
-
+<div class="sp-listing">
+	<div class="sp-listing__main">
+		<?php echo sp_card( sp__( 'Guide Unavailable' ), '<p>' . sp__( 'This guide is currently unavailable. It may be under maintenance, or just resting.' ) . '</p>'
+			. sp_side_search( 'search.php', sp__( 'Search for another guide' ), 'searchterm', array( 'type' => 'guides' ), 'guides' )
+			. '<p><a href="index.php">' . sp__( 'Find another guide.' ) . '</a> · <a href="collection.php">' . sp__( 'Guide collections' ) . '</a></p>' ); ?>
+	</div>
+</div>
 
 <?php 
 

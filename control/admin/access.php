@@ -210,7 +210,7 @@ foreach ( $providers as $p ) {
 
 print '</div></div>';
 ?>
-<style>.sp-access-secondary{background:#fff;color:#333;border:1px solid #888}.sp-access-secondary:hover{background:#eee}</style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>.sp-access-secondary{background:#fff;color:#333;border:1px solid #888}.sp-access-secondary:hover{background:#eee}</style>
 <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
 // Fill in the template and note from the chosen type when adding a provider
 document.querySelectorAll('.sp-access-kind').forEach(function (sel) {

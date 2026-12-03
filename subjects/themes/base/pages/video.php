@@ -10,13 +10,9 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 
 use SubjectsPlus\Control\Querier;
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 
 
-$use_jquery = array("colorbox");
 
 $page_title = sp__("Library Videos");
 $description = sp__("A collection of videos produced at this library.");
@@ -84,7 +80,7 @@ if (isset($_GET["tag"])) {
 	}
 }
 
-if (empty($_GET)) {
+if (empty($_GET) || ( ($_GET["tag"] ?? '') === 'all' && ! isset($_GET["video_id"]) )) { // 4.8.5: the "All" link showed nothing
 	$db = new Querier;
 	$connection = $db->getConnection();
 	$statement = $connection->prepare("select distinct video_id, title, description, source, foreign_id, duration, date
@@ -100,61 +96,36 @@ $num_rows = count($r ?? array()); // unknown ?tag= left $r undefined (TypeError 
 $r = $r ?? array();
 
 
+$e = fn( $v ) => \SubjectsPlus\Core\Html::e( (string) $v );
 if ($num_rows) {
-
-
+  $display = '<ul class="sp-video-grid">';
   foreach ($r as $myrow) {
-
-    $patterns = "/'|\"/";
-    $replacements = "";
-
-    $item_id = $myrow["video_id"];
-    $item_title = $myrow["title"];
-    $item_blurb = $myrow["description"];
-    $safe_title = trim(preg_replace($patterns, $replacements, $item_title));
-
-    // prepare the location
-    switch ($myrow["source"]) {
-      case "Vimeo":
-        $location = "https://player.vimeo.com/video/" . $myrow["foreign_id"];
+    $item_id = (int) $myrow["video_id"];
+    $item_title = html_entity_decode( (string) $myrow["title"], ENT_QUOTES, 'UTF-8' );
+    // where to watch it (the video service's own page; nothing is embedded, so no frame needs allowing)
+    $fid = rawurlencode( (string) $myrow["foreign_id"] );
+    $watch = $myrow["source"] === "Vimeo" ? "https://vimeo.com/" . $fid : ( $myrow["source"] === "YouTube" ? "https://www.youtube.com/watch?v=" . $fid : "" );
+    // thumbnails are checked on disk (4.8.5: they were fetched over HTTP, one request per video)
+    $thumb = "";
+    foreach ( array( "_medium.jpg", "_small.jpg" ) as $sfx ) {
+      if ( is_file( dirname( __DIR__, 3 ) . "/assets/images/video_thumbs/" . $item_id . $sfx ) ) {
+        $thumb = $AssetPath . "images/video_thumbs/" . $item_id . $sfx;
         break;
-      case "YouTube":
-        $location = "https://www.youtube.com/embed/" . $myrow["foreign_id"];
-        break;
-    }
-
-    $thumb_loc = $AssetPath . "images/video_thumbs/" . $item_id;
-      $thumbnail_path = '';
-
-      if (@fopen($thumb_loc . "_medium.jpg", "r")) {
-          $thumbnail_path = $thumb_loc . "_medium.jpg";
-      }else if (@fopen($thumb_loc . "_small.jpg", "r")){
-          $thumbnail_path = $thumb_loc . "_small.jpg";
-      }else{
-          $thumbnail_path = $AssetPath . "images/video_thumbs/placeholder/_medium.jpg";
       }
-
-    $thumbnail_medium = "<img src=\"" . $thumbnail_path . "\" alt=\"" . $item_title . "\" class=\"ajax\" href=\"$location\" />"; // hard-coded width bc youtube medium is BIIIG
-    $thumbnail_small = "<img src=\"" . $thumbnail_path . "\" alt=\"" . $item_title . "\"  />";
-    $date = $myrow["date"];
-
-    // convert seconds into something more friendly
-    $item_duration = "";
-    $mins = floor($myrow["duration"] / 60);
-    if ($mins != 0) {
-      $item_duration .= "$mins minutes, ";
     }
-
-    $secs = $myrow["duration"] % 60;
-    $item_duration .= "$secs seconds";
-
-    $display .= "<div class=\"vid_container\">
-            $thumbnail_medium <h3 class=\"ajax\" href=\"$location\">$safe_title</h3><p class=\"runtime\">$item_duration</p><a class=\"details_details\">More about this video</a>
-          <div class=\"list_bonus\">$item_blurb</div>
-            </div>";
+    $mins = intdiv( (int) $myrow["duration"], 60 );
+    $secs = (int) $myrow["duration"] % 60;
+    $runtime = ( $mins ? sprintf( sp__( '%d min' ), $mins ) . ' ' : '' ) . sprintf( sp__( '%d s' ), $secs );
+    $display .= '<li class="sp-video">'
+      . ( $thumb !== '' ? '<img class="sp-video__img" src="' . $e( $thumb ) . '" alt="" loading="lazy">' : '<span class="sp-video__img sp-video__img--none" aria-hidden="true">▶</span>' )
+      . '<div class="sp-video__text"><h2 class="sp-video__title">' . ( $watch !== '' ? '<a href="' . $e( $watch ) . '" target="_blank" rel="noopener">' . $e( $item_title ) . '<span class="sp-visually-hidden"> ' . $e( sp__( '(opens the video in a new tab)' ) ) . '</span></a>' : $e( $item_title ) ) . '</h2>'
+      . '<p class="sp-meta">' . $e( $runtime ) . ( $myrow["source"] ? ' · ' . $e( $myrow["source"] ) : '' ) . '</p>'
+      . ( trim( strip_tags( (string) $myrow["description"] ) ) !== '' ? '<details><summary>' . $e( sp__( 'About this video' ) ) . '</summary><div class="sp-video__about">' . $myrow["description"] . '</div></details>' : '' )
+      . '</div></li>';
   }
+  $display .= '</ul>';
 } else {
-  $display .= "<div class=\"no_results\">" . sp__("Sorry, no videos match this criteria.") . "</div>";
+  $display = '<p class="sp-empty">' . sp__("Sorry, no videos match this criteria.") . '</p>';
 }
 
 ////////////////////////////
@@ -162,76 +133,14 @@ if ($num_rows) {
 ////////////////////////////
 
 include(theme_file("includes/header.php", $subjects_theme));
-// Shared presentation component: existing query and rendering logic remains unchanged.
-echo sp_page_banner('Library videos', 'Explore tutorials, research skills and learning resources.');
 ?>
-<br />
-<div class="pure-g">
-<div class="pure-u-1 pure-u-md-2-3">
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print $page_title; ?></div>
-        </div>
-        <div class="pluslet_body">
-            <br />
-      <?php print $intro; ?>
-      <br />
-      <?php print $display; ?>
-        </div>
-    </div>
+<div class="sp-listing">
+	<div class="sp-listing__main">
+		<?php echo $intro . $display; ?>
+	</div>
+	<aside class="sp-listing__aside" aria-label="<?php echo $e( sp__( 'Browse videos' ) ); ?>">
+		<?php echo sp_card( sp__( 'Browse by Tag' ), str_replace( '<ul>', '<ul class="sp-link-list">', $vtag_items ) ); ?>
+	</aside>
 </div>
-<div class="pure-u-1 pure-u-md-1-3">
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__("Feature Films"); ?></div>
-        </div>
-        <div class="pluslet_body"><p>  Looking for movies to check out?  See <a href="">The Place Where We List Movies</a>.</p></div>
-    </div>
-    <!-- start pluslet -->
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__("Browse by Tag"); ?></div>
-        </div>
-        <div class="pluslet_body"><?php print $vtag_items; ?></div>
-    </div>
-    <!-- end pluslet -->
-    <br />
-
-</div>
-</div>
-<br />
-
 <?php
-///////////////////////////
-// Load footer file
-///////////////////////////
-
 include(theme_file("includes/footer.php", $subjects_theme));
-?>
-
-<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript">
-  $(document).ready(function(){
-
-
-    // show db details
-    $(".details_details").on("click", function() {
-      
-      $(this).parent().find(".list_bonus").toggle()
-    });
-
-    $(".ajax").colorbox({iframe:true, innerWidth:640, innerHeight:480});
-
-
-    function stripeR(container) {
-      $(".zebra").not(":hidden").filter(":even").addClass("evenrow");
-      $(".zebra").not(":hidden").filter(":odd").addClass("oddrow");
-    }
-
-    function unStripeR () {
-      $(".zebra").removeClass("evenrow");
-      $(".zebra").removeClass("oddrow");
-    }
-
-
-  });
-</script>

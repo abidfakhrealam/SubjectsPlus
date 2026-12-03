@@ -47,7 +47,8 @@
         "home": "tasks",
         "listing": "tiles",
         "guide": "cards",
-        "footer": "band"
+        "footer": "band",
+        "collection": "cards"
     },
     "stylesheets": [
         "css/theme.css"

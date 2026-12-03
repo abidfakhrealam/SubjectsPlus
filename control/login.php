@@ -280,14 +280,8 @@ if ( ( $postvar_username != "" ) AND ( isset( $postvar_password ) ) ) {
 	if ( $checker == "throttled" ) {
 		$introtext = "<p align=\"center\"><strong>" . sprintf( _( "Too many failed login attempts. Please wait %d minutes and try again, or contact your SubjectsPlus administrator." ), ! empty( $sp_login_window_minutes ) ? (int) $sp_login_window_minutes : 15 ) . "</strong></p><br />";
 		$success   = "no";
-	} elseif ( $checker == "success" && \SubjectsPlus\Control\TwoFactor::ready() && \SubjectsPlus\Control\TwoFactor::enabled( (int) ( $_SESSION['staff_id'] ?? 0 ) ) ) {
-		// two-factor sign-in (4.8.4): keep the signed-in session aside until the code from the app is checked
-		$sp_hold = $_SESSION;
-		$_SESSION = array( 'sp_2fa_pending' => (int) $sp_hold['staff_id'], 'sp_2fa_hold' => $sp_hold, 'sp_2fa_since' => time(),
-			'sp_login_csrf' => $sp_hold['sp_login_csrf'] ?? bin2hex( random_bytes( 16 ) ) );
-		if ( isset( $sp_hold['desired_page'] ) ) {
-			$_SESSION['desired_page'] = $sp_hold['desired_page'];
-		}
+	} elseif ( $checker == "success" && sp_2fa_hold() ) {
+		// two-factor sign-in (4.8.4): the signed-in session is kept aside until the code from the app is checked
 		header( "location:login.php" );
 		exit();
 	} elseif ( $checker == "success" ) {

@@ -190,7 +190,7 @@ ob_end_flush ();
    // Structure for Guide Backend - PV
    ///////////////////////////////////-->
 
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .guidewrapper, #main-options {
 	display: none;
 }

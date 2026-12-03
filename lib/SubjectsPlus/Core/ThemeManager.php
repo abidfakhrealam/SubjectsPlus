@@ -6,7 +6,7 @@ namespace SubjectsPlus\Core;
  * a theme a site still keeps there is read too, see dirs()):
  *
  *   {
- *     "name": "Modern Academic", "slug": "modern-academic", "version": "1.0.0",
+ *     "name": "Mosaic", "slug": "mosaic", "version": "1.0.0",
  *     "description": "…", "extends": "base", "requires": { "subjectsplus": ">=4.8.0" },
  *     "scheme": "light" | "dark", "contrast": "normal" | "high",
  *     "tokens": { "--sp-color-primary": "#1f3a5f", … },
@@ -22,11 +22,12 @@ namespace SubjectsPlus\Core;
  * Local themes go in subjects/themes/<slug>/ too; core updates never overwrite a folder they do not ship.
  */
 final class ThemeManager {
-	public const DEFAULT_THEME = 'modern-academic';
+	public const DEFAULT_THEME = 'mosaic';
 	public const FALLBACK      = 'base';
-	public const BUILTIN       = array( 'modern-academic', 'minimal-professional', 'contemporary-library', 'dark', 'high-contrast',
-		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento', 'splux',
-		'mosaic', 'atlas', 'ledger', 'commons' );
+	public const BUILTIN       = array( 'mosaic', 'atlas', 'ledger', 'commons', 'splux' );
+	/** Built-in themes removed in 4.8.5. A site whose active theme was one of them gets the default theme. */
+	public const RETIRED       = array( 'modern-academic', 'minimal-professional', 'contemporary-library', 'dark', 'high-contrast',
+		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento' );
 
 	/**
 	 * Page structures a theme can choose ("layout" in theme.json). The markup for each is in every
@@ -39,6 +40,8 @@ final class ThemeManager {
 		'listing' => array( 'standard', 'sidebar', 'tips', 'feature', 'rail', 'facets', 'index', 'tiles' ),
 		'guide'   => array( 'standard', 'tabs', 'letterhead', 'minimal', 'toc', 'cards', 'accordion', 'masonry' ),
 		'footer'  => array( 'standard', 'columns', 'wide', 'split', 'band', 'slim', 'line', 'tiles' ),
+		// 4.8.5: guide collections (subjects/collection.php) – the list of collections and one collection
+		'collection' => array( 'cards', 'tiles', 'list', 'index', 'facets' ),
 	);
 
 	/** @var array<string, array>|null */
@@ -112,6 +115,9 @@ final class ThemeManager {
 				if ( $i > 0 && ( in_array( $slug, self::BUILTIN, true ) || $slug === self::FALLBACK ) ) {
 					continue; // a copy left behind by the move; the shipped one is in subjects/themes
 				}
+				if ( in_array( $slug, self::RETIRED, true ) ) {
+					continue; // removed in 4.8.5; a folder left by unpacking over an older site (tools/theme-pages.php retired)
+				}
 				$m    = json_decode( (string) file_get_contents( $file ), true );
 				$err  = is_array( $m ) ? self::validateManifest( $m, $slug, dirname( $file ) ) : array( 'theme.json is not valid JSON' );
 				if ( $err ) {
@@ -175,7 +181,7 @@ final class ThemeManager {
 		return self::active() !== (string) Settings::get( 'theme.active', self::DEFAULT_THEME ) && ! empty( $_SESSION['sp_theme_preview'] );
 	}
 
-	/** Inheritance chain, base first: ["base", "modern-academic"]. */
+	/** Inheritance chain, base first: ["base", "mosaic"]. */
 	public static function chain( string $slug ): array {
 		$all   = self::all();
 		$chain = array();
@@ -352,17 +358,61 @@ final class ThemeManager {
 		$s   = $settings ?? Settings::all();
 		$out = "/* SubjectsPlus theme: $slug (generated) */\n:root{" . self::declarations( self::effectiveTokens( $slug, $s ) ) . "color-scheme:" . self::scheme( $slug ) . "}\n";
 		if ( ! empty( $s['theme.allow_visitor_switch'] ) ) {
-			foreach ( array( 'dark' => 'dark', 'contrast' => 'high-contrast' ) as $mode => $theme ) {
-				if ( self::exists( $theme ) && $theme !== $slug ) {
-					$out .= ':root[data-sp-display="' . $mode . '"]{' . self::declarations( self::effectiveTokens( $theme, $s ) ) . 'color-scheme:' . self::scheme( $theme ) . "}\n";
+			foreach ( array( 'dark', 'contrast' ) as $mode ) {
+				$p = self::displayPalette( $mode );
+				if ( $p ) {
+					$out .= ':root[data-sp-display="' . $mode . '"]{' . self::declarations( self::displayTokens( $mode, $s ) ) . 'color-scheme:' . $p['scheme'] . "}\n";
 				}
 			}
-			if ( self::scheme( $slug ) === 'light' && self::exists( 'dark' ) && ( self::all()[ $slug ]['contrast'] ?? 'normal' ) !== 'high' ) {
-				$out .= '@media (prefers-color-scheme: dark){:root:not([data-sp-display]){' . self::declarations( self::effectiveTokens( 'dark', $s ) ) . "color-scheme:dark}}\n";
+			if ( self::scheme( $slug ) === 'light' && self::displayPalette( 'dark' ) && ( self::all()[ $slug ]['contrast'] ?? 'normal' ) !== 'high' ) {
+				$out .= '@media (prefers-color-scheme: dark){:root:not([data-sp-display]){' . self::declarations( self::displayTokens( 'dark', $s ) ) . "color-scheme:dark}}\n";
 			}
 		}
 
 		return $out;
+	}
+
+	/**
+	 * A visitor display palette ("dark" or "contrast") from subjects/themes/base/display.json:
+	 * array( 'scheme' => 'dark'|'light', 'tokens' => array ), or null. Tokens are validated like a theme's.
+	 */
+	public static function displayPalette( string $mode ): ?array {
+		static $cache = array();
+		if ( ! array_key_exists( $mode, $cache ) ) {
+			$cache[ $mode ] = null;
+			$j = json_decode( (string) @file_get_contents( self::path( self::FALLBACK ) . '/display.json' ), true );
+			$p = is_array( $j ) ? ( $j[ $mode ] ?? null ) : null;
+			if ( is_array( $p ) && is_array( $p['tokens'] ?? null ) ) {
+				$t = array();
+				foreach ( $p['tokens'] as $k => $v ) {
+					if ( is_string( $k ) && is_string( $v ) && self::validToken( $k, $v ) ) {
+						$t[ $k ] = $v;
+					}
+				}
+				$cache[ $mode ] = array( 'scheme' => ( $p['scheme'] ?? 'light' ) === 'dark' ? 'dark' : 'light', 'tokens' => $t );
+			}
+		}
+
+		return $cache[ $mode ];
+	}
+
+	/** Tokens for a visitor display mode: base, then the palette; administrator fonts (and, in dark mode, text size) still apply. */
+	public static function displayTokens( string $mode, ?array $settings = null ): array {
+		$s = $settings ?? Settings::all();
+		$p = self::displayPalette( $mode );
+		$t = array_merge( self::tokens( self::FALLBACK ), $p['tokens'] ?? array() );
+		if ( $mode === 'dark' ) {
+			foreach ( array( 'theme.font_body' => '--sp-font-body', 'theme.font_heading' => '--sp-font-heading' ) as $k => $tok ) {
+				if ( ! empty( $s[ $k ] ) && isset( Settings::FONTS[ $s[ $k ] ] ) ) {
+					$t[ $tok ] = Settings::FONTS[ $s[ $k ] ][1];
+				}
+			}
+			if ( ! empty( $s['theme.base_size'] ) ) {
+				$t['--sp-font-size-base'] = ( (int) $s['theme.base_size'] ) . 'px';
+			}
+		}
+
+		return $t;
 	}
 
 	private static function declarations( array $tokens ): string {

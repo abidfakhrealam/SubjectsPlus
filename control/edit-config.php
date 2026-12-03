@@ -1210,7 +1210,7 @@ include( "includes/footer.php" );
 //javascript for 'not right?' functionality, array ticks functionality, required
 //fields check functionality, and hover tooltip functionality
 ?>
-<style type="text/css">
+<style type="text/css"<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
     textarea {
         resize: none;
     }

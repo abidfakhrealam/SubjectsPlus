@@ -48,7 +48,8 @@
         "home": "index",
         "listing": "index",
         "guide": "toc",
-        "footer": "line"
+        "footer": "line",
+        "collection": "list"
     },
     "stylesheets": [
         "css/theme.css"

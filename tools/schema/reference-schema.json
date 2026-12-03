@@ -398,6 +398,48 @@
                     "default": null,
                     "auto": false,
                     "charset": "utf8mb4"
+                },
+                "cover": {
+                    "type": "varchar(40)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "featured": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "published": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                },
+                "sort": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
                 }
             },
             "primary": [
@@ -436,10 +478,13 @@
                     "charset": null
                 }
             },
+            "indexes": {
+                "key:collection_id,sort": true,
+                "key:subject_id": true
+            },
             "primary": [
                 "collection_subject_id"
-            ],
-            "indexes": []
+            ]
         },
         "department": {
             "columns": {
@@ -984,6 +1029,7 @@
             },
             "indexes": {
                 "key:access_restrictions": true,
+                "key:eres_display": true,
                 "key:format": true
             },
             "primary": [
@@ -1302,11 +1348,19 @@
                     "default": "1",
                     "auto": false,
                     "charset": null
+                },
+                "best_bet": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
                 }
             },
             "indexes": {
                 "key:source_id": true,
                 "key:subject_id": true,
+                "key:subject_id,dbbysub_active": true,
                 "key:title_id": true
             },
             "primary": [
@@ -2110,6 +2164,51 @@
             ],
             "indexes": []
         },
+        "sp_recovery_code": {
+            "columns": {
+                "code_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "code_hash": {
+                    "type": "char(64)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "used_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:staff_id": true
+            },
+            "primary": [
+                "code_id"
+            ]
+        },
         "sp_recycle_item": {
             "columns": {
                 "item_id": {
@@ -2474,6 +2573,27 @@
                     "default": null,
                     "auto": false,
                     "charset": "utf8mb4"
+                },
+                "totp_secret": {
+                    "type": "varchar(255)",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "totp_enabled": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "totp_last_step": {
+                    "type": "bigint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
                 }
             },
             "indexes": {
@@ -2766,6 +2886,8 @@
                 }
             },
             "indexes": {
+                "key:active,type": true,
+                "key:shortform": true,
                 "key:subject,shortform,description,keywords": true
             },
             "primary": [

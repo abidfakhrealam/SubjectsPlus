@@ -1,4 +1,4 @@
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 	.panel-list-item {
 		cursor: move;
 	}

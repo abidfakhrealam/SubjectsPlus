@@ -91,6 +91,29 @@ class SystemHealth {
 		$c[]   = array( 'Themes', 'Active theme', 'info', $theme . ' (' . rtrim( \SubjectsPlus\Core\ThemeManager::urlPath( $theme ), '/' ) . ')', '' );
 		$c[]   = array( 'Themes', 'Themes in the old assets/themes/ folder', $old ? 'warn' : 'ok', $old ? implode( ', ', $old ) : 'none',
 			$old ? 'They still work. Move them: php tools/theme-pages.php move-old' : '' );
+		// 4.8.5 kept five built-in themes; folders of the retired ones may be left over, and a theme of your own may extend one
+		$retired = array();
+		foreach ( \SubjectsPlus\Core\ThemeManager::RETIRED as $r ) {
+			if ( is_file( $root . '/subjects/themes/' . $r . '/theme.json' ) ) {
+				$retired[] = $r;
+			}
+		}
+		$c[] = array( 'Themes', 'Folders of themes removed in 4.8.5', $retired ? 'warn' : 'ok', $retired ? implode( ', ', $retired ) : 'none',
+			$retired ? 'Not used any more. Delete them: php tools/theme-pages.php retired (it keeps any you changed)' : '' );
+		$orphans = array();
+		foreach ( \SubjectsPlus\Core\ThemeManager::all() as $slug => $m ) {
+			if ( in_array( (string) ( $m['extends'] ?? '' ), \SubjectsPlus\Core\ThemeManager::RETIRED, true ) ) {
+				$orphans[] = $slug . ' → ' . $m['extends'];
+			}
+		}
+		if ( $orphans ) {
+			$c[] = array( 'Themes', 'Themes that extend a removed theme', 'warn', implode( ', ', $orphans ),
+				'They now build on base only. Set "extends" in their theme.json to mosaic, atlas, ledger, commons or base.' );
+		}
+		$saved = (string) \SubjectsPlus\Core\Settings::get( 'theme.active', '' );
+		if ( in_array( $saved, \SubjectsPlus\Core\ThemeManager::RETIRED, true ) ) {
+			$c[] = array( 'Themes', 'Saved theme was removed in 4.8.5', 'warn', $saved . ' → ' . $theme, 'Choose a theme in Admin → Themes.' );
+		}
 		$left  = array();
 		foreach ( glob( $root . '/subjects/themes/*', GLOB_ONLYDIR ) ?: array() as $d ) {
 			if ( glob( $d . '/*.php' ) ) {

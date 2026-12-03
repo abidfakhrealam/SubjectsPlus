@@ -172,6 +172,7 @@ if (isset($_GET["browse"])) {
                 <p><strong>supervisor</strong> means user shows up in list of supervisors
                 <p><strong>view_map</strong> lets user see the map of where everyone lives.  Probably only for muckymucks.  Might not be implemented on your site; check wiki for help.
                 <p><strong>allguides</strong> lets user edit any guides, even if they are not listed as an owner.
+                <p><strong>raw_html</strong> keeps the HTML this user saves exactly as written (scripts, forms) when the site cleans staff HTML (\$sp_sanitize_staff_html in config.php). Give it to as few people as possible.
                 ");
 
     makePluslet(_("On Privilege"), $privs_blurb, "no_overflow");

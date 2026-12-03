@@ -44,7 +44,10 @@ async function audit(page, url) {
   const themes = fs.readdirSync(path.join(ROOT, 'subjects/themes')).filter(t => t !== 'base' && fs.existsSync(path.join(ROOT, 'subjects/themes', t, 'theme.json'))).sort();
   const saved = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
   const guide = sql('SELECT shortform FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+  let coll = '';
+  try { coll = sql('SELECT shortform FROM collection WHERE published = 1 ORDER BY sort LIMIT 1'); } catch (e) { coll = ''; }
   const pub = ['/subjects/', '/subjects/databases.php', '/subjects/faq.php', '/subjects/staff.php', '/subjects/search.php?searchterm=research',
+    '/subjects/collection.php', ...(coll ? ['/subjects/collection.php?d=' + encodeURIComponent(coll)] : []), '/subjects/video.php', '/subjects/request.php',
     '/subjects/talkback.php', '/subjects/guide.php?subject=' + encodeURIComponent(guide)];
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ bypassCSP: true }); // axe is added as a script the policy would refuse

@@ -81,6 +81,6 @@ print '<div class="pure-g"><div class="pure-u-1 pure-u-lg-2-3">';
 makePluslet( _( "Database Updates" ), $body, "no_overflow" );
 print '</div></div>';
 ?>
-<style>.sp-dbu-error{background:#fdecea;border-left:4px solid #c62828;padding:8px 12px}.sp-dbu-log{background:#f6f6f6;padding:8px;white-space:pre-wrap;font-size:.85em}</style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>.sp-dbu-error{background:#fdecea;border-left:4px solid #c62828;padding:8px 12px}.sp-dbu-log{background:#f6f6f6;padding:8px;white-space:pre-wrap;font-size:.85em}</style>
 <?php
 include( "../includes/footer.php" );

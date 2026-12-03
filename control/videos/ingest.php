@@ -132,7 +132,7 @@ include("../includes/footer.php");
 
   });
 </script>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 
   a.button {
     color: #6e6e6e;

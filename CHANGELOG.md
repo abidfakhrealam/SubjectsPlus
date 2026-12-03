@@ -1,5 +1,73 @@
 # Changelog
 
+## 4.8.5 — 2026-12-03
+
+Five themes, rebuilt Guide Collections, every public page on the theme layouts, and security, speed and testing
+work. **Three database updates** (`tools/migrate.php`, or Admin → Database Updates): `2027_01_05_retired_themes`,
+`2027_01_06_collections` and `2027_01_07_indexes`. None deletes data. See UPGRADE.md (section 3, items 14–18 of
+section 4).
+
+### Themes
+- **Five built-in themes**: Mosaic (now the default), Atlas, Ledger, Commons and Splux. The twelve older themes
+  (Modern Academic, Minimal Professional, Contemporary Library, Dark Mode, High Contrast, Campus Mega, Health
+  Sciences, Feature Hero, Navigator, Discovery, Directory, Bento) are removed. A site on one of them switches to
+  Mosaic. Folders left by unpacking over an older site are ignored; `php tools/theme-pages.php retired` deletes
+  them and keeps any that hold files of your own. System Health lists leftovers and themes that extend a removed one.
+- Visitors can still choose **dark or high-contrast display** with every theme: the palettes moved into base
+  (`subjects/themes/base/display.json`), with the high-contrast rules (underlined links, thick focus, outlines).
+
+### Guide collections
+- **Themed pages**: the list of collections and each collection follow the theme through a new `collection`
+  layout part (`cards`, `tiles`, `list`, `index`, `facets`): Atlas tiles, Ledger a numbered reading list, Commons
+  cards, Mosaic filters on the side. A collection shows its guides in order with type filters, its librarian, the
+  collections that share a guide and an "Ask a question" box; drafts are not shown.
+- **Homepage**: a Guide collections section (featured collections) in the Atlas, Ledger, Commons and Mosaic
+  layouts; the Collections tab shows guide counts. **Search**: a Collections group in the results.
+- **Admin → Guide Collections** is a plain server-side page: cover image (JPEG/PNG/WebP up to 2 MB, checked from
+  its content), librarian, featured, published/draft, the order of collections and of their guides (arrows, or
+  drag and drop), a warning for guides that are not public.
+
+### Public pages
+- Staff, staff details, FAQs, videos, the e-resource request form, events and "guide unavailable" use one
+  structure (main and side column) that the theme's `listing` layout arranges, like the Databases and search pages.
+- **No jQuery** on the public pages except the guide page and the classic homepage and A–Z list. Suggestions as you
+  type use the new `assets/js/public/sp-suggest.js` (ARIA combobox, keyboard).
+
+### Security
+- **The Content-Security-Policy really applies to staff pages.** `functions.php` looked for `config.php` relative to
+  the page's folder, so on staff pages `$sp_csp`, `$sp_force_https` and `$sp_debug` were not known yet when the
+  policy was sent: staff pages got only the web server's baseline header. Their 40 `<style>` blocks now carry the
+  page nonce; with `strict-styles` they also send the `<style>` rule as Report-Only.
+- **Two-factor sign-in after single sign-on** (OpenID Connect, SAML/Shibboleth) as well. `$sp_2fa_after_sso = FALSE`,
+  or `'trust_mfa' => TRUE` for one provider, trusts the sign-in service's own second factor.
+- **Staff HTML per role**: `$sp_sanitize_staff_html = 'all'` cleans administrators' HTML too; the new `raw_html`
+  permission (Admin → Users) keeps one person's HTML as written.
+- Collection titles and descriptions were printed as HTML; FAQ collection names and video titles were not escaped.
+
+### Fixed
+- Guide collections: every guide thumbnail was checked with an HTTP request to the site itself; the collection search
+  built invalid SQL.
+- FAQs: a search from the search box matched every FAQ (the words were only read from POST), and the box was a form
+  inside a form. Videos: the "All" tag showed nothing and thumbnails were fetched over HTTP. The staff details page
+  showed placeholder text.
+
+### Speed
+- Indexes for guides by status and type, guide addresses, the A–Z list and databases by subject
+  (`2027_01_07_indexes`); collections get indexes too.
+- The Databases page keeps the A–Z records for `$sp_finder_cache_seconds` (60; 0 = off) in `assets/cache/`;
+  saving a record or best bets clears it.
+
+### Testing and release
+- CI **installs the release archive** (`build/package-release.sh`) and runs the browser suite against it, and
+  **upgrades the previous release** (installed and filled by its own suite) and runs the security and screenshot
+  suites on the result.
+- New `tests/security/sp-csp-crawl.cjs`: every staff page linked from the menus (113) under the strict-styles policy;
+  CI fails on any refused script or style.
+- The screenshot test covers collections, staff, FAQs, videos, the request form and TalkBack and fails on JavaScript
+  errors; the accessibility test covers the collection and video pages and the request form; the security suite
+  covers collections, suggestions, two-factor after single sign-on and staff HTML roles.
+- PHPStan knows the settings from `config.php` by name; the baseline shrinks from 1641 to 1341 known problems.
+
 ## 4.8.4 — 2026-12-03
 
 New themes, a Databases page with filters, grouped search results, two-factor sign-in for staff, and security

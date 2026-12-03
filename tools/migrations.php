@@ -506,6 +506,29 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 			),
 		),
+		'2027_01_05_retired_themes' => array(
+			'Themes: sites on a theme removed in 4.8.5 switch to Mosaic',
+			array(
+				"UPDATE `sp_setting` SET `setting_value` = '\"mosaic\"', `updated_at` = NOW() WHERE `setting_key` = 'theme.active' AND `setting_value` IN ('\"modern-academic\"', '\"minimal-professional\"', '\"contemporary-library\"', '\"dark\"', '\"high-contrast\"', '\"campus-mega\"', '\"health-sciences\"', '\"feature-hero\"', '\"navigator\"', '\"discovery\"', '\"directory\"', '\"bento\"')",
+			),
+		),
+		'2027_01_06_collections' => array(
+			'Guide collections: cover image, librarian, featured, published/draft and their own order',
+			array(
+				"ALTER TABLE `collection` ADD COLUMN `cover` VARCHAR(40) NOT NULL DEFAULT '', ADD COLUMN `featured` TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN `published` TINYINT(1) NOT NULL DEFAULT 1, ADD COLUMN `sort` INT NOT NULL DEFAULT 0, ADD COLUMN `staff_id` INT NULL DEFAULT NULL, ADD COLUMN `updated_at` DATETIME NULL DEFAULT NULL",
+				"SET @sp_n := 0",
+				"UPDATE `collection` SET `sort` = (@sp_n := @sp_n + 1) ORDER BY `title`",
+				"ALTER TABLE `collection_subject` ADD KEY `idx_cs_collection` (`collection_id`, `sort`), ADD KEY `idx_cs_subject` (`subject_id`)",
+			),
+		),
+		'2027_01_07_indexes' => array(
+			'Indexes for the public pages: guides by status and type, guide addresses, the A–Z list, databases by subject',
+			array(
+				"ALTER TABLE `subject` ADD KEY `idx_subject_active_type` (`active`, `type`), ADD KEY `idx_subject_shortform` (`shortform`)",
+				"ALTER TABLE `location` ADD KEY `idx_location_eres_display` (`eres_display`)",
+				"ALTER TABLE `rank` ADD KEY `idx_rank_subject_active` (`subject_id`, `dbbysub_active`)",
+			),
+		),
 	);
 	return $migrations;
 }

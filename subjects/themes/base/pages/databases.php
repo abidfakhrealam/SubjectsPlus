@@ -12,9 +12,6 @@ use SubjectsPlus\Control\Querier;
 use SubjectsPlus\Control\CompleteMe;
 use SubjectsPlus\Control\DbHandler;    
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 // 4.8.4: databases with filters (pages/includes/databases-finder.php), unless the site chose the classic
 // list or the address asks for it (?letter=…, ?subject_id=…, a search posted by the classic box)

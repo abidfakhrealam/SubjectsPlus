@@ -17,7 +17,7 @@ $sp_n   = fn( $n ) => number_format( (int) $n );
 
 $page_title  = sp__( 'Databases A–Z' );
 $description = sp__( 'Databases for articles, data, images and more, with filters by subject, type and access.' );
-$use_jquery  = $use_jquery ?? array( 'ui' );
+// 4.8.5: no jQuery (sp-finder.js is plain JavaScript)
 $sp_active   = count( $sp_f['subject'] ) + count( $sp_f['type'] ) + count( $sp_f['access'] ) + count( $sp_f['feature'] )
 	+ ( $sp_f['vendor'] !== '' ? 1 : 0 ) + ( $sp_f['az'] !== '' ? 1 : 0 ) + ( $sp_f['trial'] ? 1 : 0 );
 

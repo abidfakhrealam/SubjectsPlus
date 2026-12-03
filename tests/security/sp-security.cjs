@@ -122,8 +122,9 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     sql("DELETE FROM pluslet WHERE title = 'Security test feed' AND type = 'Feed'");
     ok('feed proxy: configured feed and staff preview allowed', known.status() !== 403 && staffFeed.status() !== 403, `configured ${known.status()}, staff ${staffFeed.status()}`);
     let limited = 0;
-    for (let i = 0; i < 32; i++) if ((await feed(anon, 'https://feeds.example.org/r' + i)).status() === 429) limited++;
-    ok('feed proxy rate limit', limited > 0, `${limited} of 32 rapid requests answered 429`);
+    // 64: the limit (30 a minute) counts in fixed minutes, so requests that straddle a minute boundary split in two
+    for (let i = 0; i < 64; i++) if ((await feed(anon, 'https://feeds.example.org/r' + i)).status() === 429) limited++;
+    ok('feed proxy rate limit', limited > 0, `${limited} of 64 rapid requests answered 429`);
     for (const p of ['/assets/cache/recordlist.xml', '/assets/cache/htmlpurifier/', '/control/includes/config.php.security-test', '/tests/security/helper.php',
       '/subjects/themes/base/pages/faq.php', '/subjects/themes/splux/pages/includes/splux-site-header.php', '/subjects/themes/base/pages.lock.json']) {
       const r = await anon.request.get(B + p, { maxRedirects: 0 });
@@ -148,7 +149,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     }
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
-    ok(`all ${themes.length} themes render the public pages`, themes.length >= 13 && themes.includes('splux') && bad.length === 0, bad.slice(0, 4).join('; '));
+    ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
 
     // OAI-PMH: published guides only, no PHP errors
     const pub = sql("SELECT subject_id, subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1").split('\t');
@@ -173,9 +174,11 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('usage recording can be switched off', offAdded === 0, `${offAdded} rows added with $stats_record_usage = FALSE: ` + sql("SELECT page_title FROM stats ORDER BY stats_id DESC LIMIT 3").replace(/\n/g, ', '));
     config({ stats_record_usage: true });
     before = +sql('SELECT COUNT(*) FROM stats');
-    for (let i = 0; i < 130; i++) await anon.request.get(`${B}/subjects/track.php?page_title=sec${i}&event_type=view`, { headers: UA });
+    // 260: the limit (120 a minute) counts in fixed minutes, so hits that straddle a minute boundary split in two;
+    // over at most two minutes, at most 240 can be recorded
+    for (let i = 0; i < 260; i++) await anon.request.get(`${B}/subjects/track.php?page_title=sec${i}&event_type=view`, { headers: UA });
     const added = +sql('SELECT COUNT(*) FROM stats') - before;
-    ok('usage beacon rate limit', added > 0 && added <= 120, `${added} of 130 rapid hits recorded`);
+    ok('usage beacon rate limit', added > 0 && added <= 240, `${added} of 260 rapid hits recorded`);
     sql("DELETE FROM stats WHERE page_title LIKE 'sec%'");
 
     // removed and guarded entry points
@@ -220,7 +223,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('CSP strict-styles: style-src has a nonce, style attributes stay allowed', /style-src 'self' 'nonce-[^']+'/.test(st) && /style-src-attr 'unsafe-inline'/.test(st) && !/style-src [^;]*unsafe-inline/.test(st), (st.match(/style-src[^;]*;[^;]*/) || [''])[0].slice(0, 120));
     const savedT = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
     const csp2 = [];
-    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'splux', 'modern-academic']) {
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'splux']) {
       sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
       for (const u of ['/subjects/', '/subjects/databases.php', '/subjects/guide.php?subject=' + encodeURIComponent(guide), '/subjects/search.php?searchterm=research', '/subjects/faq.php']) {
         const pg = await anon.newPage(); const v = []; pg.on('console', m => { if (/Content.Security.Policy/i.test(m.text())) v.push(m.text().slice(0, 140)); });
@@ -229,6 +232,18 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
       }
     }
     sql(`UPDATE sp_setting SET setting_value = '${savedT.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
+    // staff pages (4.8.5): <style> blocks carry the nonce; the Report-Only style rule lists any that would be refused
+    {
+      const sa = await signIn(browser, ADMIN); const rep = [];
+      for (const u of ['/control/', '/control/admin/user.php', '/control/admin/guide_collections.php', '/control/admin/health.php', '/control/admin/audit_log.php',
+        '/control/admin/database_updates.php', '/control/records/', '/control/records/import_export.php', '/control/two-factor.php', '/control/admin/access.php']) {
+        const pg = await sa.newPage(); pg.on('console', m => { if (/Report Only/i.test(m.text()) && /style/i.test(m.text())) rep.push(u + ': ' + m.text().slice(0, 120)); });
+        await pg.goto(B + u, { waitUntil: 'networkidle' }).catch(() => {}); await pg.close();
+      }
+      const hdr = (await sa.request.get(B + '/control/')).headers()['content-security-policy-report-only'] || '';
+      ok('CSP strict-styles: staff pages report-only for <style>, none refused on 10 pages', /style-src 'self' 'nonce-/.test(hdr) && rep.length === 0, rep.slice(0, 2).join(' | ') || 'no reports');
+      await sa.close();
+    }
     config({ sp_csp: 'strict' });
     ok('CSP strict-styles: no violations on public pages of six themes', csp2.length === 0, csp2.slice(0, 2).join(' | '));
 
@@ -237,6 +252,67 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     const asStaff = helper(['sanitize', '0'], dirty), asAdmin = helper(['sanitize', '1'], dirty);
     ok('staff HTML: scripts, handlers and unknown iframes removed for non-admins', !/script|onclick|javascript:|evil\.example/.test(asStaff) && /youtube\.com\/embed/.test(asStaff) && /<table>/.test(asStaff), asStaff.slice(0, 100));
     ok('staff HTML: administrators keep their HTML', asAdmin === dirty);
+    const adminAll = helper(['sanitize', '1', 'all'], dirty), rawAll = helper(['sanitize', '1', 'all', '1'], dirty), rawStaff = helper(['sanitize', '0', 'true', '1'], dirty);
+    ok("staff HTML 'all': administrators cleaned too, the raw_html permission keeps HTML", !/script|onclick/.test(adminAll) && rawAll === dirty && rawStaff === dirty, adminAll.slice(0, 60));
+
+    // two-factor sign-in after single sign-on (4.8.5)
+    {
+      const em = 'e2e.staff@library.edu';
+      const before = sql(`SELECT totp_enabled FROM staff WHERE email = '${em}'`);
+      sql(`UPDATE staff SET totp_enabled = 1 WHERE email = '${em}'`);
+      const withCode = helper(['sso', em]), trusted = helper(['sso', em, '1']);
+      sql(`UPDATE staff SET totp_enabled = 0 WHERE email = '${em}'`);
+      const without = helper(['sso', em]);
+      sql(`UPDATE staff SET totp_enabled = ${+before || 0} WHERE email = '${em}'`);
+      ok('two-factor: asked after single sign-on too (unless the provider is trusted)', withCode === 'pending' && trusted === 'signed-in' && without === 'signed-in', `${withCode} / trusted ${trusted} / off ${without}`);
+    }
+
+    // suggestions as you type without jQuery (4.8.5): ARIA combobox, keyboard, opens the guide
+    {
+      const gname = sql('SELECT subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+      const sp = await anon.newPage(); const errs = []; sp.on('pageerror', x => errs.push(String(x)));
+      await sp.goto(B + '/subjects/noguide.php', { waitUntil: 'networkidle' });
+      const box = sp.locator('input[data-sp-suggest]').first();
+      await box.fill(gname.slice(0, 4));
+      const opt = sp.locator('[role="listbox"] [role="option"]').first();
+      let shown = false; try { await opt.waitFor({ timeout: 4000 }); shown = true; } catch (x) { shown = false; }
+      const expanded = await box.getAttribute('aria-expanded');
+      if (shown) { await box.press('ArrowDown'); await Promise.all([sp.waitForNavigation({ timeout: 5000 }).catch(() => {}), box.press('Enter')]); }
+      ok('suggestions: listbox appears, keyboard opens the guide, no jQuery', shown && expanded === 'true' && /guide\.php|subject=/.test(sp.url()) && errs.length === 0, `${shown ? 'shown' : 'none'} → ${sp.url().replace(B, '')}${errs[0] ? ' ' + errs[0] : ''}`);
+      await sp.close();
+    }
+
+    // guide collections (4.8.5): drafts hidden, text escaped everywhere, admin changes need the token
+    {
+      const hasColl = sql("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'collection' AND column_name = 'published'") === '1';
+      if (hasColl) {
+        sql("DELETE FROM collection WHERE shortform IN ('sec-pub', 'sec-draft')");
+        sql(`INSERT INTO collection (title, description, shortform, published, featured, sort) VALUES ('Sec <img src=x onerror=alert(1)> pub', 'D <script>alert(2)</script>', 'sec-pub', 1, 1, 90), ('Sec draft', 'x', 'sec-draft', 0, 0, 91)`);
+        const gid = sql('SELECT subject_id FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
+        sql(`INSERT INTO collection_subject (collection_id, subject_id, sort) SELECT collection_id, ${+gid}, 1 FROM collection WHERE shortform = 'sec-pub'`);
+        const pages = ['/subjects/collection.php', '/subjects/collection.php?d=sec-pub', '/subjects/search.php?searchterm=Sec', '/subjects/'];
+        const raw = [];
+        for (const u of pages) { const t = await (await anon.request.get(B + u)).text(); if (/<img src=x onerror|<script>alert\(2\)/.test(t)) raw.push(u); }
+        ok('collections: titles and descriptions are escaped on 4 pages', raw.length === 0, raw.join(', ') || 'escaped');
+        const dr = await anon.request.get(B + '/subjects/collection.php?d=sec-draft');
+        const listed = /sec-draft/.test(await (await anon.request.get(B + '/subjects/collection.php')).text());
+        ok('collections: a draft is not shown to visitors', dr.status() === 404 && !listed, `HTTP ${dr.status()}, listed: ${listed}`);
+        const cid = sql("SELECT collection_id FROM collection WHERE shortform = 'sec-pub'");
+        const adm = await signIn(browser, ADMIN);
+        const noTok = await adm.request.post(B + '/control/admin/guide_collections.php?id=' + cid, { form: { do: 'delete' }, headers: { Origin: B, Referer: B + '/control/' } });
+        const still = sql("SELECT COUNT(*) FROM collection WHERE shortform = 'sec-pub'");
+        ok('collections: admin change without the CSRF token refused', noTok.status() === 403 && still === '1', `HTTP ${noTok.status()}`);
+        const ap = await adm.newPage(); await ap.goto(B + '/control/admin/guide_collections.php?id=' + cid);
+        await ap.setInputFiles('#gc-cover', { name: 'cover.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('<?php echo "x"; ?>') });
+        await ap.click('form[enctype] button[type=submit]');
+        const coverRow = sql("SELECT cover FROM collection WHERE shortform = 'sec-pub'");
+        const left = fs.existsSync(path.join(ROOT, 'assets/images/collections')) ? fs.readdirSync(path.join(ROOT, 'assets/images/collections')).filter(f => !/^\d+\.(jpg|png|webp)$/.test(f)) : [];
+        ok('collections: a cover that is not an image is refused', coverRow === '' && left.length === 0 && /JPEG, PNG or WebP/.test(await ap.textContent('body')), `cover="${coverRow}"`);
+        await adm.close();
+        sql("DELETE cs FROM collection_subject cs JOIN collection c ON c.collection_id = cs.collection_id WHERE c.shortform IN ('sec-pub', 'sec-draft')");
+        sql("DELETE FROM collection WHERE shortform IN ('sec-pub', 'sec-draft')");
+      }
+    }
 
     // utf8mb4
     const cs = helper(['charset']).split('\n');

@@ -1,228 +1,152 @@
 <?php
 if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // theme page: runs only through subjects/<page>.php
 /**
- *   @file index.php
- *   @brief Display the subject guides by collection splash page
- *
- *   @author adarby
- *   @date sept 2015
+ * Guide collections (4.8.5). Without ?d=: every published collection, as cards with a cover, description,
+ * guide count and the first guides. With ?d=<shortform>: one collection, its guides in the librarian's order,
+ * filters by guide type (?type=), its librarian and the collections that share a guide.
+ * The look follows the theme's "collection" layout (cards, tiles, list, index, facets; theme.json).
+ * Works without JavaScript; js/public/sp-collections.js only adds the "filter these collections" box.
  */
-use SubjectsPlus\Control\CompleteMe;
-use SubjectsPlus\Control\Querier;
+use SubjectsPlus\Control\Collections;
+use SubjectsPlus\Core\Html;
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
+$e       = fn( $s ) => Html::e( (string) $s );
+$sp_d    = is_string( $_GET['d'] ?? null ) ? mb_substr( trim( $_GET['d'] ), 0, 120 ) : '';
+$sp_type = is_string( $_GET['type'] ?? null ) ? mb_substr( trim( $_GET['type'] ), 0, 60 ) : '';
+$sp_c    = $sp_d !== '' ? Collections::find( $sp_d, true, $sp_type ) : null;
+$sp_all  = $sp_c ? array() : Collections::all( true );
+$sp_lay  = function_exists( 'sp_layout' ) ? sp_layout( 'collection' ) : 'cards';
+$sp_home = rtrim( (string) $PublicPath, '/' ) . '/';
 
-   
-$use_jquery = array("ui");
-
-$page_title = sp__("Research Guide Collections");
-$description = sp__("The best stuff for your research.  No kidding.");
-$keywords = sp__("research, databases, subjects, search, find");
-$noheadersearch = TRUE;
-
-$db = new Querier;
-$connection = $db->getConnection();
-    
-// let's use our Pretty URLs if mod_rewrite = TRUE or 1
-if ($mod_rewrite == 1) {
-   $guide_path = "";
-} else {
-   $guide_path = "guide.php?subject=";
+if ( $sp_d !== '' && ! $sp_c ) {
+	http_response_code( 404 );
 }
+$page_title  = $sp_c ? $sp_c['title'] : sp__( 'Guide collections' );
+$description = $sp_c ? mb_strimwidth( $sp_c['description'], 0, 160, '…' ) : sp__( 'Sets of research guides put together by librarians for a course, a program or a group of readers.' );
 
+include( theme_file( 'includes/header.php', $subjects_theme ) );
 
-///////////////////////
-// Have they done a search?
-
-$search = "";
-
-if (isset($_POST["search"])) {
-    $search = scrubData($_POST["search"]);
-}
-
-// Get the subjects for jquery autocomplete
-$suggestibles = "";  // init
-
-$q = "select subject, shortform from subject where active = '1' AND type != 'Placeholder' order by subject";
-
-
-$statement = $connection->prepare($q);
-$statement->execute();
-$r = $statement->fetchAll();
-
-//initialize $suggestibles
-$suggestibles = '';
-
-foreach ($r as $myrow) {
-    $item_title = trim($myrow[0][0]);
-
-
-	if(!isset($link))
-	{
-		$link = '';
-	}
-
-    $suggestibles .= "{text:\"" . htmlspecialchars($item_title) . "\", url:\"$link$myrow[1][0]\"}, ";
-
-}
-
-$suggestibles = trim($suggestibles, ', ');
-
-
-// Get our newest guides
-$q2 = "select subject, subject_id, shortform from subject where active = '1' and type != 'Placeholder' order by subject_id DESC limit 0,5";
-
-$statement = $connection->prepare($q2);
-$statement->execute();
-$r2 = $statement->fetchAll();
-
-$newest_guides = "<ul>\n";
-
-foreach ($r2 as $myrow2 ) {
-    $guide_location = $guide_path . $myrow2[2];
-    $newest_guides .= "<li><a href=\"$guide_location\">" . trim($myrow2[0]) . "</a></li>\n";
-}
-
-$newest_guides .= "</ul>\n";
-
-
-// Get our newest databases
-$qnew = "SELECT title, location, access_restrictions FROM title t, location_title lt, location l WHERE t.title_id = lt.title_id AND l.location_id = lt.location_id AND eres_display = 'Y' order by t.title_id DESC limit 0,5";
-
-$statement = $connection->prepare($qnew);
-$statement->execute();
-$rnew = $statement->fetchAll();
-
-$newlist = "<ul>\n";
-    foreach ($rnew as $myrow) {
-    $db_url = "";
-
-    // add proxy string if necessary
-    if ($myrow[2] != 1) {
-        $db_url = ""; // off-campus link now built by sp_access_url()
-    }
-
-    $newlist .= "<li><a href=\"" . htmlspecialchars( sp_access_url( $myrow[1], $myrow[2] ) ) . "\">$myrow[0]</a></li>\n";
-}
-$newlist .= "</ul>\n";
-
-$searchbox = '
-<div class="autoC" id="autoC" style="margin: 1em 2em 2em 0;">
-    <form id="sp_admin_search" class="pure-form" method="post" action="search.php">
-        <span class="titlebar_text">' .  sp__("Search Research Guides") . '</span>
-        <input type="text" placeholder="Search" autocomplete="off" name="searchterm" size="" id="sp_search" class="ui-autocomplete-input autoC"><span role="status" aria-live="polite" class="ui-helper-hidden-accessible"></span>
-        <input type="submit" alt="Search" name="submitsearch" id="topsearch_button" class="pure-button pure-button-topsearch" value="Go">
-    </form>
-</div>
-';
-
-// Add header now 
-
-include(theme_file("includes/header.php", $subjects_theme));
-
-// put together our main result display
-
-    $guide_results = "";
-
-if (isset($_GET["d"])) {
-
-    $guide_results = listGuideCollections($_GET["d"]);
-  
-} else {
-  // Default collection listing
-  $intro = "<p></p>";
-  //$guide_list = listGuides($search, $view_type);
-  $guide_results = listCollections($search);
-}
-
-$layout = makePluslet("", $guide_results, "","",FALSE);
-
-// End CHC hack
-
-
-////////////////////////////
-// Now we are finally read to display the page
-////////////////////////////
-
+/** A cover image or a letter, for a collection or a guide. */
+$sp_mark = function ( string $img, string $title, string $class ) use ( $e ): string {
+	return $img !== '' ? '<img class="' . $class . '" src="' . $e( $img ) . '" alt="" loading="lazy">'
+		: '<span class="' . $class . ' ' . $class . '--letter" aria-hidden="true">' . $e( mb_strtoupper( mb_substr( $title, 0, 1 ) ) ) . '</span>';
+};
+$sp_count = fn( int $n ) => sprintf( $n === 1 ? sp__( '%d guide' ) : sp__( '%d guides' ), $n );
 ?>
-<br />
-<div class="pure-g" id="guidesplash">
-<div class="pure-u-1 pure-u-md-2-3" id="listguides">
-<?php print $layout; ?>
+<div class="sp-coll sp-coll--<?php echo $e( $sp_lay ); ?>">
+<nav class="sp-crumbs" aria-label="<?php echo $e( sp__( 'You are here' ) ); ?>"><ol>
+	<li><a href="<?php echo $e( $sp_home ); ?>"><?php echo $e( sp__( 'Home' ) ); ?></a></li>
+	<?php if ( $sp_c ) : ?>
+	<li><a href="collection.php"><?php echo $e( sp__( 'Guide collections' ) ); ?></a></li>
+	<li><span aria-current="page"><?php echo $e( $sp_c['title'] ); ?></span></li>
+	<?php else : ?>
+	<li><span aria-current="page"><?php echo $e( sp__( 'Guide collections' ) ); ?></span></li>
+	<?php endif; ?>
+</ol></nav>
 
-    </div>
+<?php if ( $sp_d !== '' && ! $sp_c ) : ?>
+	<p class="sp-empty"><?php echo $e( sp__( 'There is no collection at this address. It may have been renamed or taken down.' ) ); ?></p>
+	<p><a class="sp-button" href="collection.php"><?php echo $e( sp__( 'See all collections' ) ); ?></a></p>
 
-    <div class="pure-u-1 pure-u-md-1-3">
+<?php elseif ( $sp_c ) : // ------------------------------------------------ one collection ?>
+	<header class="sp-coll__head">
+		<?php echo $sp_c['cover_url'] !== '' ? $sp_mark( $sp_c['cover_url'], $sp_c['title'], 'sp-coll__cover' ) : ''; ?>
+		<div class="sp-coll__intro">
+			<?php if ( $sp_c['description'] !== '' ) : ?><p class="sp-coll__desc"><?php echo nl2br( $e( $sp_c['description'] ) ); ?></p><?php endif; ?>
+			<p class="sp-meta"><?php echo $e( $sp_count( array_sum( $sp_c['types'] ) ) ); ?>
+				<?php if ( $sp_c['librarian'] ) : ?> · <?php echo $e( sp__( 'Put together by' ) ); ?> <a href="<?php echo $e( $sp_c['librarian']['url'] ); ?>"><?php echo $e( $sp_c['librarian']['name'] ); ?></a><?php endif; ?></p>
+		</div>
+	</header>
+	<div class="sp-coll__body">
+		<div class="sp-coll__main">
+			<?php if ( count( $sp_c['types'] ) > 1 && $sp_lay !== 'facets' ) : ?>
+			<nav class="sp-coll__types" aria-label="<?php echo $e( sp__( 'Guide types' ) ); ?>"><ul>
+				<li><a href="<?php echo $e( Collections::url( $sp_c['shortform'] ) ); ?>"<?php echo $sp_type === '' ? ' aria-current="page"' : ''; ?>><?php echo $e( sp__( 'All' ) ); ?> <span class="sp-count"><?php echo (int) array_sum( $sp_c['types'] ); ?></span></a></li>
+				<?php foreach ( $sp_c['types'] as $t => $n ) : ?>
+				<li><a href="<?php echo $e( Collections::url( $sp_c['shortform'] ) . '&type=' . rawurlencode( $t ) ); ?>"<?php echo $sp_type === $t ? ' aria-current="page"' : ''; ?>><?php echo $e( sp_lt( $t ) ); ?> <span class="sp-count"><?php echo (int) $n; ?></span></a></li>
+				<?php endforeach; ?>
+			</ul></nav>
+			<?php endif; ?>
+			<?php if ( ! $sp_c['guides'] ) : ?>
+				<p class="sp-empty"><?php echo $e( sp__( 'No guides here yet.' ) ); ?></p>
+			<?php else : ?>
+			<ol class="sp-coll-guides">
+				<?php foreach ( $sp_c['guides'] as $g ) : ?>
+				<li class="sp-coll-guide">
+					<?php echo $sp_mark( $g['thumb'], $g['title'], 'sp-coll-guide__img' ); ?>
+					<div class="sp-coll-guide__text">
+						<h2 class="sp-coll-guide__title"><a href="<?php echo $e( $g['url'] ); ?>"><?php echo $e( $g['title'] ); ?></a></h2>
+						<?php if ( $g['description'] !== '' ) : ?><p><?php echo $e( mb_strimwidth( $g['description'], 0, 220, '…' ) ); ?></p><?php endif; ?>
+						<p class="sp-meta"><span class="sp-tag"><?php echo $e( sp_lt( $g['type'] ) ); ?></span>
+							<?php if ( $g['updated'] !== '' && strtotime( $g['updated'] ) ) : ?> <?php echo $e( sprintf( sp__( 'Updated %s' ), date( 'j M Y', (int) strtotime( $g['updated'] ) ) ) ); ?><?php endif; ?></p>
+					</div>
+				</li>
+				<?php endforeach; ?>
+			</ol>
+			<?php endif; ?>
+		</div>
+		<aside class="sp-coll__aside" aria-label="<?php echo $e( sp__( 'More' ) ); ?>">
+			<?php if ( $sp_lay === 'facets' && count( $sp_c['types'] ) > 1 ) : ?>
+			<section class="sp-card"><div class="sp-card__title"><h2><?php echo $e( sp__( 'Guide type' ) ); ?></h2></div><div class="sp-card__body">
+				<ul class="sp-link-list">
+					<li><a href="<?php echo $e( Collections::url( $sp_c['shortform'] ) ); ?>"<?php echo $sp_type === '' ? ' aria-current="page"' : ''; ?>><?php echo $e( sp__( 'All' ) ); ?></a> <span class="sp-count"><?php echo (int) array_sum( $sp_c['types'] ); ?></span></li>
+					<?php foreach ( $sp_c['types'] as $t => $n ) : ?>
+					<li><a href="<?php echo $e( Collections::url( $sp_c['shortform'] ) . '&type=' . rawurlencode( $t ) ); ?>"<?php echo $sp_type === $t ? ' aria-current="page"' : ''; ?>><?php echo $e( sp_lt( $t ) ); ?></a> <span class="sp-count"><?php echo (int) $n; ?></span></li>
+					<?php endforeach; ?>
+				</ul>
+			</div></section>
+			<?php endif; ?>
+			<?php if ( $sp_c['related'] ) : ?>
+			<section class="sp-card"><div class="sp-card__title"><h2><?php echo $e( sp__( 'Also in' ) ); ?></h2></div><div class="sp-card__body">
+				<ul class="sp-link-list"><?php foreach ( $sp_c['related'] as $r ) : ?><li><a href="<?php echo $e( $r['url'] ); ?>"><?php echo $e( $r['title'] ); ?></a></li><?php endforeach; ?></ul>
+			</div></section>
+			<?php endif; ?>
+			<section class="sp-card sp-coll__ask"><div class="sp-card__title"><h2><?php echo $e( sp__( 'Need help?' ) ); ?></h2></div><div class="sp-card__body">
+				<p><?php echo $e( sp__( 'Ask a librarian about these guides or your research.' ) ); ?></p>
+				<p><a class="sp-button" href="talkback.php"><?php echo $e( sp__( 'Ask a question' ) ); ?></a></p>
+			</div></section>
+		</aside>
+	</div>
 
-      <!-- start pluslet -->
-      <div class="pluslet">
-        <div class="titlebar">
-          <div class="titlebar_text"><?php print sp__("Search Guides"); ?></div>
-        </div>
-        <div class="pluslet_body">
-              <?php
-              $input_box = new CompleteMe("quick_search", "search.php", $proxyURL, sp__( "Quick Search" ), "guides", 30);
-              $input_box->displayBox();
-              ?>
-        </div>
-      </div>
-      <!-- end pluslet -->
-        <div class="pluslet">
-            <div class="titlebar">
-                <div class="titlebar_text"><?php print sp__("Newest Guides"); ?></div>
-            </div>
-            <div class="pluslet_body"> <?php print $newest_guides; ?> </div>
-        </div>
-        <!-- start pluslet -->
-        <div class="pluslet">
-            <div class="titlebar">
-                <div class="titlebar_text"><?php print sp__("Newest Databases"); ?></div>
-            </div>
-            <div class="pluslet_body"> <?php print $newlist; ?> </div>
-        </div>
-        <!-- end pluslet -->
-        <br />
-
-    </div>
+<?php else : // ------------------------------------------------ every collection ?>
+	<p class="sp-coll__lead"><?php echo $e( sp__( 'Sets of research guides put together by librarians for a course, a program or a group of readers.' ) ); ?></p>
+	<?php if ( ! $sp_all ) : ?>
+		<p class="sp-empty"><?php echo $e( sp__( 'No collections yet.' ) ); ?></p>
+	<?php else : ?>
+	<?php if ( count( $sp_all ) > 4 ) : ?>
+	<div class="sp-coll__filter" data-sp-coll-filter hidden>
+		<label for="sp-coll-q"><?php echo $e( sp__( 'Filter these collections' ) ); ?></label>
+		<input type="search" id="sp-coll-q" autocomplete="off">
+		<p class="sp-coll__shown" role="status" aria-live="polite"></p>
+	</div>
+	<?php endif; ?>
+	<?php if ( $sp_lay === 'index' ) : // a compact index: letter, title, count ?>
+	<ul class="sp-coll-index">
+		<?php foreach ( $sp_all as $c ) : ?>
+		<li data-sp-coll-item><a href="<?php echo $e( $c['url'] ); ?>"><?php echo $e( $c['title'] ); ?></a> <span class="sp-count"><?php echo (int) $c['count']; ?></span>
+			<?php if ( $c['description'] !== '' ) : ?><p><?php echo $e( mb_strimwidth( $c['description'], 0, 140, '…' ) ); ?></p><?php endif; ?></li>
+		<?php endforeach; ?>
+	</ul>
+	<?php else : ?>
+	<ul class="sp-coll-grid">
+		<?php foreach ( $sp_all as $c ) : ?>
+		<li class="sp-coll-card" data-sp-coll-item>
+			<?php echo $sp_mark( $c['cover_url'], $c['title'], 'sp-coll-card__cover' ); ?>
+			<div class="sp-coll-card__text">
+				<h2 class="sp-coll-card__title"><a href="<?php echo $e( $c['url'] ); ?>"><?php echo $e( $c['title'] ); ?></a></h2>
+				<?php if ( $c['description'] !== '' ) : ?><p><?php echo $e( mb_strimwidth( $c['description'], 0, 180, '…' ) ); ?></p><?php endif; ?>
+				<p class="sp-meta"><?php echo $e( $sp_count( $c['count'] ) ); ?><?php echo $c['librarian'] ? ' · ' . $e( $c['librarian']['name'] ) : ''; ?></p>
+				<?php if ( $c['preview'] && $sp_lay !== 'tiles' ) : ?>
+				<ul class="sp-coll-card__preview"><?php foreach ( $c['preview'] as $g ) : ?><li><?php echo $e( $g['title'] ); ?></li><?php endforeach; ?></ul>
+				<?php endif; ?>
+			</div>
+		</li>
+		<?php endforeach; ?>
+	</ul>
+	<?php endif; ?>
+	<?php endif; ?>
+<?php endif; ?>
 </div>
+<script src="<?php echo $e( $AssetPath ); ?>js/public/sp-collections.js<?php echo function_exists( 'sp_asset_v' ) ? $e( sp_asset_v() ) : ''; ?>" defer></script>
 <?php
-///////////////////////////
-// Load footer file
-///////////////////////////
-
-include(theme_file("includes/footer.php", $subjects_theme));
-
-?>
-
-<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript">
-    $(document).ready(function(){
-
-        // add rowstriping
-        stripeR();
-
-
-        $("[id*=show]").on("change", function() {
-
-            var showtype_id = $(this).attr("id").split("-");
-            //alert("u clicked: " + showtype_id[1]);
-            unStripeR();
-            $(".type-" + showtype_id[1]).toggle();
-            stripeR();
-
-
-        });
-
-        function stripeR() {
-            $(".zebra").not(":hidden").filter(":even").addClass("evenrow");
-            $(".zebra").not(":hidden").filter(":odd").addClass("oddrow");
-        }
-
-        function unStripeR () {
-            $(".zebra").removeClass("evenrow");
-            $(".zebra").removeClass("oddrow");
-        }
-
-    });
-</script>
+include( theme_file( 'includes/footer.php', $subjects_theme ) );

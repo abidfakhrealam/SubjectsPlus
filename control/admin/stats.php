@@ -174,7 +174,7 @@ makePluslet( _( "REST API requests" ), $tbl( array( _( "Client" ), _( "Service" 
 print '</div></div></div>';
 print '<p class="smallgrey" style="margin:0 1em 1em">' . _( "Visits by known crawlers are not counted and visitor IP addresses are shortened before they are stored (\$stats_skip_bots, \$stats_anonymise_ip). Monthly Excel reports per database: Records → Import & Export." ) . '</p>';
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .stats-range a.pure-button{margin-bottom:.3em}.stats-cards{display:flex;flex-wrap:wrap;gap:.8em;margin:1em 0}
 .stats-card{flex:1 1 10em;border:1px solid #d6dbe4;border-radius:8px;padding:.7em 1em;background:#f8fafc}
 .stats-n{display:block;font-size:1.8em;font-weight:700;color:#1d3557}.stats-l{color:#444}

@@ -21,8 +21,10 @@ if ( session_status() === PHP_SESSION_NONE && ! headers_sent() ) {
 
 include_once( "autoloader.php" );
 
-if ( file_exists( "config.php" ) ) {
-	include_once( "config.php" );
+// 4.8.5: by full path. file_exists("config.php") is relative to the page's folder, so on staff pages (control/…)
+// config.php was only loaded later by header.php: $sp_csp, $sp_force_https and $sp_debug did not apply there yet.
+if ( file_exists( __DIR__ . '/config.php' ) ) {
+	include_once( __DIR__ . '/config.php' );
 }
 if ( function_exists( 'sp_apply_error_policy' ) ) {
 	sp_apply_error_policy(); // re-apply now that $sp_debug from config.php is known
@@ -52,6 +54,10 @@ sp_send_csp();
 // workflow permission for publishing records; added here so older config.php files get it too
 if ( isset( $all_ptags ) && is_array( $all_ptags ) && ! in_array( 'approver', $all_ptags, true ) ) {
 	$all_ptags[] = 'approver';
+}
+// raw_html (4.8.5): keeps a person's HTML as written when staff HTML is cleaned ($sp_sanitize_staff_html)
+if ( isset( $all_ptags ) && is_array( $all_ptags ) && ! in_array( 'raw_html', $all_ptags, true ) ) {
+	$all_ptags[] = 'raw_html';
 }
 
 
@@ -212,11 +218,37 @@ function sp_external_login( $email, array $provider ) {
 	sp_record_login_attempt( $email, $result === "success" );
 	if ( $result === "success" ) {
 		$_SESSION['sp_auth_provider'] = $provider['id'];
+		// 4.8.5: someone who switched two-factor sign-in on is asked for the code after single sign-on too,
+		// unless config.php trusts the sign-in service's own second factor ($sp_2fa_after_sso = FALSE, or
+		// 'trust_mfa' => TRUE for one provider in $sp_auth_providers). login.php asks for the code.
+		if ( ( $GLOBALS['sp_2fa_after_sso'] ?? true ) && empty( $provider['trust_mfa'] ) ) {
+			sp_2fa_hold();
+		}
 
 		return "success";
 	}
 
 	return sprintf( sp__( "%s does not have an active SubjectsPlus staff account. Ask your SubjectsPlus administrator to add you." ), htmlspecialchars( $email ) );
+}
+
+/**
+ * After a correct password (or single sign-on): when the account has two-factor sign-in on, keep the signed-in
+ * session aside until login.php has checked the code from the app (checkSession() fails meanwhile).
+ * @return bool true when the code is now awaited
+ */
+function sp_2fa_hold(): bool {
+	$sid = (int) ( $_SESSION['staff_id'] ?? 0 );
+	if ( ! $sid || ! \SubjectsPlus\Control\TwoFactor::ready() || ! \SubjectsPlus\Control\TwoFactor::enabled( $sid ) ) {
+		return false;
+	}
+	$hold     = $_SESSION;
+	$_SESSION = array( 'sp_2fa_pending' => $sid, 'sp_2fa_hold' => $hold, 'sp_2fa_since' => time(),
+		'sp_login_csrf' => $hold['sp_login_csrf'] ?? bin2hex( random_bytes( 16 ) ) );
+	if ( isset( $hold['desired_page'] ) ) {
+		$_SESSION['desired_page'] = $hold['desired_page'];
+	}
+
+	return true;
 }
 
 /** Where to go after signing in (only pages inside this SubjectsPlus control area). */
@@ -906,22 +938,38 @@ function sp_purifier() {
 }
 
 /**
- * HTML written by staff (guide boxes, FAQ answers, record descriptions, bios, video notes).
- * With $sp_sanitize_staff_html = TRUE, HTML saved by staff who are not administrators is cleaned
- * with HTMLPurifier: formatting, headings, lists, tables, images, links and YouTube/Vimeo/Kaltura/
- * Panopto/Google iframes stay; scripts, event handlers, forms, objects and javascript: links go.
- * Administrators, and every save when the setting is off (the default), keep the HTML as written.
+ * HTML written by staff (guide boxes, FAQ answers, record descriptions, bios, video notes) is cleaned with
+ * HTMLPurifier when $sp_sanitize_staff_html says so: formatting, headings, lists, tables, images, links and
+ * YouTube/Vimeo/Kaltura/Panopto/Google iframes stay; scripts, event handlers, forms, objects and javascript:
+ * links go.
+ *   FALSE (default)  nobody's HTML is cleaned
+ *   TRUE             everyone's except administrators and people with the "raw_html" permission
+ *   'all' (4.8.5)    everyone's except people with the "raw_html" permission, administrators included
+ * Give "raw_html" (Admin → Users) only to the few people who must paste scripts or forms into guides.
  */
 function sp_sanitize_staff_html( $html ) {
 	$html = (string) $html;
-	if ( empty( $GLOBALS['sp_sanitize_staff_html'] ) || trim( $html ) === '' ) {
-		return $html;
-	}
-	if ( ! empty( $_SESSION['admin'] ) && (int) $_SESSION['admin'] === 1 ) {
+	if ( ! sp_staff_html_is_cleaned() || trim( $html ) === '' ) {
 		return $html;
 	}
 
 	return sp_staff_purifier()->purify( $html );
+}
+
+/** Is the HTML that the signed-in staff member saves cleaned? (see sp_sanitize_staff_html) */
+function sp_staff_html_is_cleaned(): bool {
+	$mode = $GLOBALS['sp_sanitize_staff_html'] ?? false;
+	if ( empty( $mode ) ) {
+		return false;
+	}
+	if ( ! empty( $_SESSION['raw_html'] ) && (int) $_SESSION['raw_html'] === 1 ) {
+		return false;
+	}
+	if ( $mode !== 'all' && ! empty( $_SESSION['admin'] ) && (int) $_SESSION['admin'] === 1 ) {
+		return false;
+	}
+
+	return true;
 }
 
 function sp_staff_purifier() {
@@ -2376,166 +2424,52 @@ function apiGetTopicGuidesList() {
 }
 
 function listCollections( $search = "", $display = "default", $show_children = "false" ) {
-	$db = new Querier();
+	// 4.8.5: built on SubjectsPlus\Control\Collections (published collections in their own order, everything
+	// escaped). $search is no longer used: it built invalid SQL and nothing called it.
+	$e     = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+	$colls = \SubjectsPlus\Control\Collections::all( true, $show_children !== "false" ? 100 : 0 );
+	if ( ! $colls ) {
+		return "";
+	}
+	if ( $display !== "2col" ) {
+		$out = '<ul class="sp-link-list sp-coll-legacy">';
+		foreach ( $colls as $c ) {
+			$out .= '<li><span><a href="' . $e( $c['url'] ) . '">' . $e( $c['title'] ) . '</a>'
+				. ( $c['description'] !== '' ? '<br><span class="sp-meta">' . $e( $c['description'] ) . '</span>' : '' ) . '</span><span class="sp-count">' . (int) $c['count'] . '</span></li>';
+		}
 
-	$whereclause = "";
-	global $guide_path;
-
-	if ( $search != "" ) {
-		$search      = scrubData( $search );
-		$whereclause .= " WHERE subject LIKE '%" . $db->quote( $search ) . "%'";
+		return $out . '</ul>';
+	}
+	// "2col": the Collections tab of the classic homepage
+	$half = (int) ceil( count( $colls ) / 2 );
+	$cols = array( '', '' );
+	foreach ( $colls as $i => $c ) {
+		$kids = '';
+		foreach ( $c['preview'] as $g ) {
+			$kids .= '<li><a href="' . $e( $g['url'] ) . '" class="no-decoration default">' . $e( $g['title'] ) . '</a></li>';
+		}
+		$cols[ $i < $half ? 0 : 1 ] .= '<li title="' . $e( sp__( 'See all guides in this collection' ) ) . '"><i class="fas fa fa-plus-circle" aria-hidden="true"></i> <a href="' . $e( $c['url'] ) . '" class="no-decoration default">' . $e( $c['title'] ) . '</a>'
+			. '<div class="guide_list_bonus"><p class="collection-description">' . $e( $c['description'] ) . '</p>' . ( $kids !== '' ? '<ul class="collection_list">' . $kids . '</ul>' : '' ) . '</div></li>';
 	}
 
-
-	$q        = "SELECT collection_id, title, description, shortform FROM $whereclause collection ORDER BY title";
-	$r        = $db->query( $q );
-	$num_rows = count( $r );
-
-	$switch_row = round( $num_rows / 2 );
-
-	$layout = "";
-
-	//print $q;
-	$row_count = 1;
-	$colour1   = "oddrow";
-	$colour2   = "evenrow";
-
-	if ( $num_rows < 1 ) {
-		return;
-	}
-
-	switch ( $display ) {
-		case "default":
-
-			$list_collections = "<table class=\"item_listing\" width=\"98%\">";
-
-			foreach ( $r as $myrow ) {
-
-				$row_colour = ( $row_count % 2 ) ? $colour1 : $colour2;
-
-				$guide_location = "collection.php?d=" . $myrow[3];
-
-				$list_collections .= "<tr class=\"zebra $row_colour\" style=\"height: 1.5em;\">
-        <td><a href=\"$guide_location\">" . htmlspecialchars_decode( $myrow[1] ) . "</a>
-        <div style=\"font-size: .9em;\">$myrow[2]</div></td></tr>\n";
-
-				$row_count ++;
-			}
-
-			$list_collections .= "</table>";
-			break;
-
-		case "2col":
-
-			// for 2 col
-			$col_1 = "<div class=\"col-sm-6 col-lg-12 col-xl-6\"><ul class=\"guide-listing list-unstyled\">";
-			$col_2 = "<div class=\"col-sm-6 col-lg-12 col-xl-6\"><ul class=\"guide-listing list-unstyled\">";
-
-			foreach ( $r as $myrow ) {
-
-				$icon        = "fa-plus-circle";
-				$title_hover = "See all guides in this collection";
-
-				$guide_location = "collection.php?d=" . $myrow[3];
-				$list_bonus     = "<p class=\"collection-description\">$myrow[2]</p><ul class=\"collection_list\">";
-
-				// Here, we want to show the guides associated with that collection
-				if ( $show_children != "false" ) {
-					// get all kids
-					$q2        = "SELECT s.subject_id, s.subject, s.shortform FROM subject s, collection_subject cs, collection c 
-        WHERE s.subject_id = cs.subject_id AND cs.collection_id = c.collection_id AND c.collection_id = $myrow[0] AND s.active = 1 ORDER BY cs.sort";
-					$r2        = $db->query( $q2 );
-					$num_rows2 = count( $r2 );
-
-					foreach ( $r2 as $mysubguide ) {
-
-						$guide_location2 = $guide_path . $mysubguide[2];
-
-						$list_bonus .= "<li><a href=\"$guide_location2\" class=\"no-decoration default\">$mysubguide[1]</a></li>";
-					}
-
-				}
-
-				$our_item = "<li title=\"{$title_hover}\"><i class=\"fas fa {$icon}\"></i> <a href=\"$guide_location\" class=\"no-decoration default\">" . htmlspecialchars_decode( $myrow[1] ) . "</a>
-      <div class=\"guide_list_bonus\">$list_bonus</ul></div>
-      </li>";
-
-				if ( $row_count <= $switch_row ) {
-					// first col
-					$col_1 .= $our_item;
-
-				} else {
-					// even
-					$col_2 .= $our_item;
-				}
-
-				$row_count ++;
-
-			} // end foreach
-
-			$col_1 .= "</ul></div>";
-			$col_2 .= "</ul></div>";
-
-			$layout           .= "<div class=\"tab-pane guide_list active\" id=\"section-Collection\" role=\"tabpanel\" aria-labelledby=\"show-Collection\"><div class=\"guide-list-expand\">Expand/hide all</div><div class=\"guide_list_header\"><a name=\"section-Collection\"></a><h2>" . sp__( "Guide Collections" ) . "</h2></div><div class=\"row\">" . $col_1 . $col_2 . "</div></div>";
-			$list_collections = $layout;
-
-			break;
-	}
-
-	return $list_collections;
+	return '<div class="tab-pane guide_list active" id="section-Collection" role="tabpanel" aria-labelledby="show-Collection"><div class="row">'
+		. '<div class="col-sm-6 col-lg-12 col-xl-6"><ul class="guide-listing list-unstyled">' . $cols[0] . '</ul></div>'
+		. '<div class="col-sm-6 col-lg-12 col-xl-6"><ul class="guide-listing list-unstyled">' . $cols[1] . '</ul></div></div></div>';
 }
 
+/** The guides of one collection as a list (4.8.5: escaped; thumbnails are checked on disk, not fetched over HTTP). */
 function listGuideCollections( $collection_shortform ) {
-
-	global $guide_path;
-	global $AssetPath;
-	global $collection_thumbnail_default;
-
-	$db = new Querier();
-
-	$collection_shortform = scrubData( $collection_shortform, "text" );
-
-	$qCollection = "SELECT c.collection_id, c.title, c.description, s.subject, s.shortform, s.redirect_url, s.description, s.keywords, s.type, s.last_modified 
-FROM collection c, collection_subject cs, subject s
-WHERE c.collection_id = cs.collection_id
-AND cs.subject_id = s.subject_id
-AND c.shortform = " . $db->quote( html_entity_decode( (string) $collection_shortform, ENT_QUOTES, 'UTF-8' ) ) . " 
-AND s.active = '1'
-ORDER BY cs.sort";
-
-	$rCollection = $db->query( $qCollection );
-
-// prepare striping
-	$colour1 = "oddrow";
-	$colour2 = "evenrow";
-
-	$list_guides = "<table class=\"item_listing\" width=\"98%\">";
-
-	foreach ( $rCollection as $key => $value ) {
-
-		$row_colour = ( $key % 2 ) ? $colour1 : $colour2;
-
-		$guide_location = $guide_path . $value[4];
-		$thumbnail      = $AssetPath . "images/guide_thumbs/$value[4].jpg";
-		$thumbnail_default = $collection_thumbnail_default;
-
-		//check if appropriate image exists; otherwise use the default one
-		if ( ! @getimagesize( $thumbnail ) ) {
-			$thumbnail = $thumbnail_default;
-		}
-
-		// Stick in the title if it's the first row
-		if ( $key == 0 ) {
-			$list_guides .= "<span id=\"collection_parent_title\">$value[1]</span>";
-		}
-
-		$list_guides .= "<tr class=\"zebra $row_colour\">
-    <td><div class=\"d-flex flex-row flex-nowrap mb-3\"><div class=\"collection-image\"><img class=\"staff_photo\" title=\"" . $value[3] . "\" alt=\"" . $value[3] . "\" src=\"$thumbnail\" /></div><div><h4><a href=\"$guide_location\" class=\"default\">" . htmlspecialchars_decode( $value[3] ) . "</a></h4>{$value[6]}</div></div></td></tr>";
+	$e = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+	$c = \SubjectsPlus\Control\Collections::find( (string) $collection_shortform );
+	if ( ! $c ) {
+		return '';
+	}
+	$out = '<h2 id="collection_parent_title">' . $e( $c['title'] ) . '</h2><ul class="sp-link-list">';
+	foreach ( $c['guides'] as $g ) {
+		$out .= '<li><span><a href="' . $e( $g['url'] ) . '">' . $e( $g['title'] ) . '</a>' . ( $g['description'] !== '' ? '<br><span class="sp-meta">' . $e( mb_strimwidth( $g['description'], 0, 200, '…' ) ) . '</span>' : '' ) . '</span></li>';
 	}
 
-	$list_guides .= "</table>";
-
-	return $list_guides;
+	return $out . '</ul>';
 }
 
 

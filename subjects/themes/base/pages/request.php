@@ -10,16 +10,13 @@ use SubjectsPlus\Control\RecordSettings;
 use SubjectsPlus\Control\Workflow;
 use SubjectsPlus\Control\Querier;
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 if ( session_status() !== PHP_SESSION_ACTIVE ) {
 	session_start();
 }
 
 $page_title  = sp__( "Suggest an e-resource" );
-$use_jquery  = array( "colorbox" ); // the shared footer script needs jQuery + colorbox ("$ is not defined" before)
+// 4.8.5: no jQuery needed any more; was: before)
 $description = sp__( "Suggest a database, e-journal or e-book collection for the library to consider." );
 $h           = function ( $s ) {
 	return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
@@ -87,11 +84,10 @@ $_SESSION['sp_req_started'] = time();
 
 include( theme_file( "includes/header.php", $subjects_theme ) );
 ?>
-<div class="pure-g">
-	<div class="pure-u-1 pure-u-md-2-3">
-		<div class="pluslet">
-			<div class="titlebar"><div class="titlebar_text"><?php echo $h( $page_title ); ?></div></div>
-			<div class="pluslet_body">
+<div class="sp-listing">
+	<div class="sp-listing__main">
+		<section class="sp-card">
+			<div class="sp-card__body">
 <?php if ( ! $enabled ) : ?>
 				<p><?php echo sp__( "This form is not available yet." ); ?></p>
 <?php elseif ( $done ) : ?>
@@ -101,11 +97,11 @@ include( theme_file( "includes/header.php", $subjects_theme ) );
 <?php else : ?>
 				<p><?php echo sp__( "Tell us about a database, e-journal package or e-book collection you would like the library to subscribe to." ); ?></p>
 	<?php if ( $errors ) : ?>
-				<div class="feedback" role="alert" style="background:#fdecea"><ul><li><?php echo implode( '</li><li>', array_map( $h, $errors ) ); ?></li></ul></div>
+				<div class="sp-alert sp-alert--danger" role="alert"><ul><li><?php echo implode( '</li><li>', array_map( $h, $errors ) ); ?></li></ul></div>
 	<?php endif; ?>
 				<form method="post" action="request.php" class="pure-form pure-form-stacked sp-request-form">
 					<input type="hidden" name="csrf" value="<?php echo $h( $_SESSION['sp_req_csrf'] ); ?>">
-					<div style="position:absolute;left:-10000px" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+					<div class="sp-visually-hidden" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 					<fieldset>
 						<legend><?php echo sp__( "The resource" ); ?></legend>
 						<label for="r_title"><?php echo sp__( "Name of the resource" ); ?> *</label>
@@ -129,8 +125,11 @@ include( theme_file( "includes/header.php", $subjects_theme ) );
 				</form>
 <?php endif; ?>
 			</div>
-		</div>
+		</section>
 	</div>
+	<aside class="sp-listing__aside" aria-label="<?php echo $h( sp__( 'About suggestions' ) ); ?>">
+		<?php echo sp_card( sp__( 'What happens next' ), '<p>' . $h( sp__( 'A librarian reviews every suggestion, checks the price and the licence, and may write to you with questions.' ) ) . '</p><p><a href="databases.php">' . $h( sp__( 'See the databases the library has' ) ) . '</a></p>' ); ?>
+	</aside>
 </div>
 <?php
 include( theme_file( "includes/footer.php", $subjects_theme ) );

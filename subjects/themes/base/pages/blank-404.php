@@ -3,9 +3,6 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 /**
  * Not-found page (guide.php and others redirect here). Sends HTTP 404 and offers a way on.
  */
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 $page_title = sp__( "Page not found" );
 
 

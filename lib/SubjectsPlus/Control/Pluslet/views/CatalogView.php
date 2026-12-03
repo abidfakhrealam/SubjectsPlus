@@ -22,7 +22,7 @@ if( (!empty($this->flashMessage)) ) {
   echo $this->flashMessage;
 } else { ?>
 
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
   .portal-column .pure-form legend {
     border-bottom: none;
     color: #000000;

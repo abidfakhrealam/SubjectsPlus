@@ -27,7 +27,11 @@ const sql = q => execFileSync(PREFIX[0], [...PREFIX.slice(1), HELPER, ROOT, 'sql
   const themes = fs.readdirSync(path.join(ROOT, 'subjects/themes')).filter(t => t !== 'base' && fs.existsSync(path.join(ROOT, 'subjects/themes', t, 'theme.json'))).sort();
   const saved = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
   const guide = sql('SELECT shortform FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1');
-  const pages = [['home', '/subjects/'], ['databases', '/subjects/databases.php'], ['guide', '/subjects/guide.php?subject=' + encodeURIComponent(guide)], ['search', '/subjects/search.php?searchterm=research']];
+  let coll = '';
+  try { coll = sql('SELECT shortform FROM collection WHERE published = 1 ORDER BY sort LIMIT 1'); } catch (e) { coll = ''; }
+  const pages = [['home', '/subjects/'], ['databases', '/subjects/databases.php'], ['guide', '/subjects/guide.php?subject=' + encodeURIComponent(guide)], ['search', '/subjects/search.php?searchterm=research'],
+    ['collections', '/subjects/collection.php'], ...(coll ? [['collection', '/subjects/collection.php?d=' + encodeURIComponent(coll)]] : []),
+    ['staff', '/subjects/staff.php'], ['faq', '/subjects/faq.php'], ['videos', '/subjects/video.php'], ['request', '/subjects/request.php'], ['talkback', '/subjects/talkback.php']];
   const views = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
   const browser = await chromium.launch();
   const problems = [];
@@ -44,6 +48,8 @@ const sql = q => execFileSync(PREFIX[0], [...PREFIX.slice(1), HELPER, ROOT, 'sql
           const failed = [];
           page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(B)) failed.push(`${r.status()} ${r.url().replace(B, '')}`); });
           page.on('requestfailed', r => { if (r.url().startsWith(B)) failed.push(`failed ${r.url().replace(B, '')}`); });
+          const jsErr = [];
+          page.on('pageerror', err => jsErr.push(String(err.message || err).slice(0, 120)));
           const res = await page.goto(B + url, { waitUntil: 'networkidle' });
           const m = await page.evaluate(async (want) => {
             await document.fonts.ready;
@@ -65,6 +71,7 @@ const sql = q => execFileSync(PREFIX[0], [...PREFIX.slice(1), HELPER, ROOT, 'sql
           if (m.wide > viewport.width + 1) p.push(`${m.wide}px wide on a ${viewport.width}px screen`);
           if (m.main < 80) p.push('main area empty');
           if (!m.fontOk) p.push(`font "${want}" not in use (${m.font.slice(0, 40)})`);
+          if (jsErr.length) p.push('JavaScript error: ' + jsErr[0]);
           if (p.length) problems.push(`${id}: ${p.join('; ')}`);
           console.log(`${p.length ? 'FAIL' : 'PASS'} ${id}${p.length ? ' — ' + p.join('; ') : ''}`);
           await page.close();

@@ -21,6 +21,8 @@
  *                                                       make a theme sparse: delete the copies you have
  *                                                       not changed, so base's versions (and their fixes)
  *                                                       are used
+ *   php tools/theme-pages.php retired [--dry-run]       delete the folders of the built-in themes removed in 4.8.5
+ *                                                       (kept, and listed, when they hold files of your own)
  *   php tools/theme-pages.php move-old [--dry-run]      move your own themes from assets/themes/ (before
  *                                                       4.8.3) to subjects/themes/; list old copies of
  *                                                       built-in themes there, which can be deleted
@@ -375,6 +377,52 @@ switch ( $cmd ) {
 		}
 		exit( 0 );
 
+	case 'retired':
+		// 4.8.5 kept five built-in themes. Folders of the removed ones are left behind when a release is unpacked
+		// over an older site; they are not used any more. Delete each one whose files all came with a release.
+		$j       = json_decode( (string) @file_get_contents( __DIR__ . '/theme-pages-history.json' ), true );
+		$known   = is_array( $j['retired'] ?? null ) ? $j['retired'] : array();
+		$old     = sp_tp_history();
+		$found   = 0;
+		foreach ( array_keys( $known ) as $slug ) {
+			$dir = "$themes/$slug";
+			if ( ! is_dir( $dir ) ) {
+				continue;
+			}
+			$found++;
+			$mine = array();
+			$it   = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
+			foreach ( $it as $f ) {
+				if ( ! $f->isFile() ) {
+					continue;
+				}
+				$rel = str_replace( '\\', '/', substr( $f->getPathname(), strlen( $dir ) + 1 ) );
+				$h   = hash_file( 'sha256', $f->getPathname() );
+				$ok  = $rel === 'pages.lock.json' || in_array( $h, $known[ $slug ][ $rel ] ?? array(), true ) || in_array( $h, $old[ $rel ] ?? array(), true )
+					|| $h === sp_tp_hash( "$base/$rel" );
+				if ( ! $ok ) {
+					$mine[] = $rel;
+				}
+			}
+			if ( $mine ) {
+				echo "$slug: kept, it has files that did not come with a release: " . implode( ', ', array_slice( $mine, 0, 8 ) ) . ( count( $mine ) > 8 ? ' …' : '' ) . "\n";
+				echo "  To keep using it, copy it to a new name (and slug in theme.json); otherwise delete subjects/themes/$slug yourself.\n";
+				continue;
+			}
+			if ( ! $dry ) {
+				$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+				foreach ( $it as $f ) {
+					$f->isDir() ? rmdir( $f->getPathname() ) : unlink( $f->getPathname() );
+				}
+				rmdir( $dir );
+			}
+			echo ( $dry ? '[dry run] ' : '' ) . "$slug: deleted (removed in 4.8.5)\n";
+		}
+		if ( ! $found ) {
+			echo "No folders of removed themes.\n";
+		}
+		exit( 0 );
+
 	case 'move-old':
 		$old   = $root . '/assets/themes';
 		$moved = 0;
@@ -414,5 +462,5 @@ switch ( $cmd ) {
 		exit( 0 );
 }
 
-fwrite( STDERR, "Usage: php tools/theme-pages.php status|update|force|new|slim|move-old …  (see the comment at the top of this file)\n" );
+fwrite( STDERR, "Usage: php tools/theme-pages.php status|update|force|new|slim|retired|move-old …  (see the comment at the top of this file)\n" );
 exit( 2 );

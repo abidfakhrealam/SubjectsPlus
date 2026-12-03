@@ -321,7 +321,7 @@ makePluslet( _( "Find records" ), $filters, "no_overflow" );
 makePluslet( _( "Records" ), $out, "no_overflow" );
 print '</div></div>';
 ?>
-<style>
+<style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
 .bulk-table td,.bulk-table th{vertical-align:middle}.bulk-error{background:#fdecea}.bulk-actions{margin-top:1em;border:1px solid #ccd;border-radius:6px;padding:.6em 1em}
 .bulk-actions label{margin-right:.6em}.bulk-arg{display:none;margin-left:.6em}.bulk-arg.on{display:inline}.bulk-pages{margin:.8em 0}
 </style>

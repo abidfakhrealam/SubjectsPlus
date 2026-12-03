@@ -15,9 +15,6 @@ use SubjectsPlus\Control\StaffDisplay;
 use SubjectsPlus\Control\CompleteMe;
 use SubjectsPlus\Control\Querier;
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 
 
@@ -25,7 +22,6 @@ $page_title = sp__( "Library Staff" );
 $description = "Library contact list.";
 $keywords = "staff list, librarians, contacts";
 
-$use_jquery = array("ui", "ui_styles");
 
 //////////
 // Generate List
@@ -61,34 +57,13 @@ $display = $alphabet . $intro . $out;
 include(theme_file("includes/header.php", $subjects_theme));
 
 ?>
-<div class="pure-g">
-<div class="pure-u-1 pure-u-lg-2-3 pure-u-xl-4-5">
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__("Staff Listing"); ?></div>
-        </div>
-        <div class="pluslet_body">
-            <?php print $display; ?>
-        </div>
-    </div>
-</div>
-<div class="pure-u-1 pure-u-lg-1-3 pure-u-xl-1-5">
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__("Find People"); ?></div>
-        </div>
-        <div class="pluslet_body">
-          <?php
-          $input_box = new CompleteMe("quick_search", "staff.php", "", sp__( "Quick Search" ), "admin", 20);
-          $input_box->displayBox();
-          ?>
-
-        </div>
-    </div>
-
-    <br />
-
-</div>
+<div class="sp-listing">
+	<div class="sp-listing__main">
+		<?php echo sp_card( sp__( 'Staff Listing' ), $display ); ?>
+	</div>
+	<aside class="sp-listing__aside" aria-label="<?php echo \SubjectsPlus\Core\Html::e( sp__( 'Find people' ) ); ?>">
+		<?php echo sp_card( sp__( 'Find People' ), sp_side_search( 'search.php', sp__( 'Name, subject or department' ), 'searchterm', array( 'type' => 'staff' ) ) ); ?>
+	</aside>
 </div>
 
 <?php

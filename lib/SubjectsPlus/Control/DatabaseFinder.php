@@ -69,10 +69,53 @@ final class DatabaseFinder {
 	}
 
 	/** Every record the public A–Z list shows, with its subjects, types, access and tags. */
+	/**
+	 * Every record shown on the A–Z list, with its subjects, types and best bets. Kept for
+	 * $sp_finder_cache_seconds (default 60; 0 = off) in assets/cache/, and cleared when a record is saved,
+	 * so the Databases page does not read the whole catalogue on every visit (4.8.5).
+	 */
 	public static function records(): array {
 		if ( self::$records !== null ) {
 			return self::$records;
 		}
+		$ttl  = (int) ( $GLOBALS['sp_finder_cache_seconds'] ?? 60 );
+		$file = self::cacheFile();
+		if ( $ttl > 0 && is_file( $file ) && time() - (int) @filemtime( $file ) < $ttl ) {
+			$c = json_decode( (string) @file_get_contents( $file ), true );
+			if ( is_array( $c ) && ( $c['day'] ?? '' ) === date( 'Y-m-d' ) && is_array( $c['records'] ?? null ) ) {
+				$out = array();
+				foreach ( $c['records'] as $r ) { // JSON turns integer keys of subjects/types into strings; that is fine for lookups
+					$out[ (int) $r['id'] ] = $r;
+				}
+
+				return self::$records = $out;
+			}
+		}
+		$out = self::load();
+		if ( $ttl > 0 ) {
+			$dir = dirname( $file );
+			if ( ( is_dir( $dir ) || @mkdir( $dir, 0755, true ) ) && is_writable( $dir ) ) {
+				$tmp = $file . '.' . bin2hex( random_bytes( 4 ) );
+				if ( @file_put_contents( $tmp, (string) json_encode( array( 'day' => date( 'Y-m-d' ), 'records' => array_values( $out ) ) ) ) !== false ) {
+					@rename( $tmp, $file );
+				}
+			}
+		}
+
+		return self::$records = $out;
+	}
+
+	public static function cacheFile(): string {
+		return dirname( __DIR__, 3 ) . '/assets/cache/sp-finder-' . substr( hash( 'sha256', (string) ( $GLOBALS['salt'] ?? '' ) . '|' . __DIR__ ), 0, 16 ) . '.json';
+	}
+
+	/** Forget the cached records (a record, its location or its subjects changed). */
+	public static function clearCache(): void {
+		self::$records = null;
+		@unlink( self::cacheFile() );
+	}
+
+	private static function load(): array {
 		$db  = ( new Querier() )->getConnection();
 		$out = array();
 		$st  = $db->query( "SELECT t.title_id, t.title, t.alternate_title, t.pre, t.description, t.vendor,
@@ -133,7 +176,7 @@ final class DatabaseFinder {
 		}
 		uasort( $out, fn( $a, $b ) => strcasecmp( $a['title'], $b['title'] ) );
 
-		return self::$records = $out;
+		return $out;
 	}
 
 	public static function letter( string $title ): string {

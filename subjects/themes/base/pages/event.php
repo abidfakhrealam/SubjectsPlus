@@ -1,9 +1,6 @@
 <?php
 if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // theme page: runs only through subjects/<page>.php
 /** One event (published and visible), with schema.org data, calendar download and registration link. */
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 use SubjectsPlus\Core\Events;
 use SubjectsPlus\Core\Html;
 
@@ -23,12 +20,12 @@ include( theme_file( "includes/header.php", $subjects_theme ) );
 if ( $ev['status'] === 'cancelled' ) {
 	echo '<div class="sp-alert sp-alert--danger" role="note"><strong>' . Html::e( sp__( 'Cancelled.' ) ) . '</strong> ' . Html::e( $ev['cancellation_note'] ) . '</div>';
 }
-echo '<div class="pure-g"><div class="pure-u-1 pure-u-md-2-3"><div class="sp-card"><div class="sp-card__body">';
+echo '<div class="sp-listing"><div class="sp-listing__main"><div class="sp-card"><div class="sp-card__body">';
 if ( $ev['summary'] !== '' ) {
 	echo '<p><strong>' . Html::e( $ev['summary'] ) . '</strong></p>';
 }
 echo (string) $ev['description']; // sanitised (allow-list) when saved
-echo '</div></div></div><div class="pure-u-1 pure-u-md-1-3"><div class="sp-card"><div class="sp-card__body"><h2>' . Html::e( sp__( 'Details' ) ) . '</h2><dl>';
+echo '</div></div></div><aside class="sp-listing__aside"><div class="sp-card"><div class="sp-card__body"><h2>' . Html::e( sp__( 'Details' ) ) . '</h2><dl>';
 echo '<dt>' . Html::e( sp__( 'When' ) ) . '</dt><dd><time datetime="' . Html::e( str_replace( ' ', 'T', $ev['starts_at'] ) ) . '">' . Html::e( $fmt( $ev['starts_at'], $ev['all_day'] ) ) . '</time>'
 	. ( $ev['ends_at'] ? ' – ' . Html::e( substr( $ev['ends_at'], 0, 10 ) === substr( $ev['starts_at'], 0, 10 ) && ! $ev['all_day'] ? ( new DateTimeImmutable( $ev['ends_at'] ) )->format( 'g:i a' ) : $fmt( $ev['ends_at'], $ev['all_day'] ) ) : '' ) . '</dd>';
 if ( $ev['recurrence'] !== 'none' ) {
@@ -62,7 +59,7 @@ if ( $ev['status'] !== 'cancelled' && $ev['online_url'] !== '' ) {
 	echo '<a class="sp-button sp-button--secondary" href="' . Html::e( $ev['online_url'] ) . '">' . Html::e( sp__( 'Join online' ) ) . '</a> ';
 }
 echo '<a class="sp-button sp-button--secondary" href="events-ics.php?e=' . Html::e( rawurlencode( $ev['slug'] ) ) . '">' . Html::e( sp__( 'Add to calendar' ) ) . '</a></p>';
-echo '<p><a href="events.php">' . Html::e( sp__( 'All events' ) ) . '</a></p></div></div></div></div>';
+echo '<p><a href="events.php">' . Html::e( sp__( 'All events' ) ) . '</a></p></div></div></aside></div>';
 
 // structured data for search engines (not executed by browsers)
 $ld = array( '@context' => 'https://schema.org', '@type' => 'Event', 'name' => $ev['title'], 'startDate' => date( 'c', strtotime( $ev['starts_at'] ) ),

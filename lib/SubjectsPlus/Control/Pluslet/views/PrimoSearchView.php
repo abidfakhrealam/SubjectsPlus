@@ -7,7 +7,7 @@
  */
 
 ?>
-    <style>
+    <style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
         .portal-column .pure-form input, .portal-column .pure-form select, .portal-column .pure-form textarea {
             width: 98%;
             margin-left: auto;

@@ -1,5 +1,0 @@
-/* Dark Mode: tone down images slightly, keep form controls and third-party widgets dark. */
-:root[data-sp-scheme="dark"] img:not([src*=".svg"]) { filter: brightness(0.92); }
-.sp-public .sp-preview-banner, .sp-public .sp-badge--danger, .sp-public .sp-badge--success { color: #0b1a2b; }
-.sp-public input, .sp-public select, .sp-public textarea { color-scheme: dark; }
-.sp-site-header { border-bottom: 1px solid var(--sp-color-border); }

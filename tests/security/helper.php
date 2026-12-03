@@ -85,10 +85,16 @@ switch ( $cmd ) {
 		echo "ok\n";
 		break;
 
-	case 'sanitize':
-		$GLOBALS['sp_sanitize_staff_html'] = true;
-		$_SESSION                          = array( 'admin' => (int) ( $argv[3] ?? 0 ) );
+	case 'sanitize': // sanitize <admin 0|1> [mode true|all] [raw_html 0|1]
+		$GLOBALS['sp_sanitize_staff_html'] = ( $argv[4] ?? 'true' ) === 'all' ? 'all' : true;
+		$_SESSION                          = array( 'admin' => (int) ( $argv[3] ?? 0 ), 'raw_html' => (int) ( $argv[5] ?? 0 ) );
 		echo scrubData( stream_get_contents( STDIN ), 'richtext' );
+		break;
+
+	case 'sso': // sso <email> [trust_mfa 0|1]: sign in as after single sign-on; prints "pending" or "signed-in"
+		$_SESSION = array();
+		$r        = sp_external_login( (string) ( $argv[3] ?? '' ), array( 'id' => 'test', 'type' => 'oidc', 'trust_mfa' => ( $argv[4] ?? '0' ) === '1' ) );
+		echo $r === 'success' ? ( ! empty( $_SESSION['sp_2fa_pending'] ) ? 'pending' : ( checkSession() === 'ok' ? 'signed-in' : 'no-session' ) ) : 'refused: ' . $r, "\n";
 		break;
 
 	case 'charset':

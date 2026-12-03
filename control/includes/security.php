@@ -446,12 +446,17 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 	}
 
 	function sp_send_csp() {
-		$mode = strtolower( (string) ( $GLOBALS['sp_csp'] ?? 'baseline' ) );
-		$mode = $mode === 'strict-styles' ? 'strict' : $mode;
+		$orig = strtolower( (string) ( $GLOBALS['sp_csp'] ?? 'baseline' ) );
+		$mode = $orig === 'strict-styles' ? 'strict' : $orig;
 		if ( PHP_SAPI === 'cli' || headers_sent() || ! in_array( $mode, array( 'strict', 'report-only' ), true ) ) {
 			return;
 		}
 		header( ( $mode === 'strict' ? 'Content-Security-Policy: ' : 'Content-Security-Policy-Report-Only: ' ) . preg_replace( '/\s+/', ' ', sp_csp_policy() ) );
+		// 4.8.5: staff pages keep allowing <style> blocks (the rich-text editor adds its own), but with strict-styles they
+		// also send the nonce rule as Report-Only, so the browser console lists every <style> that would be refused.
+		if ( $orig === 'strict-styles' && sp_csp_is_staff_page() ) {
+			header( "Content-Security-Policy-Report-Only: style-src 'self' 'nonce-" . sp_csp_nonce() . "' " . implode( ' ', array_map( 'strval', (array) ( $GLOBALS['sp_csp_allow'] ?? array() ) ) ) . "; style-src-attr 'unsafe-inline'" );
+		}
 	}
 }
 

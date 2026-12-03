@@ -102,5 +102,5 @@ if ( $pages > 1 ) {
 print '<div class="pure-g"><div class="pure-u-1">';
 makePluslet( _( "Filter" ), $form, "no_overflow" );
 makePluslet( _( "Audit Log" ), $t, "no_overflow" );
-print '</div></div><style>.audit-table td{vertical-align:top}.audit-table pre{white-space:pre-wrap;max-width:60em;font-size:.85em}</style>';
+print '</div></div><style' . ( function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : '' ) . '>.audit-table td{vertical-align:top}.audit-table pre{white-space:pre-wrap;max-width:60em;font-size:.85em}</style>';
 include( "../includes/footer.php" );

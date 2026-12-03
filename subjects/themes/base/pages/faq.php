@@ -14,16 +14,12 @@ use SubjectsPlus\Control\CompleteMe;
 use SubjectsPlus\Control\Querier;
 use SubjectsPlus\Control\TextTokenizer;
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 
 
 $description = "A searchable, sortable list of Frequently Asked Questions";
 $keywords = "FAQ, FAQs, help, questions";
 
-$use_jquery = array("ui");
 
 //initialized passed variables
 $postvar_coll_id = '';
@@ -79,12 +75,17 @@ if (isset($_REQUEST['faq_id'])) {
 }
 
 
-if(isset($_POST['searchterm']))
-{
-	$search_clause = scrubData($_POST['searchterm']);
-}else
-{
-	$search_clause = '';
+// the search box sends ?searchterm= (GET); older forms POST it (4.8.5: both are read, the words are not escaped twice)
+$sp_faq_q = '';
+foreach ( array( $_GET['searchterm'] ?? null, $_POST['searchterm'] ?? null ) as $sp_v ) {
+	if ( is_string( $sp_v ) && trim( $sp_v ) !== '' ) {
+		$sp_faq_q = mb_substr( trim( strip_tags( $sp_v ) ), 0, 200 );
+		break;
+	}
+}
+$search_clause = $sp_faq_q;
+if ( isset( $_GET['subject_id'] ) && $postvar_subject_id === '' ) {
+	$postvar_subject_id = scrubData( $_GET['subject_id'], 'integer' );
 }
 
 ////////////////
@@ -116,7 +117,7 @@ if ($oursubs) {
 $suggestion_text = '';
 
 
-if (isset($_REQUEST['searchterm']) && $_REQUEST['searchterm'] && $_REQUEST['searchterm'] != $suggestion_text) {
+if ($sp_faq_q !== '') {
 
     $displaytype = "search";
     $page_title = sp__( "Library FAQs: Search Results" );
@@ -149,8 +150,6 @@ if (isset($_REQUEST['searchterm']) && $_REQUEST['searchterm'] && $_REQUEST['sear
 }
 
 include(theme_file("includes/header.php", $subjects_theme));
-// Shared presentation component: existing query and rendering logic remains unchanged.
-echo sp_page_banner('Frequently asked questions', 'Search and browse answers to common library questions.');
 
 if ($displaytype == "search") {
 
@@ -168,7 +167,7 @@ if ($displaytype == "search") {
 	
    
 
-    $intro = "<p>Search for <strong>$search_clause</strong>.</p>";
+    $intro = '<p>' . sprintf( sp__( 'FAQs that mention %s.' ), '<strong>' . \SubjectsPlus\Core\Html::e( $sp_faq_q ) . '</strong>' ) . '</p>';
 } elseif ($displaytype == "all") {
 
 	$connection = $db->getConnection();
@@ -258,7 +257,7 @@ $results = "";
         $keywords = $myrow["3"];
 
         if ($result_count > 1) {
-            $index .= "<div class=\"zebra\" style=\"min-height: 1.5em; width: 97%;\"><a href=\"#faq-$row_count\">$question</a></div>\n";
+            $index .= "<li><a href=\"#faq-$row_count\">" . strip_tags( $question ) . "</a></li>\n";
             $show_row_count = $row_count . ". ";
         }
 
@@ -266,14 +265,11 @@ $results = "";
         $tokenizer->tokenizeText();
         $answer = $tokenizer->getTokenizedText();
 
-        $results .= "<a name=\"faq-$row_count\"></a>\n
-		<div class=\"pluslet_simple\">\n
-		<h2 class=\"question\">$show_row_count$question</h2>\n
-                <p class=\"answer\">
-		$answer
-                </p>
-		</div>\n
-";
+        $results .= "<article class=\"sp-faq\" id=\"faq-$row_count\">
+		<h2 class=\"sp-faq__q question\">$show_row_count" . strip_tags( $question ) . "</h2>
+		<div class=\"sp-faq__a answer\">$answer</div>
+		<p class=\"sp-faq__link\"><a href=\"faq.php?faq_id=" . (int) $faq_id . "\">" . sp__( 'Link to this answer' ) . "</a></p>
+		</article>\n";
 
         // Add 1 to the row count, for the "even/odd" row striping
 
@@ -281,12 +277,7 @@ $results = "";
     }
 } else {
 
-    $results = "<div class=\"pluslet\">\n
-<div class=\"titlebar\"><div class=\"titlebar_text\">" . sp__("No Results") . "</div></div>\n
-<div class=\"pluslet_body\">\n"
-    . sp__("There were no FAQs found for this query.") .
-"</div>\n
-</div>\n";
+    $results = '<p class="sp-empty">' . sp__( 'No FAQs found. Try other words, or ask a librarian.' ) . '</p>';
 }
 
 $collections_query = "SELECT f.faqpage_id, f.name
@@ -306,97 +297,33 @@ foreach ($collections_result as $myrow1) {
     $coll_id = $myrow1[0];
     $coll_name = $myrow1[1];
 
-    $coll_items .= "<li><a href=\"faq.php?coll_id=$coll_id\">$coll_name</a></li>";
+    $coll_items .= "<li><a href=\"faq.php?coll_id=" . (int) $coll_id . "\"" . ( (string) $postvar_coll_id === (string) $coll_id ? ' aria-current="page"' : '' ) . ">" . \SubjectsPlus\Core\Html::e( html_entity_decode( (string) $coll_name, ENT_QUOTES, 'UTF-8' ) ) . "</a></li>";
 }
 
 ?>
-<br />
-<div class="pure-g">
-<div class="pure-u-1 pure-u-md-2-3">
-<?php
-//$num_faqs = $row_count - 1;
-// print "<p style=\"background-color: #ffffcf;\"><strong>Note:</strong>  $num_faqs FAQs displayed.  Search <strong>all FAQs</strong> with the boxes to the right.</p><br />";
-
-
-if (isset($index)) {
-
-    print "
-		<div class=\"pluslet_simple\">
-
-		<div class=\"faq_filter\"><a href=\"faq.php\">" . sp__("Note:  Not all FAQs displayed.  Search or browse for more ") . " &raquo;</a></div>
-		$index\n";
-    print "</div>";
-}
-
-
-print $results; ?>
-</div>
-<div class="pure-u-1  pure-u-md-1-3">
-  <a name="rdiv"></a>
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__("Search FAQs"); ?></div>
-        </div>
-        <div class="pluslet_body" style="padding-right: 0; margin-right: 0;">
-            <form action="faq.php" method="post" autocomplete="on" class="pure-form">
-                <p>
-                    <?php
-                    $input_box = new CompleteMe("quick_search", "faq.php", "faq.php?faq_id=", sp__( "Quick Search" ), "faq", 40);
-                    $input_box->displayBox();
-                    ?>
-
-                    <br />
-            </form>
-        </div>
-    </div>
-
-    <?php 
-    if (isset($guide_string)) { ?>
-
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__("Browse FAQs by Subject"); ?></div>
-        </div>
-        <div class="pluslet_body" style="padding-right: 0; margin-right: 0;">
-            <form action="faq.php" method="post">
-<?php print $guide_string; ?>
-                <input type="submit" value="go" class="form_button button" />
-            </form>
-        </div>
-    </div>
-
-
-    <?php } ?>
-
-    <div class="pluslet">
-        <div class="titlebar">
-            <div class="titlebar_text"><?php print sp__("Browse FAQs by Collection"); ?></div>
-        </div>
-        <div class="pluslet_body">
-            <ul>
-<?php print $coll_items; ?>
-            </ul>
-        </div>
-    </div>
-
-</div>
+<div class="sp-listing">
+	<div class="sp-listing__main">
+		<?php if ( isset( $intro ) && trim( strip_tags( (string) $intro ) ) !== '' ) : ?><div class="sp-faq-intro"><?php echo $intro; ?></div><?php endif; ?>
+		<?php if ( ! empty( $index ) && $result_count > 1 ) : ?>
+		<nav class="sp-card sp-faq-index" aria-label="<?php echo \SubjectsPlus\Core\Html::e( sp__( 'Questions on this page' ) ); ?>"><div class="sp-card__body"><ol class="sp-link-list"><?php echo $index; ?></ol></div></nav>
+		<?php endif; ?>
+		<?php echo $results; ?>
+	</div>
+	<aside class="sp-listing__aside" aria-label="<?php echo \SubjectsPlus\Core\Html::e( sp__( 'Find FAQs' ) ); ?>">
+		<?php
+		echo sp_card( sp__( 'Search FAQs' ), sp_side_search( 'faq.php', sp__( 'Words in the question or answer' ), 'searchterm', array(), '', $sp_faq_q ) );
+		if ( ! empty( $oursubs ) ) {
+			$sp_opts = '<option value="">' . \SubjectsPlus\Core\Html::e( sp__( '— choose —' ) ) . '</option>';
+			foreach ( $oursubs as $sp_s ) {
+				$sp_opts .= '<option value="' . (int) $sp_s[0] . '"' . ( (string) $postvar_subject_id === (string) $sp_s[0] ? ' selected' : '' ) . '>' . \SubjectsPlus\Core\Html::e( html_entity_decode( (string) $sp_s[1], ENT_QUOTES, 'UTF-8' ) ) . '</option>';
+			}
+			echo sp_card( sp__( 'Browse FAQs by Subject' ), '<form class="sp-side-search" method="get" action="faq.php"><label for="sp-faq-subject">' . \SubjectsPlus\Core\Html::e( sp__( 'Subject' ) ) . '</label>'
+				. '<div class="sp-side-search__row"><select id="sp-faq-subject" name="subject_id">' . $sp_opts . '</select><button type="submit" class="sp-button">' . \SubjectsPlus\Core\Html::e( sp__( 'Show' ) ) . '</button></div></form>' );
+		}
+		echo sp_card( sp__( 'Browse FAQs by Collection' ), '<ul class="sp-link-list">' . $coll_items . '</ul>' );
+		?>
+	</aside>
 </div>
 <?php
 
 include(theme_file("includes/footer.php", $subjects_theme));
-
-?>
-<script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript">
-
-    $(document).ready(function(){
-
-        function stripeR(container) {
-            $(".zebra:even").addClass("evenrow");
-            $(".zebra:odd").addClass("oddrow");
-        }
-
-        stripeR();
-
-    });
-
-</script>

@@ -121,6 +121,6 @@ makePluslet( _( "API status" ), $status, "no_overflow" );
 makePluslet( _( "Keys" ), $list, "no_overflow" );
 makePluslet( _( "Create a key" ), $create, "no_overflow" );
 makePluslet( _( "Usage, last 30 days" ), $usage, "no_overflow" );
-print '</div></div><style>.api-newkey{background:#e8f5e9;border-left:5px solid #2e7d32;padding:.8em 1em;margin:.5em 0}.api-newkey code{font-size:1.1em;user-select:all}</style>';
+print '</div></div><style' . ( function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : '' ) . '>.api-newkey{background:#e8f5e9;border-left:5px solid #2e7d32;padding:.8em 1em;margin:.5em 0}.api-newkey code{font-size:1.1em;user-select:all}</style>';
 print '<script src="' . sp_h( $AssetPath . 'js/admin/confirm.js?v=' . rawurlencode( sp_version() ) ) . '" defer></script>';
 include( "../includes/footer.php" );
