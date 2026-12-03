@@ -1,56 +1,48 @@
 {
-  "name": "Health Sciences",
-  "slug": "health-sciences",
-  "version": "1.0.0",
-  "description": "Ported from the SubjectsPlus 4.3 “med” layout: split header with a partner area, “Browse by” guide pills and a grid of subject experts.",
-  "extends": "base",
-  "requires": {
-    "subjectsplus": ">=4.8.0"
-  },
-  "scheme": "light",
-  "contrast": "normal",
-  "tokens": {
-    "--sp-color-bg": "#f7f4ec",
-    "--sp-color-surface-alt": "#efeadd",
-    "--sp-color-row-alt": "#f4f0e5",
-    "--sp-color-primary": "#2f5487",
-    "--sp-color-accent": "#a14a14",
-    "--sp-color-link": "#24477a",
-    "--sp-color-link-hover": "#152d50",
-    "--sp-color-focus": "#2f5487",
-    "--sp-color-header-bg": "#ffffff",
-    "--sp-color-header-fg": "#2f5487",
-    "--sp-color-nav-bg": "#2f5487",
-    "--sp-color-nav-fg": "#ffffff",
-    "--sp-color-nav-active": "#ffffff",
-    "--sp-color-bar-bg": "#2f5487",
-    "--sp-color-bar-fg": "#ffffff",
-    "--sp-color-band-bg": "#2f5487",
-    "--sp-color-band-fg": "#ffffff",
-    "--sp-color-footer-bg": "#ffffff",
-    "--sp-color-footer-fg": "#1b1f24",
-    "--sp-color-footer-link": "#24477a",
-    "--sp-hero-bg": "#2f5487",
-    "--sp-radius": "6px"
-  },
-  "stylesheets": [
-    "css/base.css",
-    "css/layouts.css",
-    "css/theme.css"
-  ],
-  "layout": {
-    "header": "split",
-    "home": "browse-experts",
-    "listing": "tips",
-    "guide": "tabs",
-    "footer": "split"
-  },
-  "standalone": true,
-  "head_scripts": [
-    "js/display.js"
-  ],
-  "scripts": [
-    "js/layouts.js"
-  ],
-  "preview": "images/preview.png"
+    "name": "Health Sciences",
+    "slug": "health-sciences",
+    "version": "1.0.0",
+    "description": "Ported from the SubjectsPlus 4.3 “med” layout: split header with a partner area, “Browse by” guide pills and a grid of subject experts.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.0"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "tokens": {
+        "--sp-color-bg": "#f7f4ec",
+        "--sp-color-surface-alt": "#efeadd",
+        "--sp-color-row-alt": "#f4f0e5",
+        "--sp-color-primary": "#2f5487",
+        "--sp-color-accent": "#a14a14",
+        "--sp-color-link": "#24477a",
+        "--sp-color-link-hover": "#152d50",
+        "--sp-color-focus": "#2f5487",
+        "--sp-color-header-bg": "#ffffff",
+        "--sp-color-header-fg": "#2f5487",
+        "--sp-color-nav-bg": "#2f5487",
+        "--sp-color-nav-fg": "#ffffff",
+        "--sp-color-nav-active": "#ffffff",
+        "--sp-color-bar-bg": "#2f5487",
+        "--sp-color-bar-fg": "#ffffff",
+        "--sp-color-band-bg": "#2f5487",
+        "--sp-color-band-fg": "#ffffff",
+        "--sp-color-footer-bg": "#ffffff",
+        "--sp-color-footer-fg": "#1b1f24",
+        "--sp-color-footer-link": "#24477a",
+        "--sp-hero-bg": "#2f5487",
+        "--sp-radius": "6px"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "layout": {
+        "header": "split",
+        "home": "browse-experts",
+        "listing": "tips",
+        "guide": "tabs",
+        "footer": "split"
+    },
+    "preview": "images/preview.png",
+    "sparse": true
 }

@@ -1,54 +1,46 @@
 {
-  "name": "Campus Mega Menu",
-  "slug": "campus-mega",
-  "version": "1.0.0",
-  "description": "Ported from the SubjectsPlus 4.3 “um” layout: quick-link header, mega menus with a search in each panel, guide tabs with a tips column and letterhead guides.",
-  "extends": "base",
-  "requires": {
-    "subjectsplus": ">=4.8.0"
-  },
-  "scheme": "light",
-  "contrast": "normal",
-  "tokens": {
-    "--sp-color-bg": "#f2f2f0",
-    "--sp-color-primary": "#1f5c3d",
-    "--sp-color-accent": "#a8461a",
-    "--sp-color-link": "#1d5a3b",
-    "--sp-color-link-hover": "#123b26",
-    "--sp-color-focus": "#1f5c3d",
-    "--sp-color-header-bg": "#ffffff",
-    "--sp-color-header-fg": "#1f5c3d",
-    "--sp-color-nav-bg": "#1f5c3d",
-    "--sp-color-nav-fg": "#ffffff",
-    "--sp-color-nav-active": "#ffffff",
-    "--sp-color-bar-bg": "#1f5c3d",
-    "--sp-color-bar-fg": "#ffffff",
-    "--sp-color-band-bg": "#1f5c3d",
-    "--sp-color-band-fg": "#ffffff",
-    "--sp-color-footer-bg": "#222222",
-    "--sp-color-footer-fg": "#f2f2f2",
-    "--sp-color-footer-link": "#f6c7a6",
-    "--sp-hero-bg": "#1f5c3d",
-    "--sp-radius": "4px"
-  },
-  "stylesheets": [
-    "css/base.css",
-    "css/layouts.css",
-    "css/theme.css"
-  ],
-  "layout": {
-    "header": "utility",
-    "home": "tabs-tips",
-    "listing": "tips",
-    "guide": "letterhead",
-    "footer": "wide"
-  },
-  "standalone": true,
-  "head_scripts": [
-    "js/display.js"
-  ],
-  "scripts": [
-    "js/layouts.js"
-  ],
-  "preview": "images/preview.png"
+    "name": "Campus Mega Menu",
+    "slug": "campus-mega",
+    "version": "1.0.0",
+    "description": "Ported from the SubjectsPlus 4.3 “um” layout: quick-link header, mega menus with a search in each panel, guide tabs with a tips column and letterhead guides.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.0"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "tokens": {
+        "--sp-color-bg": "#f2f2f0",
+        "--sp-color-primary": "#1f5c3d",
+        "--sp-color-accent": "#a8461a",
+        "--sp-color-link": "#1d5a3b",
+        "--sp-color-link-hover": "#123b26",
+        "--sp-color-focus": "#1f5c3d",
+        "--sp-color-header-bg": "#ffffff",
+        "--sp-color-header-fg": "#1f5c3d",
+        "--sp-color-nav-bg": "#1f5c3d",
+        "--sp-color-nav-fg": "#ffffff",
+        "--sp-color-nav-active": "#ffffff",
+        "--sp-color-bar-bg": "#1f5c3d",
+        "--sp-color-bar-fg": "#ffffff",
+        "--sp-color-band-bg": "#1f5c3d",
+        "--sp-color-band-fg": "#ffffff",
+        "--sp-color-footer-bg": "#222222",
+        "--sp-color-footer-fg": "#f2f2f2",
+        "--sp-color-footer-link": "#f6c7a6",
+        "--sp-hero-bg": "#1f5c3d",
+        "--sp-radius": "4px"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "layout": {
+        "header": "utility",
+        "home": "tabs-tips",
+        "listing": "tips",
+        "guide": "letterhead",
+        "footer": "wide"
+    },
+    "preview": "images/preview.png",
+    "sparse": true
 }

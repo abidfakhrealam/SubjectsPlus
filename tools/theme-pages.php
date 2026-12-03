@@ -2,8 +2,10 @@
 /**
  * Keep the page copies in theme folders up to date.
  *
- * Every theme carries complete copies of the public pages (pages/), of css/base.css, css/layouts.css
- * and of js/display.js, js/layouts.js, all made from subjects/themes/base/. pages.lock.json records which
+ * A SPARSE theme ("sparse": true in theme.json, all built-in themes from 4.8.4) holds only the files it
+ * changes; every other page, stylesheet and script comes from the theme it extends and from base, so fixes
+ * reach it with no action. A FULL theme carries copies of the public pages (pages/), css/base.css,
+ * css/layouts.css, js/display.js and js/layouts.js made from subjects/themes/base/. pages.lock.json records which
  * base version each copy was made from, so after an upgrade this tool can bring the copies you have
  * NOT changed up to date (fixes included) and list the ones you changed, for you to merge by hand.
  *
@@ -11,8 +13,14 @@
  *   php tools/theme-pages.php update <theme>|--all [--dry-run]
  *                                                       update copies you have not changed; add missing ones
  *   php tools/theme-pages.php force <theme> <file>      replace one changed copy with the base version
- *   php tools/theme-pages.php new <slug> "<Name>" [--from=<theme>]
- *                                                       start a theme: copy a whole theme folder
+ *   php tools/theme-pages.php new <slug> "<Name>" [--from=<theme>] [--full]
+ *                                                       start a theme: a SPARSE theme (theme.json and
+ *                                                       css/theme.css, everything else from --from and
+ *                                                       base), or with --full a copy of every file
+ *   php tools/theme-pages.php slim <theme>|--all [--dry-run]
+ *                                                       make a theme sparse: delete the copies you have
+ *                                                       not changed, so base's versions (and their fixes)
+ *                                                       are used
  *   php tools/theme-pages.php move-old [--dry-run]      move your own themes from assets/themes/ (before
  *                                                       4.8.3) to subjects/themes/; list old copies of
  *                                                       built-in themes there, which can be deleted
@@ -61,6 +69,20 @@ function sp_tp_write_lock( string $dir, array $files ): void {
 	file_put_contents( "$dir/pages.lock.json", json_encode( $j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n" );
 }
 
+function sp_tp_manifest( string $dir ): array {
+	$m = json_decode( (string) @file_get_contents( "$dir/theme.json" ), true );
+
+	return is_array( $m ) ? $m : array();
+}
+
+function sp_tp_is_sparse( string $dir ): bool {
+	return ! empty( sp_tp_manifest( $dir )['sparse'] );
+}
+
+function sp_tp_write_manifest( string $dir, array $m ): void {
+	file_put_contents( "$dir/theme.json", json_encode( $m, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
+}
+
 function sp_tp_themes( string $themes ): array {
 	$out = array();
 	foreach ( scandir( $themes ) ?: array() as $s ) {
@@ -78,17 +100,19 @@ function sp_tp_themes( string $themes ): array {
  *  outdated – you have not changed it, base has changed since: "update" replaces it
  *  changed  – you changed it, base has not: nothing to do
  *  conflict – you changed it and base changed too: merge by hand
- *  missing  – not in the theme: "update" adds it
+ *  missing  – not in a full theme: "update" adds it
+ *  inherited – not in a sparse theme: base's file is used (nothing to do)
  */
 function sp_tp_status( string $base, string $dir ): array {
-	$lock = sp_tp_lock( $dir );
+	$lock   = sp_tp_lock( $dir );
+	$sparse = sp_tp_is_sparse( $dir );
 	$out  = array();
 	foreach ( sp_tp_shared( $base ) as $rel ) {
 		$b = sp_tp_hash( "$base/$rel" );
 		$t = sp_tp_hash( "$dir/$rel" );
 		$l = $lock[ $rel ] ?? null;
 		if ( $t === null ) {
-			$out[ $rel ] = 'missing';
+			$out[ $rel ] = $sparse ? 'inherited' : 'missing';
 		} elseif ( $t === $b ) {
 			$out[ $rel ] = 'current';
 		} elseif ( $l !== null && $t === $l ) {
@@ -149,10 +173,11 @@ switch ( $cmd ) {
 			}
 			$st = sp_tp_status( $base, "$themes/$slug" );
 			$n  = array_count_values( $st );
-			printf( "%-22s current %3d  changed by you %3d  out of date %3d  merge by hand %3d  missing %3d\n", $slug,
-				$n['current'] ?? 0, $n['changed'] ?? 0, $n['outdated'] ?? 0, $n['conflict'] ?? 0, $n['missing'] ?? 0 );
+			printf( "%-22s %-6s current %3d  changed by you %3d  out of date %3d  merge by hand %3d  missing %3d  from base %3d\n", $slug,
+				sp_tp_is_sparse( "$themes/$slug" ) ? 'sparse' : 'full',
+				$n['current'] ?? 0, $n['changed'] ?? 0, $n['outdated'] ?? 0, $n['conflict'] ?? 0, $n['missing'] ?? 0, $n['inherited'] ?? 0 );
 			foreach ( $st as $rel => $s ) {
-				if ( $s !== 'current' ) {
+				if ( $s !== 'current' && $s !== 'inherited' ) {
 					printf( "    %-9s %s\n", $s, $rel );
 				}
 				if ( in_array( $s, array( 'outdated', 'conflict', 'missing' ), true ) ) {
@@ -214,16 +239,38 @@ switch ( $cmd ) {
 		$slug = $args[0] ?? '';
 		$name = $args[1] ?? '';
 		$from = 'base';
+		$full = in_array( '--full', $args, true );
 		foreach ( $args as $a ) {
 			if ( strpos( $a, '--from=' ) === 0 ) {
 				$from = substr( $a, 7 );
 			}
 		}
 		if ( ! $safe( $slug ) || $name === '' || ! $safe( $from ) || ! is_file( "$themes/$from/theme.json" ) || file_exists( "$themes/$slug" ) ) {
-			fwrite( STDERR, "Usage: theme-pages.php new <slug> \"<Name>\" [--from=<theme>]  (the folder must not exist yet)\n" );
+			fwrite( STDERR, "Usage: theme-pages.php new <slug> \"<Name>\" [--from=<theme>] [--full]  (the folder must not exist yet)\n" );
 			exit( 2 );
 		}
 		$src = realpath( "$themes/$from" );
+		if ( ! $full ) {
+			// sparse: a manifest that extends the chosen theme, and an empty stylesheet for your changes
+			mkdir( "$themes/$slug/css", 0775, true );
+			file_put_contents( "$themes/$slug/css/theme.css", "/* $name: your styles. Everything else comes from $from" . ( $from !== 'base' ? ' and base' : '' ) . ".\n   To change a page, copy it from subjects/themes/base/pages/ to pages/ here. */\n" );
+			$src_m = sp_tp_manifest( $src );
+			$m     = array(
+				'name'        => $name,
+				'slug'        => $slug,
+				'version'     => '1.0.0',
+				'description' => "Made from $from.",
+				'extends'     => $from,
+				'requires'    => array( 'subjectsplus' => '>=4.8.4' ),
+				'scheme'      => $src_m['scheme'] ?? 'light',
+				'sparse'      => true,
+				'stylesheets' => array( 'css/theme.css' ),
+			);
+			sp_tp_write_manifest( "$themes/$slug", $m );
+			sp_tp_write_lock( "$themes/$slug", array() );
+			echo "Created subjects/themes/$slug: a sparse theme on $from (theme.json and css/theme.css). Copy a page from base into pages/ only to change it, then Admin → Themes → Preview.\n";
+			exit( 0 );
+		}
 		$it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $src, FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $f ) {
 			$rel = substr( $f->getPathname(), strlen( $src ) + 1 );
@@ -232,16 +279,26 @@ switch ( $cmd ) {
 			}
 			sp_tp_copy( $f->getPathname(), "$themes/$slug/$rel" );
 		}
-		$m = json_decode( (string) file_get_contents( "$themes/$slug/theme.json" ), true );
+		// a full copy carries every shared file, also those the source theme takes from base
+		foreach ( sp_tp_shared( $base ) as $rel ) {
+			if ( ! is_file( "$themes/$slug/$rel" ) ) {
+				sp_tp_copy( "$base/$rel", "$themes/$slug/$rel" );
+			}
+		}
+		$m = sp_tp_manifest( "$themes/$slug" );
 		$m = array_merge( $m, array( 'name' => $name, 'slug' => $slug, 'version' => '1.0.0', 'description' => "Made from $from.", 'standalone' => true ) );
+		unset( $m['sparse'], $m['preview'] );
+		$m['stylesheets']  = array_values( array_unique( array_merge( array( 'css/base.css', 'css/layouts.css' ), (array) ( $m['stylesheets'] ?? array() ) ) ) );
+		$m['head_scripts'] = array( 'js/display.js' );
+		$m['scripts']      = array_values( array_unique( array_merge( array( 'js/layouts.js' ), (array) ( $m['scripts'] ?? array() ) ) ) );
 		if ( $from === 'base' ) {
 			$m['extends'] = 'base';
 			unset( $m['tokens'] );
 		} else {
 			$m['extends'] = (string) ( $m['extends'] ?? 'base' );
+			$m['tokens']  = array_merge( (array) ( sp_tp_manifest( "$themes/" . $m['extends'] )['tokens'] ?? array() ), (array) ( $m['tokens'] ?? array() ) );
 		}
-		unset( $m['preview'] );
-		file_put_contents( "$themes/$slug/theme.json", json_encode( $m, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" );
+		sp_tp_write_manifest( "$themes/$slug", $m );
 		// the new copies count as "not changed" until you edit them
 		$lock = sp_tp_lock( $src );
 		foreach ( sp_tp_shared( $base ) as $rel ) {
@@ -250,7 +307,56 @@ switch ( $cmd ) {
 			}
 		}
 		sp_tp_write_lock( "$themes/$slug", $lock );
-		echo "Created subjects/themes/$slug (from $from). Edit its pages/, css/ and js/, then Admin → Themes → Preview.\n";
+		echo "Created subjects/themes/$slug (a full copy of $from). Edit its pages/, css/ and js/, then Admin → Themes → Preview.\n";
+		exit( 0 );
+
+	case 'slim':
+		$list = ( $args[0] ?? '' ) === '--all' ? sp_tp_themes( $themes ) : array( $args[0] ?? '' );
+		foreach ( $list as $slug ) {
+			if ( ! $safe( $slug ) || ! is_file( "$themes/$slug/theme.json" ) ) {
+				fwrite( STDERR, "Usage: theme-pages.php slim <theme>|--all [--dry-run]\n" );
+				exit( 2 );
+			}
+			$dir  = "$themes/$slug";
+			$lock = sp_tp_lock( $dir );
+			$kept = array();
+			$gone = 0;
+			foreach ( sp_tp_status( $base, $dir ) as $rel => $st ) {
+				if ( $st === 'current' || $st === 'outdated' ) { // a copy you never changed
+					if ( ! $dry ) {
+						unlink( "$dir/$rel" );
+					}
+					unset( $lock[ $rel ] );
+					$gone++;
+				} elseif ( $st === 'changed' || $st === 'conflict' ) {
+					$kept[] = $rel;
+				}
+			}
+			if ( ! $dry ) {
+				// remove folders left empty
+				$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+				foreach ( $it as $f ) {
+					if ( $f->isDir() && ! ( new FilesystemIterator( $f->getPathname() ) )->valid() ) {
+						rmdir( $f->getPathname() );
+					}
+				}
+				$m          = sp_tp_manifest( $dir );
+				$m['sparse'] = true;
+				$own        = array_intersect( array( 'css/base.css', 'css/layouts.css', 'js/display.js', 'js/layouts.js' ), $kept );
+				if ( ! $own ) { // nothing of base's CSS or JS changed here: take them from base
+					unset( $m['standalone'] );
+					foreach ( array( 'stylesheets', 'head_scripts', 'scripts' ) as $k ) {
+						$m[ $k ] = array_values( array_filter( (array) ( $m[ $k ] ?? array() ), fn( $f ) => ! in_array( $f, array( 'css/base.css', 'css/layouts.css', 'js/display.js', 'js/layouts.js' ), true ) && is_file( "$dir/$f" ) ) );
+						if ( ! $m[ $k ] ) {
+							unset( $m[ $k ] );
+						}
+					}
+				}
+				sp_tp_write_manifest( $dir, $m );
+				sp_tp_write_lock( $dir, $lock );
+			}
+			echo ( $dry ? '[dry run] ' : '' ) . "$slug: removed $gone unchanged copies" . ( $kept ? '; kept your ' . count( $kept ) . ': ' . implode( ', ', $kept ) : '' ) . "\n";
+		}
 		exit( 0 );
 
 	case 'move-old':
@@ -292,5 +398,5 @@ switch ( $cmd ) {
 		exit( 0 );
 }
 
-fwrite( STDERR, "Usage: php tools/theme-pages.php status|update|force|new|move-old …  (see the comment at the top of this file)\n" );
+fwrite( STDERR, "Usage: php tools/theme-pages.php status|update|force|new|slim|move-old …  (see the comment at the top of this file)\n" );
 exit( 2 );

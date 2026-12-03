@@ -1,54 +1,46 @@
 {
-  "name": "Minimal Professional",
-  "slug": "minimal-professional",
-  "version": "1.0.0",
-  "description": "Lightweight and quiet: generous white space, one accent colour, thin rules and no decoration.",
-  "extends": "base",
-  "requires": {
-    "subjectsplus": ">=4.8.0"
-  },
-  "scheme": "light",
-  "contrast": "normal",
-  "tokens": {
-    "--sp-color-bg": "#ffffff",
-    "--sp-color-surface": "#ffffff",
-    "--sp-color-surface-alt": "#f5f5f5",
-    "--sp-color-text": "#161616",
-    "--sp-color-muted": "#525252",
-    "--sp-color-border": "#d4d4d4",
-    "--sp-color-primary": "#0f62fe",
-    "--sp-color-accent": "#161616",
-    "--sp-color-link": "#0043ce",
-    "--sp-color-link-hover": "#002d9c",
-    "--sp-color-focus": "#0f62fe",
-    "--sp-color-header-bg": "#ffffff",
-    "--sp-color-header-fg": "#161616",
-    "--sp-color-nav-bg": "#ffffff",
-    "--sp-color-nav-active": "#0043ce",
-    "--sp-color-footer-bg": "#f5f5f5",
-    "--sp-color-footer-fg": "#161616",
-    "--sp-color-footer-link": "#0043ce",
-    "--sp-color-row-alt": "#fafafa",
-    "--sp-shadow": "none",
-    "--sp-shadow-lg": "0 2px 8px rgba(0, 0, 0, 0.12)",
-    "--sp-radius": "2px",
-    "--sp-radius-lg": "4px",
-    "--sp-hero-bg": "#f5f5f5",
-    "--sp-hero-fg": "#161616",
-    "--sp-heading-weight": "600",
-    "--sp-container": "1080px"
-  },
-  "stylesheets": [
-    "css/base.css",
-    "css/layouts.css",
-    "css/theme.css"
-  ],
-  "standalone": true,
-  "head_scripts": [
-    "js/display.js"
-  ],
-  "scripts": [
-    "js/layouts.js"
-  ],
-  "preview": "images/preview.png"
+    "name": "Minimal Professional",
+    "slug": "minimal-professional",
+    "version": "1.0.0",
+    "description": "Lightweight and quiet: generous white space, one accent colour, thin rules and no decoration.",
+    "extends": "base",
+    "requires": {
+        "subjectsplus": ">=4.8.0"
+    },
+    "scheme": "light",
+    "contrast": "normal",
+    "tokens": {
+        "--sp-color-bg": "#ffffff",
+        "--sp-color-surface": "#ffffff",
+        "--sp-color-surface-alt": "#f5f5f5",
+        "--sp-color-text": "#161616",
+        "--sp-color-muted": "#525252",
+        "--sp-color-border": "#d4d4d4",
+        "--sp-color-primary": "#0f62fe",
+        "--sp-color-accent": "#161616",
+        "--sp-color-link": "#0043ce",
+        "--sp-color-link-hover": "#002d9c",
+        "--sp-color-focus": "#0f62fe",
+        "--sp-color-header-bg": "#ffffff",
+        "--sp-color-header-fg": "#161616",
+        "--sp-color-nav-bg": "#ffffff",
+        "--sp-color-nav-active": "#0043ce",
+        "--sp-color-footer-bg": "#f5f5f5",
+        "--sp-color-footer-fg": "#161616",
+        "--sp-color-footer-link": "#0043ce",
+        "--sp-color-row-alt": "#fafafa",
+        "--sp-shadow": "none",
+        "--sp-shadow-lg": "0 2px 8px rgba(0, 0, 0, 0.12)",
+        "--sp-radius": "2px",
+        "--sp-radius-lg": "4px",
+        "--sp-hero-bg": "#f5f5f5",
+        "--sp-hero-fg": "#161616",
+        "--sp-heading-weight": "600",
+        "--sp-container": "1080px"
+    },
+    "stylesheets": [
+        "css/theme.css"
+    ],
+    "preview": "images/preview.png",
+    "sparse": true
 }
