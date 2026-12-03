@@ -159,11 +159,89 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('OAI: unpublished guides hidden', gp.includes(pub[1]) && (!hid[1] || (!gh.includes(hid[1]) && !lr.includes(hid[1]))), `published "${pub[1]}" shown; unpublished "${hid[1] || '-'}" hidden`);
     ok('OAI: no PHP errors or server paths', ![gp, gh, gm, lr].some(t => /Warning|Notice|Fatal error|\/var\/www|Stack trace/.test(t)), '4 responses');
 
-    // TalkBack mail: From is the site, Reply-To the visitor
-    await anon.request.post(B + '/subjects/talkback.php', { form: { the_suggestion: 'Security test ' + Date.now(), email_suggestion: 'visitor@example.org', name: 'visitor@example.org' } });
+    // TalkBack in a browser (4.8.6: the built-in check runs in the page); mail: From is the site, Reply-To the visitor
+    sql('DELETE FROM rate_limit'); sql('DELETE FROM sp_form_event');
+    const tbq = 'Security test ' + Date.now();
+    const tp = await anon.newPage();
+    await tp.goto(B + '/subjects/talkback.php');
+    await tp.fill('#tb_comment', tbq); await tp.fill('#tb_email', 'visitor@example.org');
+    await sleep(4500);
+    await Promise.all([tp.waitForLoadState('domcontentloaded'), tp.click('button[name=submit_comment]')]);
+    ok('form security: TalkBack sent from a browser passes the built-in check', /Thank you for your feedback/.test(await tp.textContent('body')) && sql(`SELECT display FROM talkback WHERE question = '${tbq}'`) === 'No');
+    await tp.close();
     const tm = await waitMail(/Reply-To:.*visitor@example\.org/i, 5000) || mails.find(m => /talkback|comment/i.test(m)) || '';
     const from = (tm.match(/^From: (.*)$/mi) || [, ''])[1];
     ok('TalkBack mail sender', tm && !/visitor@example\.org/.test(from), `From: ${from || '(no mail)'}`);
+
+    // form security (4.8.6): what scripts send without the page is refused or held
+    const tbCount = () => +sql('SELECT COUNT(*) FROM talkback');
+    const fgToken = async page => { const h = await (await anon.request.get(B + '/subjects/' + page)).text(); return (h.match(/name="sp_fg" value="([^"]+)"/) || [, ''])[1]; };
+    const powOf = (nonce, bits = 14) => { for (let c = 0; ; c++) { const h = crypto.createHash('sha256').update(nonce + ':' + c).digest(); if ((h.readUInt32BE(0) >>> (32 - bits)) === 0) return String(c); } };
+    const tbPost = form => anon.request.post(B + '/subjects/talkback.php', { form: { submit_comment: '', ...form } });
+    let tb0 = tbCount();
+    await tbPost({ the_suggestion: 'no token ' + Date.now() });
+    ok('form security: a post without the form token is refused', tbCount() === tb0 && /token/.test(sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1")));
+    let t = await fgToken('talkback.php');
+    await tbPost({ the_suggestion: 'too fast', sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) });
+    ok('form security: a form sent within seconds is refused', tbCount() === tb0 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'too_fast');
+    t = await fgToken('talkback.php'); await sleep(4300);
+    await tbPost({ the_suggestion: 'trap', sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]), sp_website: 'https://spam.example' });
+    ok('form security: a filled trap field is refused', tbCount() === tb0 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'trap');
+    t = await fgToken('talkback.php'); await sleep(4300);
+    const forged = t.replace(/\.[0-9a-f]{32}$/, '.' + '0'.repeat(32));
+    await tbPost({ the_suggestion: 'forged', sp_fg: forged, sp_fg_pow: powOf(t.split('.')[2]) });
+    await tbPost({ the_suggestion: 'bad answer', sp_fg: t, sp_fg_pow: '1' });
+    ok('form security: a forged token or a wrong check answer is refused', tbCount() === tb0, sql("SELECT GROUP_CONCAT(reason) FROM (SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 2) x"));
+    sql('DELETE FROM rate_limit');
+    t = await fgToken('talkback.php'); await sleep(4300);
+    const good = { the_suggestion: 'replay ' + Date.now(), sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) };
+    await tbPost(good); await tbPost(good);
+    ok('form security: a form token works once', tbCount() === tb0 + 1 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'reused');
+    const m0 = mails.length;
+    t = await fgToken('talkback.php'); await sleep(4300);
+    const spamQ = 'cheap pills http://a.example http://b.example http://c.example ' + Date.now();
+    await tbPost({ the_suggestion: spamQ, sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) });
+    await sleep(1500);
+    ok('form security: a doubtful question is held, not mailed', sql(`SELECT display FROM talkback WHERE question LIKE 'cheap pills%${spamQ.slice(-13)}'`) === 'Spam' && !mails.slice(m0).some(m => /cheap pills/.test(m)));
+    for (let i = 0; i < 6; i++) { t = await fgToken('talkback.php'); await tbPost({ the_suggestion: 'flood', sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) }); }
+    ok('form security: refused attempts are counted', +sql("SELECT COUNT(*) FROM sp_form_event WHERE form = 'talkback'") >= 6);
+    const sv = await admin.newPage();
+    await sv.goto(B + '/control/talkback/index.php');
+    const spamLink = await sv.locator('a[href="index.php?filter=spam"]').count();
+    const listed = (await sv.textContent('body')).includes('cheap pills');
+    await sv.goto(B + '/control/talkback/index.php?filter=spam');
+    const id = sql(`SELECT talkback_id FROM talkback WHERE display = 'Spam' ORDER BY talkback_id DESC LIMIT 1`);
+    await sv.check(`#tb-${id}`);
+    await Promise.all([sv.waitForLoadState('domcontentloaded'), sv.click('button[name=spam_action][value=approve]')]);
+    ok('form security: staff see held questions apart and can approve them', spamLink === 1 && !listed && sql(`SELECT display FROM talkback WHERE talkback_id = ${id}`) === 'No');
+    // the e-resource request form: too fast is refused
+    const rq = await anon.newPage();
+    await rq.goto(B + '/subjects/request.php');
+    await rq.fill('#r_title', 'Quick DB'); await rq.fill('#r_name', 'Bot'); await rq.fill('#r_email', 'bot@example.org');
+    await Promise.all([rq.waitForLoadState('domcontentloaded'), rq.click('form.sp-request-form button[type=submit]')]);
+    ok('form security: e-resource request sent within seconds is refused', /very quick/.test(await rq.textContent('main')));
+    await rq.close();
+    // Admin → Form Security: the secret key is stored encrypted; the service's host is allowed only when a form uses it
+    await sv.goto(B + '/control/admin/form_security.php');
+    await sv.selectOption('#f-forms-captcha_service', 'turnstile');
+    await sv.fill('#f-forms-captcha_site_key', '1x00000000000000000000AA');
+    await sv.fill('#f-captcha-secret', 'test-secret-value-123');
+    await sv.selectOption('#f-forms-talkback-challenge', 'turnstile');
+    await Promise.all([sv.waitForLoadState('domcontentloaded'), sv.click('button[name=save]')]);
+    const stored = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'forms.captcha_secret'");
+    const tbHead = await anon.request.get(B + '/subjects/talkback.php');
+    const cspT = tbHead.headers()['content-security-policy'] || '';
+    const tbHtml = await tbHead.text();
+    ok('form security: secret key stored encrypted', /saved/i.test(await sv.textContent('body')) && /^"e1:/.test(stored) && !stored.includes('test-secret-value'));
+    ok('form security: the chosen service is loaded and allowed by the CSP', /challenges\.cloudflare\.com/.test(cspT) && /class="cf-turnstile"/.test(tbHtml));
+    t = (tbHtml.match(/name="sp_fg" value="([^"]+)"/) || [, ''])[1]; await sleep(4300); tb0 = tbCount();
+    sql('DELETE FROM rate_limit');
+    await tbPost({ the_suggestion: 'no captcha answer', sp_fg: t });
+    ok('form security: a missing service answer is refused (fails closed)', tbCount() === tb0 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'challenge');
+    sql("DELETE FROM sp_setting WHERE setting_key LIKE 'forms.%'"); sql('DELETE FROM rate_limit');
+    const cspAfter = (await anon.request.get(B + '/subjects/talkback.php')).headers()['content-security-policy'] || '';
+    ok('form security: no outside host in the CSP when no form uses a service', !/cloudflare|hcaptcha|recaptcha/.test(cspAfter));
+    await sv.close();
 
     // usage recording switch, then the beacon rate limit
     const UA = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140 Safari/537.36' };

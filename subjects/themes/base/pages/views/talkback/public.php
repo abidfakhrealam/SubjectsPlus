@@ -7,15 +7,6 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 
         <div id="body_inner_wrap">
 
-            <?php if ( ! empty( $GLOBALS['talkback_use_recaptcha'] ) ) : // 4.7.1: Google's script was loaded on every visit, even with reCAPTCHA off ?>
-            <script src="https://www.google.com/recaptcha/api.js" async="" defer=""></script>
-            <?php endif; ?>
-            <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>">
-                function onSubmit(token) {
-                    document.getElementById("tellus").submit();
-                }
-            </script>
-
             <br>
             <div class="pure-g">
                 <div class="pure-u-1 pure-u-lg-2-3">
@@ -76,9 +67,8 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
                 </div>
                 <div class="pure-u-1 pure-u-lg-1-3">
 	                <?php
-	                if( (isset($talkback_use_recaptcha)) && ($talkback_use_recaptcha === true )) {
-
-		                include 'comment_form_recaptcha.php';
+	                if ( $form_guard === null ) {
+		                echo '<div class="pluslet"><div class="pluslet_body"><p>' . htmlspecialchars( sp__( 'The question form is not available at the moment.' ), ENT_QUOTES, 'UTF-8' ) . '</p></div></div>';
 	                } else {
 		                include 'comment_form.php';
 	                }

@@ -379,7 +379,7 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 	/**
 	 * The stricter Content-Security-Policy ($sp_csp = "strict" or "report-only" in config.php, 4.7.1).
 	 * Scripts, styles, fonts, connections and plug-ins may only come from this site and the hosts in $sp_csp_allow
-	 * (plus Google Analytics / reCAPTCHA when they are configured). Inline scripts are still allowed because
+	 * (plus Google Analytics, and the form check service of Admin → Security → Forms, when they are used). Inline scripts are still allowed because
 	 * SubjectsPlus 4.x pages contain them; what the policy stops is code loaded from, or data sent to, other sites.
 	 */
 	function sp_csp_policy() {
@@ -394,13 +394,18 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 		if ( ! empty( $GLOBALS['google_analytics_ua'] ) ) {
 			array_push( $scripts, 'https://www.googletagmanager.com', 'https://www.google-analytics.com' );
 		}
-		foreach ( array( 'talkback_use_recaptcha', 'problem_report_use_recaptcha' ) as $k ) {
-			if ( ! empty( $GLOBALS[ $k ] ) ) {
-				array_push( $scripts, 'https://www.google.com/recaptcha/', 'https://www.gstatic.com/recaptcha/' );
+		// 4.8.6: only the outside check service chosen in Admin → Security → Forms, and only when a form uses it
+		$captcha = array();
+		if ( ! sp_csp_is_staff_page() && class_exists( '\\SubjectsPlus\\Control\\FormGuard' ) ) {
+			try {
+				$captcha = \SubjectsPlus\Control\FormGuard::cspHosts();
+			} catch ( \Throwable $e ) {
+				$captcha = array();
 			}
 		}
-		$scripts = implode( ' ', array_unique( $scripts ) );
+		$scripts = implode( ' ', array_unique( array_merge( $scripts, $captcha ) ) );
 		$list    = implode( ' ', $allow );
+		$cstyle  = in_array( 'https://hcaptcha.com', $captcha, true ) ? ' https://hcaptcha.com https://*.hcaptcha.com' : '';
 		$https   = class_exists( '\\SubjectsPlus\\Control\\Install\\Environment' ) && \SubjectsPlus\Control\Install\Environment::isHttps();
 
 		// inline scripts only with the nonce (4.8.2): 'unsafe-inline' let injected scripts run as well
@@ -409,11 +414,11 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 		// guide content is full of, stay allowed (style-src-attr). Staff pages keep the "strict" styles: the
 		// editor adds <style> elements of its own.
 		$styles = ( $GLOBALS['sp_csp'] ?? '' ) === 'strict-styles' && ! sp_csp_is_staff_page()
-			? "style-src 'self' 'nonce-" . sp_csp_nonce() . "' $list; style-src-attr 'unsafe-inline';"
-			: "style-src 'self' 'unsafe-inline' $list;";
+			? "style-src 'self' 'nonce-" . sp_csp_nonce() . "' $list$cstyle; style-src-attr 'unsafe-inline';"
+			: "style-src 'self' 'unsafe-inline' $list$cstyle;";
 		return "default-src 'self'; script-src 'self' 'nonce-" . sp_csp_nonce() . "' $scripts; $styles font-src 'self' data: $list; "
 		       . "img-src 'self' data: https:" . ( $https ? '' : ' http:' ) . "; media-src 'self' https:; frame-src 'self' https:" . ( $https ? '' : ' http:' ) . "; "
-		       . "connect-src 'self' " . ( strpos( $scripts, 'google-analytics' ) !== false ? 'https://www.google-analytics.com https://*.google-analytics.com ' : '' ) . "; "
+		       . "connect-src 'self' " . ( strpos( $scripts, 'google-analytics' ) !== false ? 'https://www.google-analytics.com https://*.google-analytics.com ' : '' ) . trim( $cstyle ) . "; "
 		       . "object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'" . ( $https ? '; upgrade-insecure-requests' : '' );
 	}
 

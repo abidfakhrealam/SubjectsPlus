@@ -23,6 +23,7 @@
 						    <?php echo sp__( "(In case we need to contact you)" ); ?>
                             <br/><br/>
 
+                            <?php echo $form_guard; // 4.8.6: form token, trap field and check (Admin → Form Security) ?>
                             <button type="submit" name="submit_comment" class="pure-button pure-button-topsearch"><?php echo sp__( "Submit" ); ?></button>
                         </p>
                     </div>

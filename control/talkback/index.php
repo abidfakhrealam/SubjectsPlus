@@ -19,6 +19,31 @@ print '<div class="sp-page sp-section-page">' . sp_section_head( sp__( 'TalkBack
 
 
 /////////////////
+// 4.8.6: questions held by Admin → Form Security (display = 'Spam'): approve (they join the list as unanswered) or delete
+////////////////
+$spam_view   = ( $_GET['filter'] ?? '' ) === 'spam';
+$spam_notice = '';
+if ( $_SERVER['REQUEST_METHOD'] === 'POST' && isset( $_POST['spam_action'] ) ) {
+	sp_require_csrf_token();
+	$ids = array_values( array_filter( array_map( 'intval', (array) ( $_POST['tb'] ?? array() ) ) ) );
+	if ( $ids ) {
+		$in  = implode( ',', array_fill( 0, count( $ids ), '?' ) );
+		$pdo = ( new Querier() )->getConnection();
+		if ( $_POST['spam_action'] === 'approve' ) {
+			$pdo->prepare( "UPDATE talkback SET display = 'No' WHERE display = 'Spam' AND talkback_id IN ($in)" )->execute( $ids );
+			$spam_notice = sprintf( sp__( '%d question(s) moved to the list.' ), count( $ids ) );
+		} elseif ( $_POST['spam_action'] === 'delete' ) {
+			$pdo->prepare( "DELETE FROM talkback WHERE display = 'Spam' AND talkback_id IN ($in)" )->execute( $ids );
+			$spam_notice = sprintf( sp__( '%d question(s) deleted.' ), count( $ids ) );
+		}
+		if ( class_exists( '\\SubjectsPlus\\Control\\AuditLog' ) ) {
+			\SubjectsPlus\Control\AuditLog::add( 'talkback.spam_' . ( $_POST['spam_action'] === 'approve' ? 'approve' : 'delete' ), 'talkback', implode( ',', $ids ), 'Possible spam: ' . (string) $_POST['spam_action'] );
+		}
+	}
+}
+$spam_count = (int) ( new Querier() )->getConnection()->query( "SELECT COUNT(*) FROM talkback WHERE display = 'Spam'" )->fetchColumn();
+
+/////////////////
 // See if a filter has been added
 ////////////////
 
@@ -139,6 +164,9 @@ if (isset($_GET["cattag"]) && $_GET["cattag"] != '' && $_GET["cattag"] != 'All' 
 	$sql_where .= "";
 }
 
+// held questions only in their own view
+$sql_where .= ( $sql_where === '' ? 'WHERE ' : ' AND ' ) . ( $spam_view ? "display = 'Spam'" : "display <> 'Spam'" );
+
 $querierTBYES = new Querier();
 $qTBYES = "SELECT talkback_id, question, q_from, date_submitted, DATE_FORMAT(date_submitted, '%b %D %Y') as date_formatted, answer, a_from, display, last_revised_by, tbtags, cattags
     FROM talkback
@@ -151,12 +179,18 @@ $qTBYES = "SELECT talkback_id, question, q_from, date_submitted, DATE_FORMAT(dat
 $tbArrayYes = $querierTBYES->query($qTBYES);
 
 $tb_yes_answer = genTalkBacks($tbArrayYes, 1);
+if ( $spam_view ) {
+	$tb_yes_answer = sp_tb_spam_list( $tbArrayYes );
+}
 
 ///////////////
 // Prepare layout
 ////////////////
 
-$tb_body = "
+$spam_link = $spam_view
+	? '<p><a href="index.php">' . sp_h( sp__( '← All questions' ) ) . '</a></p>'
+	: ( $spam_count > 0 ? '<p><a class="sp-btn sp-btn--secondary" href="index.php?filter=spam">' . sp_h( sprintf( sp__( 'Possible spam (%d)' ), $spam_count ) ) . '</a></p>' : '' );
+$tb_body = ( $spam_notice !== '' ? '<div class="sp-notice sp-notice--success" role="status">' . sp_h( $spam_notice ) . '</div>' : '' ) . $spam_link . "
   <p>" . _("Show:") . $show_links ."</p>
   <p>" . _("Site Filter:") . $filters ."</p>
   <p>" . _("Topic Filter:") . $cat_filters ."</p>
@@ -274,4 +308,22 @@ function genTalkBacks($tbArray, $show_response = 1) {
   }
   return $tb_answer;
 }
-?>
+
+/** The held questions, with Approve and Delete (4.8.6). Text is escaped: these were never checked by anyone. */
+function sp_tb_spam_list( $rows ) {
+	if ( ! is_array( $rows ) || ! $rows ) {
+		return '<p>' . sp_h( sp__( 'No questions are held.' ) ) . '</p>';
+	}
+	$out = '<p class="sp-help">' . sp_h( sp__( 'These questions were held by the form protection (Admin → Form Security): too many links, or sent without JavaScript. No email was sent for them. Approve the real ones; they then appear in the list, unanswered and not yet public.' ) ) . '</p>'
+		. '<form method="post" action="index.php?filter=spam"><input type="hidden" name="sp_csrf" value="' . sp_h( sp_csrf_token() ) . '">'
+		. '<table class="sp-table"><thead><tr><th scope="col"><span class="sp-visually-hidden">' . sp_h( sp__( 'Select' ) ) . '</span></th><th scope="col">' . sp_h( sp__( 'Question' ) ) . '</th><th scope="col">' . sp_h( sp__( 'From' ) ) . '</th><th scope="col">' . sp_h( sp__( 'Sent' ) ) . '</th></tr></thead><tbody>';
+	foreach ( $rows as $r ) {
+		$id   = (int) $r['talkback_id'];
+		$out .= '<tr><td><input type="checkbox" name="tb[]" value="' . $id . '" id="tb-' . $id . '" aria-label="' . sp_h( sprintf( sp__( 'Select question %d' ), $id ) ) . '"></td>'
+			. '<td><label for="tb-' . $id . '">' . nl2br( sp_h( html_entity_decode( strip_tags( (string) $r['question'] ), ENT_QUOTES, 'UTF-8' ) ) ) . '</label></td>'
+			. '<td>' . sp_h( (string) $r['q_from'] ) . '</td><td>' . sp_h( (string) $r['date_formatted'] ) . '</td></tr>';
+	}
+
+	return $out . '</tbody></table><div class="sp-actions"><button class="sp-btn" name="spam_action" value="approve">' . sp_h( sp__( 'Approve selected' ) ) . '</button> '
+		. '<button class="sp-btn sp-btn--danger" name="spam_action" value="delete">' . sp_h( sp__( 'Delete selected' ) ) . '</button></div></form>';
+}

@@ -8,7 +8,6 @@ use SubjectsPlus\Control\MailMessage;
 use SubjectsPlus\Control\Mailer;
 use SubjectsPlus\Control\SlackMessenger;
 use SubjectsPlus\Control\Template;
-use SubjectsPlus\Control\ReCaptchaService;
 
 
 // 4.8.5: the base footer no longer needs jQuery, so this page loads none
@@ -447,35 +446,23 @@ if ( isset( $_POST['the_suggestion'] ) && $_SERVER['REQUEST_METHOD'] === 'POST' 
 	$slackMsg->setMessage( $msg );
 
 
-	if ( $talkback_use_recaptcha === true && isset($_POST['recaptcha_response']) ) {
-
-		/**
-		 * init ReCaptchaService
-		 * @var $recaptcha_service
-		 */
-		$recaptcha_service = new ReCaptchaService();
-		$recaptcha_service->setServerName( scrubData( $_SERVER['SERVER_NAME'] ) );
-		$recaptcha_service->setRemoteAddr( scrubData( $_SERVER['REMOTE_ADDR'] ) );
-		$recaptcha_service->setAction( 'talkback' );
-		$recaptcha_service->setToken( scrubData( $_POST['recaptcha_response'] ) );
-		$recaptcha_response = $recaptcha_service->verify( $talkback_recaptcha_secret_key );
-
-
-		// Take action based on the score returned:
-		if ( $recaptcha_response->getScore() >= 0.5 ) {
-
-			// If CAPTCHA is successful...
-			$is_robot = false;
-
-		} else {
-			// Not verified - show form error
-			$insertCommentFeedback = $recaptcha_response_fail;
-			$is_robot              = true;
-
-		}
-
+	// 4.8.6: Admin → Form Security (token, trap field, time, rate and link limits, challenge). Before, a request
+	// without "recaptcha_response" skipped reCAPTCHA altogether.
+	list( $sp_fg_verdict, $sp_fg_reason ) = \SubjectsPlus\Control\FormGuard::check( 'talkback', $_POST, (string) ( $_POST['the_suggestion'] ?? '' ) . ' ' . (string) $this_comment_from );
+	if ( trim( (string) $this_comment ) === '' && $sp_fg_verdict !== 'refuse' ) {
+		$sp_fg_verdict = 'refuse';
+		$sp_fg_reason  = 'empty';
+	}
+	if ( $sp_fg_verdict === 'refuse' ) {
+		$is_robot              = true;
+		$insertCommentFeedback = '<p class="sp-notice sp-notice--error" role="alert">' . htmlspecialchars( $sp_fg_reason === 'empty' ? sp__( 'Please write your question or comment.' ) : \SubjectsPlus\Control\FormGuard::message( $sp_fg_reason ), ENT_QUOTES, 'UTF-8' ) . '</p>';
+	} elseif ( $sp_fg_verdict === 'hold' ) {
+		// kept for staff under "Possible spam"; no email or Slack message, the visitor sees the usual thanks
+		$is_robot = true;
+		$newComment->setDisplay( 'Spam' );
+		$talkbackService->insertComment( $newComment );
+		$insertCommentFeedback = $insertCommentSuccessFeedback;
 	} else {
-		//no security on this form - it could be a robot but we cannot determine that so send it anyway
 		$is_robot = false;
 	}
 
@@ -537,8 +524,7 @@ echo $tpl->render( $tpl_name, array(
 	'current_comments_link'       => $current_comments_link,
 	'current_comments_label'      => $current_comments_label,
 	'insertCommentFeedback'       => $insertCommentFeedback,
-	'talkback_use_recaptcha'      => $talkback_use_recaptcha,
-	'talkback_recaptcha_site_key' => $talkback_recaptcha_site_key
+	'form_guard'                  => \SubjectsPlus\Control\FormGuard::config( 'talkback' )['open'] ? \SubjectsPlus\Control\FormGuard::fields( 'talkback' ) : null,
 
 ));
 
