@@ -1,7 +1,7 @@
 {
     "name": "subjectsplus/subjectsplus",
     "description": "SubjectsPlus: research guides, A-Z database list, staff directory, FAQs, events and TalkBack for libraries of any kind",
-    "version": "4.8.1",
+    "version": "4.8.2",
     "homepage": "https://github.com/subjectsplus/SubjectsPlus",
     "keywords": [
         "library",
