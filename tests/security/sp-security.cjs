@@ -147,6 +147,40 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
         if (r.status() !== 200 || !t2.includes(`data-sp-theme="${t}"`) || /Warning|Fatal error|Notice: /.test(t2) || !/<\/html>/i.test(t2)) bad.push(`${t} ${p} ${r.status()}`);
       }
     }
+    // parent and child guides (4.8.6): a child is listed inside its parent, once; the name opens the guide, a button shows the children
+    sql("DELETE FROM subject WHERE shortform IN ('sec-parent', 'sec-kid-a', 'sec-kid-b')");
+    sql("INSERT INTO subject (subject, active, shortform, type, description) VALUES ('Zeta Parent Studies', 1, 'sec-parent', 'Subject', 'Parent guide'), ('Zeta Kid Alpha', 1, 'sec-kid-a', 'Subject', ''), ('Zeta Kid Beta', 1, 'sec-kid-b', 'Subject', '')");
+    sql("INSERT INTO subject_subject (subject_parent, subject_child) SELECT p.subject_id, c.subject_id FROM subject p, subject c WHERE p.shortform = 'sec-parent' AND c.shortform IN ('sec-kid-a', 'sec-kid-b')");
+    const pcBad = [];
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons']) {
+      sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
+      const h = await (await anon.request.get(B + '/subjects/')).text();
+      const panel = (h.split('id="sp-guides-subject"')[1] || '').split('role="tabpanel"')[0].split('</section>')[0];
+      const kidLinks = (panel.match(/subject=sec-kid-a"/g) || []).length;
+      if (kidLinks !== 1) pcBad.push(`${t}: child listed ${kidLinks} times in the Subject panel`);
+      if (!/sp-kid-chips|data-sp-group-toggle/.test(panel)) pcBad.push(`${t}: no group in the Subject panel`);
+      if (t !== 'commons' && !/<a class="sp-guide-group__title" href="[^"]*sec-parent"/.test(h)) pcBad.push(`${t}: parent name is not a link`);
+    }
+    sql("UPDATE sp_setting SET setting_value = '\"mosaic\"' WHERE setting_key = 'theme.active'");
+    const pg = await anon.newPage();
+    await pg.goto(B + '/subjects/');
+    const tog = pg.locator('[data-sp-group-toggle][aria-controls]').filter({ hasText: '2' }).first();
+    const kids = pg.locator('#' + await tog.getAttribute('aria-controls'));
+    const pcBefore = [await tog.getAttribute('aria-expanded'), await kids.isVisible()];
+    await tog.click();
+    const pcAfter = [await tog.getAttribute('aria-expanded'), await kids.isVisible()];
+    ok('parent guides: child guides listed once, inside the parent, on every homepage', pcBad.length === 0, pcBad.join('; '));
+    ok('parent guides: the button shows and hides the child guides', pcBefore[0] === 'false' && !pcBefore[1] && pcAfter[0] === 'true' && pcAfter[1], JSON.stringify([pcBefore, pcAfter]));
+    await pg.goto(B + '/subjects/guide.php?subject=sec-kid-a');
+    const partOf = await pg.locator('.sp-guide-band__part a').first().textContent().catch(() => '');
+    await pg.goto(B + '/subjects/guide.php?subject=sec-parent');
+    const group = await pg.locator('.sp-guide-kids a').count();
+    const sr = await (await anon.request.get(B + '/subjects/search.php?searchterm=Zeta+Kid')).text();
+    ok('parent guides: "Part of" and "Guides in this group" on guide pages, "in …" in search', partOf === 'Zeta Parent Studies' && group === 2 && /in Zeta Parent Studies/.test(sr), `part of: ${partOf}; group: ${group}`);
+    await pg.close();
+    sql("DELETE ss FROM subject_subject ss JOIN subject s ON s.subject_id = ss.subject_parent WHERE s.shortform = 'sec-parent'");
+    sql("DELETE FROM subject WHERE shortform IN ('sec-parent', 'sec-kid-a', 'sec-kid-b')");
+
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
     ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
@@ -208,7 +242,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     const sv = await admin.newPage();
     await sv.goto(B + '/control/talkback/index.php');
     const spamLink = await sv.locator('a[href="index.php?filter=spam"]').count();
-    const listed = (await sv.textContent('body')).includes('cheap pills');
+    const listed = (await sv.textContent('body')).includes(spamQ.slice(-13));
     await sv.goto(B + '/control/talkback/index.php?filter=spam');
     const id = sql(`SELECT talkback_id FROM talkback WHERE display = 'Spam' ORDER BY talkback_id DESC LIMIT 1`);
     await sv.check(`#tb-${id}`);

@@ -67,6 +67,9 @@ final class Settings {
 			// homepage
 			'home.intro'                => array( 'rich', 'Homepage introduction', 'homepage', 2000, '' ),
 			'home.widgets'              => array( 'widgets', 'Extra homepage sections', 'homepage', null, array( 'intro', 'events' ) ),
+			'home.hours_today'          => array( 'text', 'Opening hours shown on the homepage (e.g. "8:00–22:00")', 'homepage', 120, '' ),
+			'home.announcement'         => array( 'text', 'Announcement shown on the homepage', 'homepage', 300, '' ),
+			'home.news_url'             => array( 'url', 'Link to all hours and news', 'homepage', 500, '' ),
 			// appearance (Theme Manager)
 			'theme.active'              => array( 'theme', 'Active theme', 'appearance', null, 'mosaic' ),
 			'theme.primary'             => array( 'color', 'Primary colour', 'appearance', null, '' ),
