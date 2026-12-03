@@ -68,7 +68,7 @@ final class Settings {
 			'home.intro'                => array( 'rich', 'Homepage introduction', 'homepage', 2000, '' ),
 			'home.widgets'              => array( 'widgets', 'Extra homepage sections', 'homepage', null, array( 'intro', 'events' ) ),
 			// appearance (Theme Manager)
-			'theme.active'              => array( 'theme', 'Active theme', 'appearance', null, 'modern-academic' ),
+			'theme.active'              => array( 'theme', 'Active theme', 'appearance', null, 'mosaic' ),
 			'theme.primary'             => array( 'color', 'Primary colour', 'appearance', null, '' ),
 			'theme.secondary'           => array( 'color', 'Secondary colour', 'appearance', null, '' ),
 			'theme.font_body'           => array( 'font', 'Body typeface', 'appearance', null, '' ),

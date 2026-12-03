@@ -419,3 +419,16 @@ html:not(.sp-js) .sp-drawer__panel { width: auto; height: auto; box-shadow: none
 .sp-search-hero--big .sp-home-search { max-width: 52rem; margin-left: 0; margin-right: 0; align-items: stretch; }
 .sp-home--search-first .sp-home__main, .sp-home--index .sp-home__main, .sp-home--mosaic .sp-home__main { display: flex; flex-direction: column; gap: var(--sp-space-5); }
 .sp-home--search-first h2, .sp-home--mosaic h2, .sp-home--tasks h2 { margin-top: 0; }
+
+/* ───────────────────────── visitor display modes (4.8.5: from the retired Dark Mode and High Contrast themes) ───────────────────────── */
+:root[data-sp-display="dark"] .sp-public img:not([src*=".svg"]) { filter: brightness(0.92); }
+:root[data-sp-display="dark"] .sp-public input, :root[data-sp-display="dark"] .sp-public select, :root[data-sp-display="dark"] .sp-public textarea { color-scheme: dark; }
+:root[data-sp-display="dark"] .sp-site-header { border-bottom: 1px solid var(--sp-color-border); }
+:root[data-sp-display="contrast"] .sp-public a { text-decoration: underline !important; text-decoration-thickness: 2px !important; }
+:root[data-sp-display="contrast"] .sp-public :focus-visible { outline: 4px solid #000 !important; box-shadow: 0 0 0 8px #ffdd00 !important; }
+:root[data-sp-display="contrast"] .sp-site-header :focus-visible, :root[data-sp-display="contrast"] .sp-site-footer :focus-visible { outline-color: #ffdd00 !important; box-shadow: 0 0 0 8px #000 !important; }
+:root[data-sp-display="contrast"] .sp-public .pluslet, :root[data-sp-display="contrast"] .sp-public .sp-card,
+:root[data-sp-display="contrast"] .sp-public table, :root[data-sp-display="contrast"] .sp-public th, :root[data-sp-display="contrast"] .sp-public td { border: 2px solid #000 !important; }
+:root[data-sp-display="contrast"] .sp-site-nav__list a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 4px; border-bottom-color: #000; }
+:root[data-sp-display="contrast"] .sp-hero, :root[data-sp-display="contrast"] .sp-public .sp-page-banner { background-image: none !important; }
+:root[data-sp-display="contrast"] .sp-public input, :root[data-sp-display="contrast"] .sp-public select, :root[data-sp-display="contrast"] .sp-public textarea { border: 2px solid #000 !important; }

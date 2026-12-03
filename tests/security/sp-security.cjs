@@ -220,7 +220,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('CSP strict-styles: style-src has a nonce, style attributes stay allowed', /style-src 'self' 'nonce-[^']+'/.test(st) && /style-src-attr 'unsafe-inline'/.test(st) && !/style-src [^;]*unsafe-inline/.test(st), (st.match(/style-src[^;]*;[^;]*/) || [''])[0].slice(0, 120));
     const savedT = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
     const csp2 = [];
-    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'splux', 'modern-academic']) {
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'splux']) {
       sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
       for (const u of ['/subjects/', '/subjects/databases.php', '/subjects/guide.php?subject=' + encodeURIComponent(guide), '/subjects/search.php?searchterm=research', '/subjects/faq.php']) {
         const pg = await anon.newPage(); const v = []; pg.on('console', m => { if (/Content.Security.Policy/i.test(m.text())) v.push(m.text().slice(0, 140)); });

@@ -506,6 +506,12 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 			),
 		),
+		'2027_01_05_retired_themes' => array(
+			'Themes: sites on a theme removed in 4.8.5 switch to Mosaic',
+			array(
+				"UPDATE `sp_setting` SET `setting_value` = '\"mosaic\"', `updated_at` = NOW() WHERE `setting_key` = 'theme.active' AND `setting_value` IN ('\"modern-academic\"', '\"minimal-professional\"', '\"contemporary-library\"', '\"dark\"', '\"high-contrast\"', '\"campus-mega\"', '\"health-sciences\"', '\"feature-hero\"', '\"navigator\"', '\"discovery\"', '\"directory\"', '\"bento\"')",
+			),
+		),
 	);
 	return $migrations;
 }

@@ -1,9 +1,0 @@
-/* Modern Academic: structured, serif headings, accent rule under titles, search-forward hero. */
-.sp-site-header { border-bottom: 4px solid var(--sp-color-accent); }
-.sp-site-nav { box-shadow: var(--sp-shadow); }
-.sp-site-nav__list a { text-transform: none; letter-spacing: 0.01em; }
-.sp-page-title { padding-bottom: var(--sp-space-2); border-bottom: 3px solid var(--sp-color-accent); display: inline-block; }
-.sp-public .pluslet .titlebar { background: var(--sp-color-surface); border-bottom: 2px solid var(--sp-color-primary); }
-.sp-public .titlebar_text { color: var(--sp-color-primary); }
-.sp-hero { background-image: linear-gradient(135deg, var(--sp-color-primary) 0%, #274b78 100%); }
-.sp-hero .sp-search-form input[type="text"] { min-width: 0; flex: 1; font-size: 1.1rem; padding: 0.7em 1em; }

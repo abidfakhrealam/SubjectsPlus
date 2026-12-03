@@ -200,7 +200,7 @@ if ( $step === 'site' && isset( $_POST['next'] ) ) {
 		'lname'       => mb_substr( spi_v( 'lname' ), 0, 60 ),
 		'email'       => strtolower( spi_v( 'email' ) ),
 		'timezone'    => in_array( spi_v( 'timezone', date_default_timezone_get() ), \DateTimeZone::listIdentifiers(), true ) ? spi_v( 'timezone', date_default_timezone_get() ) : 'UTC',
-		'theme'       => \SubjectsPlus\Core\ThemeManager::exists( spi_v( 'theme', 'modern-academic' ) ) ? spi_v( 'theme', 'modern-academic' ) : 'modern-academic',
+		'theme'       => \SubjectsPlus\Core\ThemeManager::exists( spi_v( 'theme', 'mosaic' ) ) ? spi_v( 'theme', 'mosaic' ) : 'mosaic',
 	);
 	$S['form'] = array_merge( $S['form'] ?? array(), $site, array( 'base_url' => spi_v( 'base_url' ) ) );
 	$pw        = (string) ( $_POST['password'] ?? '' );
@@ -311,7 +311,7 @@ if ( $step === 'install' && isset( $_POST['install'] ) && empty( $errors ) ) {
 				'institution.library_name'  => $site['site_name'],
 				'institution.contact_email' => $site['email'],
 				'institution.timezone'      => $site['timezone'] ?? 'UTC',
-				'theme.active'              => $site['theme'] ?? 'modern-academic',
+				'theme.active'              => $site['theme'] ?? 'mosaic',
 			) );
 			$spi_st = $pdo->prepare( 'INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES (?, ?, 1, NOW()) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)' );
 			foreach ( $spi_settings as $k => $v ) {
@@ -572,7 +572,7 @@ document.querySelectorAll('input[name=mode]').forEach(function(e){e.addEventList
  <div><?php echo spi_field( 'site_name', 'Name of the site', spi_v( 'site_name', 'Research Guides' ) ); ?></div>
  <div><?php echo spi_field( 'institution', 'Library / institution', spi_v( 'institution', 'University Library' ) ); ?></div>
 </div>
-<?php $spi_tz = spi_v( 'timezone', date_default_timezone_get() ); $spi_th = spi_v( 'theme', 'modern-academic' ); ?>
+<?php $spi_tz = spi_v( 'timezone', date_default_timezone_get() ); $spi_th = spi_v( 'theme', 'mosaic' ); ?>
 <div class="row">
  <div><label for="f-timezone">Time zone</label><select id="f-timezone" name="timezone"><?php foreach ( \DateTimeZone::listIdentifiers() as $z ) { echo '<option' . ( $z === $spi_tz ? ' selected' : '' ) . '>' . sp_h( $z ) . '</option>'; } ?></select></div>
  <div><label for="f-theme">Theme</label><select id="f-theme" name="theme"><?php foreach ( \SubjectsPlus\Core\ThemeManager::choosable() as $k => $m ) { echo '<option value="' . sp_h( $k ) . '"' . ( $k === $spi_th ? ' selected' : '' ) . '>' . sp_h( $m['name'] ) . '</option>'; } ?></select><small>You can change it later in Admin → Themes.</small></div>

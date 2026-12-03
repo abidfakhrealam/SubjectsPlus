@@ -1,5 +1,5 @@
 {
- "about": "SHA-256 of every file base shipped in SubjectsPlus 4.8.0 - 4.8.3 that themes copy (pages, base.css, layouts.css, display.js, layouts.js). tools/theme-pages.php treats a theme copy with one of these hashes as an unchanged old copy (for example one left by unpacking a release over an older folder), whatever pages.lock.json says.",
+ "about": "SHA-256 of every file base shipped in SubjectsPlus 4.8.0 - 4.8.3 that themes copy (pages, base.css, layouts.css, display.js, layouts.js). tools/theme-pages.php treats a theme copy with one of these hashes as an unchanged old copy (for example one left by unpacking a release over an older folder), whatever pages.lock.json says. \"retired\" lists, for each built-in theme removed in 4.8.5, the hashes of its own files in 4.8.0 - 4.8.4 (tools/theme-pages.php retired).",
  "files": {
   "css/base.css": [
    "3dfb93db6dd79c94b2a7b5b00c572074ee8405931313f968eb388871324d78ef"
@@ -155,5 +155,235 @@
    "6b1c21ee7b1a6e84d5aab87307ee3fc0bd718cd9163d0652f5d7d2061e406921",
    "f1dd17f54b87a628021baf2ae0249a081ab9b79e71e6de08e01b3abaf2b962f3"
   ]
+ },
+ "retired": {
+  "bento": {
+   "css/theme.css": [
+    "e7dc70f940af530c533db2872e452163dca5bde5ff1d7b0157dc2596d34f9c67"
+   ],
+   "images/preview.png": [
+    "9a96974cc08effa42c9bf69da9fac63c2ab4780a8e046e4b432d9369b30c972b"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "18b83395ae5b3da6e0c0639fd12e6bc7539c1205f13e7692ef37edaed33fccc4",
+    "7749f2a90520986933c8a867e40e098b9e01b2a60fc75e09df018e6ab4279c16"
+   ]
+  },
+  "campus-mega": {
+   "css/theme.css": [
+    "6614e5dc2adb5370c2ff78e961de616684d762e834a9f4d0eb5aaeef402af5a8"
+   ],
+   "images/preview.png": [
+    "cad9a06be64c08cfd741190f53eee2ce85569f28ba1c61c5f1e975d91f6e4c04"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "699dea61aa1051a44cbe0a66caf186e5ae4d4a319b9ab7a064b0d855c58b9ccf",
+    "dbd15ae5386b0e6c893d34a463e90f8352bd94ce730d7d574b340cde42c15e60"
+   ]
+  },
+  "contemporary-library": {
+   "css/theme.css": [
+    "df3c4f2f7d42c25b135e551dfc212e881650224c0f7e00a4333b3efe22174387"
+   ],
+   "images/preview.png": [
+    "e36f7c21ec746ce0b4904c65a58f23c9bf397713f0797319dfe7331940ff2082"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "1ccd86818c2e06693cf800c32bc6a56892e5516c281c4893814724a9b26d4a16",
+    "c7ec8e4471a277e2c984af148682896b7d9a37b4016b37ce90bfbd6626a90e83"
+   ]
+  },
+  "dark": {
+   "css/theme.css": [
+    "4718ef651ee37367d0bce2481934dcec4d114ae428dc12723c4ce153e9162813"
+   ],
+   "images/preview.png": [
+    "9af718cd4784873d8a6c46ab219f0d0be6c40c6510b92d0db3f81a5bfcf3ded3"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "1fd358a8e4e399ede777f6a46f5e6658bc385eef521dbe71c90356d40a0881d2",
+    "60d798e5bfb2891c0c81239b029372834b4598a1532a5da80dc384a9ea56fb8f"
+   ]
+  },
+  "directory": {
+   "css/theme.css": [
+    "3a7870327539bf93e6248f3b967672384a52cb873c0949d32cef095dd73e1daa"
+   ],
+   "images/preview.png": [
+    "35c28d1eae2859ed28108a7c956c169229799d11ee677dbb9c01e39612b46ac2"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "9a12edd3ab69be01964e83d0d36e3be5c40a955bb44cfcc61d181a049d752a0a",
+    "a5140bde14f4fa68503bca00f6de3f799a669f7280f5aa3cab53a059ee58244f"
+   ]
+  },
+  "discovery": {
+   "css/theme.css": [
+    "9e3344aa8dbf65294c2630da0643fb967f9947a68b405d54ed11083b75377312"
+   ],
+   "images/preview.png": [
+    "340e72cc52df8e17275bd3248bd5afc9d9129acbd8606f8cc862a5caf1090d50"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "e2071dc4ab4202d423593e7811a5b8e2c301e9e7bca4ed8afc4f18750ed47868",
+    "ff9f0e6d2eac31aeadbdf5f8a9b44e7073385cfb5bbed141fe790aa869fe92f6"
+   ]
+  },
+  "feature-hero": {
+   "css/theme.css": [
+    "c7f27c57f3ede3edc0e3980282aca9b40d5f1410bc7ba90b4845c8640d427423"
+   ],
+   "images/preview.png": [
+    "65a9676cfd4d09b81c46fa9506734c6a845fc57547048805c77dd4fd167a02d4"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "15a74b9a043f9a4946baf9f11bfb83b0297d22dcd871886eed0376a2d7a4ed12",
+    "616b178b8c409e9282939f43455a4bce3249dc45bc2d35d7bdfa8ef675644325"
+   ]
+  },
+  "health-sciences": {
+   "css/theme.css": [
+    "e910b14107372fef5fa33065dc9662400cbaf309fee9f259d8eacd3f3b145720"
+   ],
+   "images/preview.png": [
+    "dbafda931e8520487765fb8aa38998a04956960dac1152513bd3d45222497234"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "1d481701ae4b27de5b6c4f881ea20e2e124e2569d20d2a8c63a1c0e86dcb68bb",
+    "e0a760046f3e4c5c39f41e606c0bf202bab8e0bde522c33a3085b693b3f3ac96"
+   ]
+  },
+  "high-contrast": {
+   "css/theme.css": [
+    "27362f45cc8859e6d49e9ecf0631b2b3246f0a5e374acc92a1acb452969c2dcc"
+   ],
+   "images/preview.png": [
+    "98bfae97c0c4dc710fe9a097b5cdd226528a28f65e1eba6ae73d97b44e26eb3c"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "0275dc0f0ebd4e7f7ecdba1196a2f616550dc762e096b69044aa80c92a8e2add",
+    "902e07dbfcfa78601c7b552c005ad365845fc35670c1933c62004b91e60f35e7"
+   ]
+  },
+  "minimal-professional": {
+   "css/theme.css": [
+    "d14220d855c6a88cc43e111b6c37c63fea8d39fb0458bdff4cc0bd86b4afd2b4"
+   ],
+   "images/preview.png": [
+    "c58572b015a9b301e2b1419dc1d6c054d69a3a680c904979e6d8b11434ca4698"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "239be3e7c9aa461dd176160c7eb58f04220513cf8d7a6e07872feb9b985d1bf7",
+    "f96aeff80421b7fbd04cb906ec0ec8d87c16368912eb02eb573e715efe4f055d"
+   ]
+  },
+  "modern-academic": {
+   "css/theme.css": [
+    "4b8c5871b3d67fee9ca4768e8aabb4a0e7f87571966aaa1862e4c3c9cbfb8db4"
+   ],
+   "images/preview.png": [
+    "90942883ca4085a34b8fbffb1edf4afa51da4cdcf700836a2942598ceff5dbe5"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "0c081ae64ddeb6ff18d709fce210adf8abe67a256687d9596407aa9c28f33fb4",
+    "1410fe0e846a796aa08b95c53bd0350c175e5ed00cd0972f2cfdf5d5316c2f41"
+   ]
+  },
+  "navigator": {
+   "css/theme.css": [
+    "f032cf5ce340350e9f560293c3950cede7afb9a8c7aef7bc8aa9688a1c59bf38"
+   ],
+   "images/preview.png": [
+    "f3cc8599fe0b2af4e37759f853e985c8de4b0d1f9f10f9887c5f6a7385842e10"
+   ],
+   "pages.lock.json": [
+    "6714e8029be5fb784eabb4ed5ff15d4086b8fbe19e2dc806f529f09ac50c9644",
+    "94d51abc8afe4602270dae32e9b3f49b69e78680175155b42da977e49052bf86",
+    "9526a1af7c242e7558549c0a8fc9a5862afbcec8c0b0c621c21a97404bb62e91",
+    "ad706733524da664432056e91e7ca84ce5b1fe07938e900b1d6fa40aac6d1b5c",
+    "c4786d280337f57e99b8cf63c35ca6d0bee56a87bfeb9ff5719127c3e0ccf775"
+   ],
+   "theme.json": [
+    "74fdf1c41af7351c7c327f9d4a58200b1e207f79a9a7d2dd5ba0431ee4be9635",
+    "9c3dfd1e1e292f4c33c247f9798eccd862fa57d15095f7be700fdbe9651d02f7"
+   ]
+  }
  }
 }

@@ -117,7 +117,7 @@ foreach ( ThemeManager::choosable() as $slug => $m ) {
 $out .= '</div><p class="sp-help">Add your own theme by creating a folder in subjects/themes/ (see docs/THEME-DEVELOPER-GUIDE.md). Core updates never overwrite folders they do not ship.</p></section>';
 
 $out .= '<form method="post" novalidate><input type="hidden" name="sp_csrf" value="' . $token . '"><section class="sp-admin-section" aria-labelledby="h-custom"><h2 id="h-custom">Customise</h2>'
-      . '<p class="sp-help">Applies to the active theme. The dark and high-contrast themes keep their own colours so they stay readable.</p><div class="sp-form-grid">';
+      . '<p class="sp-help">Applies to the active theme. Visitors who choose dark or high-contrast display get their own palettes, so the page stays readable.</p><div class="sp-form-grid">';
 foreach ( sp_admin_keys( array( 'appearance' ) ) as $k ) {
 	if ( $k !== 'theme.active' ) {
 		$out .= sp_admin_field( $k, $values[ $k ], $errors );
