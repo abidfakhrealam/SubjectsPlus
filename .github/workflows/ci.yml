@@ -303,7 +303,8 @@ jobs:
           SP_DB_NAME: sp
         run: |
           export SP_INSTALL_CODE=$(sudo -u www-data php /var/www/html/tools/install-code.php | grep -oE '[A-Z0-9]{4}(-[A-Z0-9]{4}){3}')
-          node /tmp/prev/tests/e2e/sp-e2e.cjs --install --label "ci-before-upgrade-$SP_PREV"
+          # the previous release's own suite, with this checkout's Playwright (node_modules is not in /tmp/prev)
+          NODE_PATH="$GITHUB_WORKSPACE/node_modules" node /tmp/prev/tests/e2e/sp-e2e.cjs --install --label "ci-before-upgrade-$SP_PREV"
       - name: Upgrade as docs/UPGRADE.md says (new folder, keep config.php), apply the database updates
         run: |
           sudo cp /var/www/html/control/includes/config.php /var/www/html/control/includes/.installed /tmp/
