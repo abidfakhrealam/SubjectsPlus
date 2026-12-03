@@ -122,8 +122,9 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     sql("DELETE FROM pluslet WHERE title = 'Security test feed' AND type = 'Feed'");
     ok('feed proxy: configured feed and staff preview allowed', known.status() !== 403 && staffFeed.status() !== 403, `configured ${known.status()}, staff ${staffFeed.status()}`);
     let limited = 0;
-    for (let i = 0; i < 32; i++) if ((await feed(anon, 'https://feeds.example.org/r' + i)).status() === 429) limited++;
-    ok('feed proxy rate limit', limited > 0, `${limited} of 32 rapid requests answered 429`);
+    // 64: the limit (30 a minute) counts in fixed minutes, so requests that straddle a minute boundary split in two
+    for (let i = 0; i < 64; i++) if ((await feed(anon, 'https://feeds.example.org/r' + i)).status() === 429) limited++;
+    ok('feed proxy rate limit', limited > 0, `${limited} of 64 rapid requests answered 429`);
     for (const p of ['/assets/cache/recordlist.xml', '/assets/cache/htmlpurifier/', '/control/includes/config.php.security-test', '/tests/security/helper.php',
       '/subjects/themes/base/pages/faq.php', '/subjects/themes/splux/pages/includes/splux-site-header.php', '/subjects/themes/base/pages.lock.json']) {
       const r = await anon.request.get(B + p, { maxRedirects: 0 });
