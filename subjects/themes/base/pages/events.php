@@ -4,9 +4,6 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
  * Public events: upcoming list (default), past events (archive) and a month calendar, with search
  * and filters. Subscribe link: events-ics.php (all published events as an iCalendar feed).
  */
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 use SubjectsPlus\Core\Events;
 use SubjectsPlus\Core\Html;
 

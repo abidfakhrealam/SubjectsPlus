@@ -8,9 +8,6 @@ use SubjectsPlus\Control\SlackMessenger;
 use SubjectsPlus\Control\ProblemReportService;
 
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 
 $problemReportService = new ProblemReportService();

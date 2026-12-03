@@ -13,9 +13,6 @@ use SubjectsPlus\Control\ReCaptchaService;
 
 // 4.8.5: the base footer no longer needs jQuery, so this page loads none
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 /**
  *

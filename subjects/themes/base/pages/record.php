@@ -12,9 +12,6 @@ use SubjectsPlus\Control\Querier;
 use SubjectsPlus\Control\CompleteMe;
 use SubjectsPlus\Control\DbHandler;    
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 
 if (isset($_GET["id"])) {

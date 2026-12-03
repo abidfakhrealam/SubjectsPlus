@@ -16,9 +16,7 @@ use SubjectsPlus\Control\SubjectsPlus\Control;
 $use_jquery = array("ui", "ui_styles", "colorbox");  // don't want the UI styles?  remove ui_styles from array
 //$use_jquery = array('sp_legacy');
 
-require_once "../control/includes/autoloader.php"; // need to use this if header not loaded yet
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
+// config.php, functions.php and the autoloader are loaded by the page router (subjects/guide.php)
 
 
 $db = new Querier;

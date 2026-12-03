@@ -1,9 +1,6 @@
 <?php
 if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // theme page: runs only through subjects/<page>.php
 /** One event (published and visible), with schema.org data, calendar download and registration link. */
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 use SubjectsPlus\Core\Events;
 use SubjectsPlus\Core\Html;
 

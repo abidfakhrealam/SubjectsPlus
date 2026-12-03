@@ -8,9 +8,6 @@ if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // them
 use SubjectsPlus\Control\SiteSearch;
 use SubjectsPlus\Core\Html;
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 // 4.8.5: no jQuery on the search page
 $e          = fn( $s ) => Html::e( (string) $s );

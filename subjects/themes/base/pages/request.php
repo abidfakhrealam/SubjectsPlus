@@ -10,9 +10,6 @@ use SubjectsPlus\Control\RecordSettings;
 use SubjectsPlus\Control\Workflow;
 use SubjectsPlus\Control\Querier;
 
-require_once "../control/includes/config.php";
-require_once "../control/includes/functions.php";
-require_once "../control/includes/autoloader.php";
 
 if ( session_status() !== PHP_SESSION_ACTIVE ) {
 	session_start();
