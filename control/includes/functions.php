@@ -55,6 +55,10 @@ sp_send_csp();
 if ( isset( $all_ptags ) && is_array( $all_ptags ) && ! in_array( 'approver', $all_ptags, true ) ) {
 	$all_ptags[] = 'approver';
 }
+// raw_html (4.8.5): keeps a person's HTML as written when staff HTML is cleaned ($sp_sanitize_staff_html)
+if ( isset( $all_ptags ) && is_array( $all_ptags ) && ! in_array( 'raw_html', $all_ptags, true ) ) {
+	$all_ptags[] = 'raw_html';
+}
 
 
 //////////////////////////////
