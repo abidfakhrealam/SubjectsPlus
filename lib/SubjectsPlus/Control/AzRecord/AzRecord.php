@@ -50,6 +50,7 @@ class AzRecord
 INNER JOIN location_title ON location.location_id = location_title.location_id
 INNER JOIN title ON location_title.title_id = title.title_id
 WHERE title.title_id = :id", new LocationFactory(), $id);
+        $locations_array = array();
         foreach ($locations as $location) {
             $locations_array[] = $location->toArray();
         }
@@ -63,6 +64,7 @@ WHERE title.title_id = :id", new LocationFactory(), $id);
         $statement->bindParam(':title_id', $title_id);
         $statement->execute();
         $results = $statement->fetchAll();
+        $subjects_array = array();
         foreach ($results as $result) {
             $subjects_array[] = array("subjectId" => $result['subject_id']);
         }
