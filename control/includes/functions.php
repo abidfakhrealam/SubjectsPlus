@@ -339,19 +339,53 @@ function sp_access_url( $url, $restriction ) {
 	return \SubjectsPlus\Control\AccessLinks::url( $url, $restriction );
 }
 
+/** Session marker set at sign-in: an HMAC of the email with $salt (changing $salt signs everyone out). */
+function sp_session_checkit( $email, $salt ) {
+	return hash_hmac( 'sha256', strtolower( trim( (string) $email ) ), (string) $salt );
+}
+
+/**
+ * Fingerprint of the account a session belongs to: changes when the password is changed or reset, or the
+ * account is switched off, so other signed-in sessions of that account end at their next check.
+ */
+function sp_session_fingerprint( $password_hash, $active ) {
+	global $salt;
+
+	return hash_hmac( 'sha256', (int) $active . '|' . (string) $password_hash, 'sp-session|' . (string) $salt );
+}
+
+/** Store the current account state in this session (sign-in, and after the user changes their own password). */
+function sp_session_bind_account( $staff_id ) {
+	$st = ( new Querier() )->getConnection()->prepare( 'SELECT password, active FROM staff WHERE staff_id = ?' );
+	$st->execute( array( (int) $staff_id ) );
+	$row = $st->fetch( PDO::FETCH_ASSOC );
+	$_SESSION['sp_account_fp']      = $row ? sp_session_fingerprint( $row['password'], $row['active'] ) : '';
+	$_SESSION['sp_account_checked'] = time();
+}
+
 function checkSession() {
 
 	global $salt, $sp_session_idle_minutes;
 
-	if ( isset( $_SESSION['checkit'] ) ) {
+	$result = "failure";
+	if ( isset( $_SESSION['checkit'], $_SESSION['email'] ) && is_string( $_SESSION['checkit'] )
+		&& hash_equals( sp_session_checkit( $_SESSION['email'], $salt ), $_SESSION['checkit'] ) ) {
+		$result = "ok";
+	}
 
-		if ( md5( $_SESSION['email'] ) . $salt == $_SESSION['checkit'] ) {
-			$result = "ok";
-		} else {
-			$result = "failure";
+	// Every 5 minutes: is the account still active, with the password this session signed in with?
+	// A password change or reset, or switching the account off, ends the account's other sessions.
+	if ( $result === "ok" && isset( $_SESSION['staff_id'] ) && time() - (int) ( $_SESSION['sp_account_checked'] ?? 0 ) > 300 ) {
+		$st = ( new Querier() )->getConnection()->prepare( 'SELECT password, active FROM staff WHERE staff_id = ?' );
+		$st->execute( array( (int) $_SESSION['staff_id'] ) );
+		$row = $st->fetch( PDO::FETCH_ASSOC );
+		$fp  = $row ? sp_session_fingerprint( $row['password'], $row['active'] ) : '';
+		if ( ! $row || (int) $row['active'] !== 1 || ! isset( $_SESSION['sp_account_fp'] ) || ! hash_equals( (string) $_SESSION['sp_account_fp'], $fp ) ) {
+			$_SESSION = array();
+			$_SESSION['sp_auth_error'] = sp_h( _( 'Your account changed (new password, or switched off). Please sign in again.' ) );
+			return "failure";
 		}
-	} else {
-		$result = "failure";
+		$_SESSION['sp_account_checked'] = time();
 	}
 
 	// Idle timeout: a staff session that has not been used for $sp_session_idle_minutes (config.php,
@@ -435,7 +469,7 @@ function isCool( $emailAdd = "", $password = "", $shibboleth = false ) {
 			session_regenerate_id( true ); // delete the pre-login session (session fixation)
 
 // Create session vars for the basic types
-			$_SESSION['checkit']      = md5( $user[0][4] ) . $salt;
+			$_SESSION['checkit']      = sp_session_checkit( $user[0][4], $salt );
 			$_SESSION['staff_id']     = $user[0][0];
 			$_SESSION['ok_ip']        = $user[0][1];
 			$_SESSION['fname']        = $user[0][2];
@@ -456,6 +490,7 @@ function isCool( $emailAdd = "", $password = "", $shibboleth = false ) {
 				$_SESSION[ $value ] = 1;
 			}
 
+			sp_session_bind_account( (int) $user[0][0] );
 			$result = "success";
 		}
 	} else {

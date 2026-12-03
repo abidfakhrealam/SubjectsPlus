@@ -454,15 +454,6 @@ if ( ! is_writable( $lstrConfigFilePath ) ) {
 			_( "Enter a comma separated list of headers.  The header name you put here will correspond to a header file on the server.  E.g., 'chc' would point to subjects/includes/header_chc.php" )
 		),
 
-		"subjects_theme" => array(
-			_( "Institution code (LTI)" ),
-			_( "Only used by the Blackboard LTI views (\"med\" selects the medical-library layout). Public site themes are chosen in Admin → Themes; page overrides in subjects/themes/<name>/ ended in 4.8.3." ),
-			"string",
-			"appearance",
-			"small",
-			"",
-			""
-		),
 
 		"css_override" => array(
 			_( "Use your own CSS" ),
@@ -1161,7 +1152,7 @@ if ( ! is_writable( $lstrConfigFilePath ) ) {
 			if ( $lobjReturn ) {
 				//if salt changed, log current person out and back in
 				if ( $lobjConfig->getChangeSalt() ) {
-					$_SESSION['checkit'] = md5( $_SESSION['email'] ) . $lobjReturn[1];
+					$_SESSION['checkit'] = sp_session_checkit( $_SESSION['email'], $lobjReturn[1] );
 				}
 
 				\SubjectsPlus\Control\AuditLog::add( 'settings.config', 'config', 'config.php', 'Site configuration saved (Admin → Config Site)',
