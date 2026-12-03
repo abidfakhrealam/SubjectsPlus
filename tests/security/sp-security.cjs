@@ -174,9 +174,11 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('usage recording can be switched off', offAdded === 0, `${offAdded} rows added with $stats_record_usage = FALSE: ` + sql("SELECT page_title FROM stats ORDER BY stats_id DESC LIMIT 3").replace(/\n/g, ', '));
     config({ stats_record_usage: true });
     before = +sql('SELECT COUNT(*) FROM stats');
-    for (let i = 0; i < 130; i++) await anon.request.get(`${B}/subjects/track.php?page_title=sec${i}&event_type=view`, { headers: UA });
+    // 260: the limit (120 a minute) counts in fixed minutes, so hits that straddle a minute boundary split in two;
+    // over at most two minutes, at most 240 can be recorded
+    for (let i = 0; i < 260; i++) await anon.request.get(`${B}/subjects/track.php?page_title=sec${i}&event_type=view`, { headers: UA });
     const added = +sql('SELECT COUNT(*) FROM stats') - before;
-    ok('usage beacon rate limit', added > 0 && added <= 120, `${added} of 130 rapid hits recorded`);
+    ok('usage beacon rate limit', added > 0 && added <= 240, `${added} of 260 rapid hits recorded`);
     sql("DELETE FROM stats WHERE page_title LIKE 'sec%'");
 
     // removed and guarded entry points
