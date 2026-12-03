@@ -1,5 +1,20 @@
 # Publishing SubjectsPlus on GitHub and releasing
 
+## Every release (4.8.4 on), in short
+
+```sh
+git checkout -b release-4.8.5 origin/main
+tools/release.sh bump 4.8.5          # sets the number in every file, adds "## 4.8.5 — <today>" to CHANGELOG.md
+# write the changelog section, commit, push, open the pull request; CI runs  tools/release.sh check
+# after the pull request is merged:
+git checkout main && git pull
+tools/release.sh publish 4.8.5       # refuses unless main is clean, up to date and says 4.8.5;
+                                     # creates the release and tag as you, the workflow attaches the archives
+```
+
+Never create the release or push the tag before the pull request is merged: the tag would point at the old
+code and the release workflow stops ("version.php says … but the tag is …").
+
 ## A. First export to GitHub (one time)
 
 Prerequisites: `git` 2.28+, a GitHub account or organisation, and either the GitHub CLI (`gh auth login`) or an

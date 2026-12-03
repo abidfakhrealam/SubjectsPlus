@@ -181,7 +181,8 @@ if ( $step === 'database' && isset( $_POST['action'] ) ) {
 		} catch ( \LogicException $e ) {
 			// connection test finished
 		} catch ( \PDOException $e ) { // (a RuntimeException too, so it must come first)
-			$errors[] = 'Could not connect: ' . Database::shortError( $e ) . ( $mode === 'existing' ? ' — or choose “Create the database and user for me”.' : '' );
+			$errors[] = 'Could not connect: ' . Database::shortError( $e ) . ( $mode === 'existing' ? ' — or choose “Create the database and user for me”.'
+				: Database::adminSignInHelp( $e, (string) ( $_POST['admin_user'] ?? '' ), $db['name'], $db['user'] ) );
 		} catch ( \RuntimeException $e ) {
 			$errors[] = $e->getMessage();
 		}

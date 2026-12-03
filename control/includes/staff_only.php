@@ -24,3 +24,9 @@ if ( checkSession() !== 'ok' || empty( $_SESSION['staff_id'] ) ) {
 // helper scripts are only called by SubjectsPlus' own pages: refuse cross-site requests (CSRF),
 // including GET requests, because several helpers change data on GET.
 sp_require_same_origin( true );
+// and, like every staff page (includes/header.php), the session's CSRF token on requests that change data
+// (assets/js/admin/sp-csrf.js adds it to the pages' own fetch/XHR/form requests)
+if ( ( $GLOBALS['sp_csrf_tokens'] ?? true ) && sp_is_state_changing_request() && ! sp_csrf_valid() ) {
+	error_log( 'SubjectsPlus: CSRF token missing or wrong for ' . ( $_SERVER['SCRIPT_NAME'] ?? '' ) );
+	sp_deny( 403, 'Your session token is missing or out of date. Reload the page and try again.' );
+}

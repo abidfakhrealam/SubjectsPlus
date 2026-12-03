@@ -191,6 +191,18 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('idle staff session is signed out', /login\.php/.test(ip.url()) && /without activity/i.test(await ip.textContent('body')), ip.url().replace(B, ''));
     await idle.close();
 
+    // a password change elsewhere ends the account's other sessions (checked every 5 minutes)
+    const elsewhere = await signIn(browser, STAFF);
+    const osid = (await elsewhere.cookies(B)).find(c => /^(PHPSESSID|SP|SESS)/i.test(c.name) || c.httpOnly);
+    const oldHash = sql(`SELECT password FROM staff WHERE email = '${STAFF[0]}'`);
+    sql(`UPDATE staff SET password = CONCAT(password, 'x') WHERE email = '${STAFF[0]}'`);
+    helper(['age-session', osid.value, '0', '1']);
+    const op = await elsewhere.newPage();
+    await op.goto(B + '/control/records/');
+    ok('password changed elsewhere: other sessions are signed out', /login\.php/.test(op.url()) && /account changed/i.test(await op.textContent('body')), op.url().replace(B, ''));
+    sql(`UPDATE staff SET password = '${oldHash.replace(/'/g, "''")}' WHERE email = '${STAFF[0]}'`);
+    await elsewhere.close();
+
     // strict Content-Security-Policy
     const hdr = (await anon.request.get(B + '/subjects/')).headers()['content-security-policy'] || '';
     const scriptSrc = (hdr.match(/script-src[^;]*/) || [''])[0];

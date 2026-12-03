@@ -39,6 +39,8 @@ jobs:
           tools: phpstan:2.1
       - name: PHPStan (level 1; phpstan-baseline.neon holds the problems known in 4.8 — new code must be clean)
         run: phpstan analyse --no-progress --memory-limit=2G -c phpstan.neon.dist
+      - name: Release number is the same in every file, and the changelog has its section
+        run: bash tools/release.sh check "$(sed -n "s/^\$sp_version = '\([^']*\)';.*/\1/p" control/includes/version.php)"
 
   e2e:
     needs: lint
@@ -93,6 +95,11 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/security/sp-security.cjs
+      - name: Accessibility (axe-core, WCAG 2.1 AA) on every theme's public pages and the main staff pages
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/a11y/sp-a11y.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -154,6 +161,11 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/security/sp-security.cjs
+      - name: Accessibility (axe-core, WCAG 2.1 AA) on every theme's public pages and the main staff pages
+        env:
+          SP_BASE: http://localhost
+          SP_ROOT: /var/www/html
+        run: node tests/a11y/sp-a11y.cjs
       - if: always()
         uses: actions/upload-artifact@v7
         with:

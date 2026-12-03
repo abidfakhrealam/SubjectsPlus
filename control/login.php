@@ -50,14 +50,14 @@ if ( isset( $use_shibboleth ) && $use_shibboleth == true ) {
     <p>" . _( "If you are seeing this page, please contact the" ) . " <a href=\"mailto:$administrator_email\">" . ( "SubjectsPlus Admin" ) . "</a>.</p>
     <p>" . _( "Perhaps you have not yet been entered as a user into SubjectsPlus, or your email address has changed since you were entered." ) . "</p>";
 
-	$logo = "<img src=\"$AssetPath" . "images/admin/logo_v3_full.png\" border=\"0\" />\n
+	$logo = "<img src=\"$AssetPath" . "images/admin/logo_v3_full.png\" alt=\"SubjectsPlus\" border=\"0\" />\n
 <br />";
 
 	?>
 
     <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
             "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-    <html xmlns="http://www.w3.org/1999/xhtml">
+    <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
         <link rel="stylesheet" href="<?php echo getControlURL(); ?>includes/css.php<?php echo sp_asset_v(); ?>" type="text/css" media="all"/>
@@ -312,13 +312,13 @@ $login_form = $introtext . $sp_auth_html . ( sp_auth_local_enabled() ? '
 '</form>
 ' : '' );
 
-$logo = "<img src=\"$AssetPath" . "images/admin/logo_v3_full.png\" border=\"0\" />\n
+$logo = "<img src=\"$AssetPath" . "images/admin/logo_v3_full.png\" alt=\"SubjectsPlus\" border=\"0\" />\n
 <br />";
 
 
 ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <link rel="stylesheet" href="<?php echo getControlURL(); ?>includes/css.php<?php echo sp_asset_v(); ?>" type="text/css" media="all"/>

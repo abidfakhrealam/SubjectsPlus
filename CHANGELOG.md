@@ -1,6 +1,40 @@
 # Changelog
 
-## 4.8.3 — unreleased
+## 4.8.4 — 2026-12-03
+
+Security and clean-up release. No database updates. **Everyone signed in is signed out once** by the update.
+
+### Security
+- Staff sessions now end when the account's password is changed or reset elsewhere, or the account is switched
+  off (checked every 5 minutes). The session marker is an HMAC of the email instead of `md5(email) . $salt`.
+- The JavaScript helpers that staff pages call (`control/includes/staff_only.php`) now require the CSRF token
+  on requests that change data, like every staff page.
+- Removed `control/records/update_record.php` and `get_record.php`: unused, and they let any signed-in staff
+  member read or change any database record.
+- The "splux" header style no longer loads Bootstrap from cdnjs (the Content-Security-Policy blocked it anyway).
+- The "Organize resources" page escapes the guide name it shows.
+
+### Fixed
+- PHP warnings in Organize resources (`manage_items.php`) and the database-record helpers (`AzRecord`, `TitleFactory`).
+- Accessibility: the sign-in page has a language and a logo text alternative; TalkBack filter links are underlined.
+- The installer explains MariaDB/MySQL error 1698 (root may only sign in from the server's own command line,
+  as on Ubuntu) and shows the SQL to create the database and user by hand.
+
+### Clean-up
+- Removed `subjects/index_c.php` and `control/migrate_to_v1_from_v09.php` (unused).
+- `$subjects_theme` is now `$lti_layout` (only the Blackboard LTI views read it; the old name still works) and is
+  no longer on the Config Site page.
+
+### Release process and tests
+- `tools/release.sh bump|check|publish <version>`: sets the release number in every file that keeps it, checks
+  them, and publishes the GitHub release as you after the merge (it refuses unless `main` is that release).
+  CI runs the check on every change.
+- New accessibility checks in CI (`tests/a11y/sp-a11y.cjs`, axe-core, WCAG 2.1 AA): the public pages of every
+  theme and the main staff pages; serious problems fail unless listed in `tests/a11y/baseline.json` (empty).
+- The security suite checks that a password change elsewhere signs the account's other sessions out.
+
+
+## 4.8.3 — 2026-12-03
 
 All themes now live in **`subjects/themes/`**, and the Splux look is a real theme.
 

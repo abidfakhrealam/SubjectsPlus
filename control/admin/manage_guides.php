@@ -49,7 +49,7 @@ if ($value[7] != "1") { $active = " <span style=\"font-size:smaller; color: #666
 
 $row_colour = ($row_count % 2) ? $colour1 : $colour2;
 $staff_list .= "<div class=\"$row_colour striper\" style=\"clear: both; float: left; width: 60%;\">
-<input type=\"checkbox\" name=\"guide-$value[0]\" value=\"$value[0]\"><a class=\"showmedium-reloader selectable-guide\" href=\"../guides/metadata.php?subject_id=$value[0]&wintype=pop\"><i class=\"fa fa-gear fa-lg\" title=\"$edit_text\" alt=\"$edit_text\"></i></a> 
+<input type=\"checkbox\" name=\"guide-$value[0]\" value=\"$value[0]\"><a class=\"showmedium-reloader selectable-guide\" href=\"../guides/metadata.php?subject_id=$value[0]&wintype=pop\" aria-label=\"$edit_text\"><i class=\"fa fa-gear fa-lg\" title=\"$edit_text\" aria-hidden=\"true\"></i></a> 
 &nbsp;&nbsp; <a target=\"_blank\" href=\"../../subjects/guide.php?subject=$value[6]\"><i class=\"fa fa-eye fa-lg\" title=\"$view_text\" alt=\"$view_text\"></i></a> 
 &nbsp;&nbsp; <a class=\"showmedium\" href=\"../guides/link_checker.php?subject_id=$value[0]&wintype=pop\"><i class=\"fa fa-link fa-lg\" title=\"$linkcheck_text\" alt=\"$linkcheck_text\"></i></a> 
 &nbsp;&nbsp; <a href=\"../guides/guide.php?subject_id=$value[0]\">$value[1]</a> $active</div>

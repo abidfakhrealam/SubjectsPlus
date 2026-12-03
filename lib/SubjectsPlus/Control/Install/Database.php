@@ -81,7 +81,7 @@ class Database {
 		try {
 			$pdo = self::connect( $host, $port, $admin[0], $admin[1] );
 		} catch ( \PDOException $e ) {
-			throw new \RuntimeException( 'Could not sign in to the database server with the administrator account: ' . self::shortError( $e ) );
+			throw new \RuntimeException( 'Could not sign in to the database server with the administrator account: ' . self::shortError( $e ) . self::adminSignInHelp( $e, $admin[0], $dbname, $user ) );
 		}
 		$log = array();
 		try {
@@ -139,6 +139,27 @@ class Database {
 	}
 
 	/** Error text without the DSN or password. */
+	/**
+	 * Extra help when the administrator account is refused because the server only lets it sign in
+	 * from its own command line (MariaDB / MySQL on Ubuntu and Debian: root uses unix_socket or
+	 * auth_socket, error 1698), so a password typed here can never work.
+	 */
+	public static function adminSignInHelp( \Throwable $e, $adminUser, $dbname, $dbuser ) {
+		$m = $e->getMessage();
+		if ( strpos( $m, '1698' ) === false && ! ( strpos( $m, '1045' ) !== false && strtolower( (string) $adminUser ) === 'root' ) ) {
+			return '';
+		}
+		$dbname = self::validName( $dbname ) ? $dbname : 'subjectsplus';
+		$dbuser = self::validUser( $dbuser ) ? $dbuser : 'subjectsplus';
+
+		return ' This server lets "' . $adminUser . '" sign in only from its own command line (sudo mysql), never with a password from a web page,'
+			. ' so this option cannot work with it. Run this on the server (choose your own password), then pick'
+			. ' "I have already created an empty database and a user": sudo mysql -e "CREATE DATABASE ' . $dbname
+			. ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER \'' . $dbuser . '\'@\'localhost\' IDENTIFIED BY \'YOUR-PASSWORD\';'
+			. ' CREATE USER \'' . $dbuser . '\'@\'127.0.0.1\' IDENTIFIED BY \'YOUR-PASSWORD\'; GRANT ALL ON ' . $dbname . '.* TO \'' . $dbuser . '\'@\'localhost\';'
+			. ' GRANT ALL ON ' . $dbname . '.* TO \'' . $dbuser . '\'@\'127.0.0.1\';"';
+	}
+
 	public static function shortError( \Throwable $e ) {
 		$msg = $e->getMessage();
 		$msg = preg_replace( '/^SQLSTATE\[[^\]]+\]\s*(\[\d+\])?\s*/', '', $msg );

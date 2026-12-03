@@ -1312,6 +1312,10 @@ class Staff {
 			return 2;
 		} else if ( $r ) {
 			$updateChangeTable = changeMe( "staff", "update", $this->_staff_id, "password update", $_SESSION['staff_id'] ?? $this->_staff_id ); // the staff member themselves when reset by email
+			// changing your own password keeps this session; the account's other sessions end (checkSession)
+			if ( isset( $_SESSION['staff_id'] ) && (int) $_SESSION['staff_id'] === (int) $this->_staff_id && function_exists( 'sp_session_bind_account' ) ) {
+				sp_session_bind_account( (int) $this->_staff_id );
+			}
 
 			return true;
 		}

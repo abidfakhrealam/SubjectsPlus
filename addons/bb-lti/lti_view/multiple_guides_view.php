@@ -13,7 +13,7 @@ include("../../control/includes/autoloader.php");
 require_once("../../control/includes/config.php");
 require_once("../../control/includes/functions.php");
 
-global $subjects_theme;
+$subjects_theme = (string) ( $GLOBALS['lti_layout'] ?? $GLOBALS['subjects_theme'] ?? '' ); // config: $lti_layout (4.8.4; $subjects_theme before)
 if ($subjects_theme == "med"){
 	include("../../subjects/includes/header_med.php");
 }else{

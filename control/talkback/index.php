@@ -255,15 +255,15 @@ function genTalkBacks($tbArray, $show_response = 1) {
 
     $tb_answer .= "
             <div style=\"clear: both; float: left;  padding: 3px 5px; width: 98%;\" class=\"striper $row_colour\">
-                <div style=\"float: left; width: 32px; max-width: 5%;\"><a class=\"showmedium-reloader\" style=\"color: #333;\" href=\"talkback.php?talkback_id=$value[0]&amp;wintype=pop\"><i class=\"fa fa-pencil fa-lg\" alt=\"" . _("Edit") . "\"></i></a></div>
+                <div style=\"float: left; width: 32px; max-width: 5%;\"><a class=\"showmedium-reloader\" style=\"color: #333;\" href=\"talkback.php?talkback_id=$value[0]&amp;wintype=pop\" aria-label=\"" . _("Edit") . "\"><i class=\"fa fa-pencil fa-lg\" aria-hidden=\"true\"></i></a></div>
                 <div style=\"float: left; width: $first_div_width;\">
-                 $tb_tagger<strong>Q:</strong> $short_question <span class=\"sp-meta\" style=\" font-size: 10px;\">($q_from, $value[date_formatted])</span>
+                 $tb_tagger<strong>Q:</strong> $short_question <span class=\"sp-meta\" style=\"font-size: 12px; color: #343b45;\">($q_from, $value[date_formatted])</span>
                  $cattags
                 </div>";
 
     if (isset($show_response) && $show_response == 1) {
       $tb_answer .= "<div style=\"float: left; width: 45%; margin-left: 4%;\">
-                 <strong>A:</strong> $short_answer <span class=\"sp-meta\" style=\" font-size: 10px;\">$mod_line</span>
+                 <strong>A:</strong> $short_answer <span class=\"sp-meta\" style=\"font-size: 12px; color: #343b45;\">$mod_line</span>
                 </div>
             ";
     }

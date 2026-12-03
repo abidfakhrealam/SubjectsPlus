@@ -25,6 +25,10 @@ if(isset($_GET['subject_id']))
 	$postvar_subject_id = (string) (int) $_GET['subject_id']; // echoed into a <script> below
 }
 $nocookies = "";
+$subject_id   = 0;
+$subject_name = '';
+$shortform    = '';
+$response     = '';
 
 if (isset($_REQUEST["subject_id"])) {
 
@@ -44,7 +48,7 @@ if (isset($_REQUEST["subject_id"])) {
 
     $subject_id = (int) $_COOKIE["our_guide_id"];
     $subject_name = $_COOKIE["our_guide"];
-    $shortform = $_COOKIE["our_shortform"];
+    $shortform = (string) $_COOKIE["our_shortform"];
 } else {
 
     $nocookies = "yes";
@@ -134,7 +138,7 @@ if ($nocookies == "yes") {
     $title_line = _("Organize Resources");
 } else {
 
-    $title_line =  _("Organize Resources for ") . "$subject_name";
+    $title_line =  _("Organize Resources for ") . sp_h( (string) $subject_name );
     $response = "<div id=\"feedback\" class=\"feedback\"></div>
     <p id=\"savour\" align=\"center\"><button id=\"save_guide\" class=\"button pure-button pure-button-primary\" style=\"display:none;\">" . _("SAVE CHANGES") . "</button></p>";
 }
@@ -163,7 +167,7 @@ if (isset($_GET["wintype"]) && $_GET["wintype"] == "pop") {
     $links_box = "
         <ul>
         <li><a href=\"guide.php?subject_id=$subject_id\">" . _("Admin guide") . "</a></li>
-        <li><a target=\"_blank\" href=\"$PublicPath" . "guide.php?subject=$shortform\">" . _("Public guide") . "</a></li>
+        <li><a target=\"_blank\" href=\"$PublicPath" . "guide.php?subject=" . rawurlencode( (string) $shortform ) . "\">" . _("Public guide") . "</a></li>
         </ul>";
 
    makePluslet(_("View Guide"), $links_box, "no_overflow");     
