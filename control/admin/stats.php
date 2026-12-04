@@ -41,6 +41,14 @@ $sections = array(
 	'vendors'   => array( _( "Vendors" ), function () use ( $report ) { return $report->byVendor(); } ),
 	'links'     => array( _( "Links" ), function () use ( $report ) { return $report->topLinks( 5000 ); } ),
 	'tabs'      => array( _( "Tabs" ), function () use ( $report ) { return $report->topTabs( 5000 ); } ),
+	// 4.8.8: by subject area
+	'subjects'  => array( _( "Subjects" ), function () use ( $report ) {
+		return array_map( function ( $r ) { $r['subject'] = $r['subject'] !== '' ? $r['subject'] : '(no subject)'; return $r; }, $report->bySubject() );
+	} ),
+	'subject_databases' => array( _( "Databases by subject" ), function () use ( $report ) {
+		return array_map( function ( $r ) { $r['subject'] = $r['subject'] !== '' ? $r['subject'] : '(no subject)'; return $r; }, $report->databasesBySubject() );
+	} ),
+	'subject_guides' => array( _( "Guides of a subject" ), function () use ( $report ) { return $report->guidesInSubject( (int) ( $_GET['subject'] ?? 0 ) ); } ),
 	'daily'     => array( _( "Daily" ), function () use ( $report ) {
 		$o = array();
 		foreach ( $report->daily() as $day => $v ) {
@@ -161,8 +169,37 @@ $api = array_map( function ( $u ) use ( $num ) {
 	return array( sp_h( (int) $u['client_id'] === 0 ? _( "legacy key / no key" ) : $u['name'] ), sp_h( $u['service'] ), $num( $u['ok'] ), $num( $u['limited'] ), $num( $u['errors'] ) );
 }, ApiClients::usage( $days ) );
 
+// 4.8.8: by subject area, with the guides of one subject (?subject=N)
+$sp_dbs_by = array();
+foreach ( $report->databasesBySubject() as $r ) {
+	$sp_dbs_by[ (int) $r['subject_id'] ] = $r;
+}
+$subjects = array_map( function ( $r ) use ( $num, $qs, $sp_dbs_by ) {
+	$name = $r['subject'] !== '' ? html_entity_decode( (string) $r['subject'], ENT_QUOTES ) : _( "(no subject)" );
+
+	return array( '<a href="' . sp_h( $qs( array( 'subject' => (int) $r['subject_id'] ) ) ) . '#stats-subject">' . sp_h( $name ) . '</a>', $num( $r['guides'] ), $num( $r['views'] ), $num( $r['tabs'] ),
+		$num( $r['links'] ), $num( $r['db_clicks'] ), $num( $sp_dbs_by[ (int) $r['subject_id'] ]['clicks'] ?? 0 ) );
+}, $report->bySubject() );
+$sp_subject_box = '';
+$sp_subject_tbl = '';
+if ( isset( $_GET['subject'] ) && is_scalar( $_GET['subject'] ) ) {
+	$sp_sid  = (int) $_GET['subject'];
+	$sp_name = $sp_sid > 0 ? (string) \SubjectsPlus\Control\Schema::conn()->query( 'SELECT discipline FROM discipline WHERE discipline_id = ' . $sp_sid )->fetchColumn() : _( "(no subject)" );
+	$sp_rows = array_map( function ( $r ) use ( $num ) {
+		return array( '<a href="../guides/guide.php?subject_id=' . (int) $r['subject_id'] . '">' . sp_h( html_entity_decode( (string) $r['guide'], ENT_QUOTES ) ) . '</a>', $num( $r['views'] ), $num( $r['tabs'] ), $num( $r['clicks'] ) );
+	}, $report->guidesInSubject( $sp_sid ) );
+	$sp_subject_box = '<div id="stats-subject"></div>' . sprintf( _( "Guides of %s" ), sp_h( html_entity_decode( $sp_name, ENT_QUOTES ) ) ) . ' <a class="stats-csv" href="' . sp_h( $qs( array( 'export' => 'subject_guides', 'subject' => $sp_sid ) ) ) . '">' . _( "CSV" ) . '</a>';
+	$sp_subject_tbl = $tbl( array( _( "Guide" ), _( "Views" ), _( "Tab clicks" ), _( "Link clicks" ) ), $sp_rows, $none );
+}
+
 print '<div class="pure-g"><div class="pure-u-1">';
 makePluslet( sprintf( _( "Usage, %s to %s" ), $from, $to ), $form . $cards . $svg, "no_overflow" );
+makePluslet( _( "By subject" ) . $csv( 'subjects' ) . ' <a class="stats-csv" href="' . sp_h( $qs( array( 'export' => 'subject_databases' ) ) ) . '">' . _( "CSV: databases by subject" ) . '</a>',
+	'<p class="smallgrey">' . _( "Guides are grouped by their subject areas (Admin → Disciplines); a guide in two subjects counts in both. “Databases of the subject” counts clicks on databases listed in the subject's guides, wherever they were clicked. Choose a subject to see its guides." ) . '</p>'
+	. $tbl( array( _( "Subject" ), _( "Guides" ), _( "Views" ), _( "Tab clicks" ), _( "Link clicks" ), _( "Database clicks in its guides" ), _( "Databases of the subject" ) ), $subjects, $none ), "no_overflow" );
+if ( $sp_subject_box !== '' ) {
+	makePluslet( $sp_subject_box, $sp_subject_tbl, "no_overflow" );
+}
 print '</div><div class="pure-u-1 pure-u-lg-1-2"><div class="stats-col">';
 makePluslet( _( "Guides" ) . $csv( 'guides' ), $tbl( array( _( "Guide" ), _( "Views" ), _( "Tab clicks" ), _( "Link clicks" ) ), $guides, $none ), "no_overflow" );
 makePluslet( _( "Tabs" ) . $csv( 'tabs' ), $tbl( array( _( "Tab" ), _( "Clicks" ) ), $tabs, $none ), "no_overflow" );

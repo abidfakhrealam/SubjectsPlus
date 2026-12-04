@@ -15,6 +15,7 @@ use SubjectsPlus\Control\DataExchange\RecordsExchange;
 use SubjectsPlus\Control\DataExchange\ListsExchange;
 use SubjectsPlus\Control\DataExchange\ReportsExchange;
 use SubjectsPlus\Control\DataExchange\KbartImport;
+use SubjectsPlus\Control\DataExchange\VendorDbImport;
 
 $subsubcat  = "";
 $subcat     = "records";
@@ -121,6 +122,7 @@ if ( isset( $_GET['download'] ) ) {
 $kinds = array(
 	'records' => array( 'label' => _( "e-resource records" ), 'can' => $can['import'] ),
 	'kbart'   => array( 'label' => _( "KBART title list" ), 'can' => $can['import'] ),
+	'vendor'  => array( 'label' => _( "database list from a vendor" ), 'can' => $can['import'] ),
 	'staff'   => array( 'label' => _( "staff" ), 'can' => $can['staff'] ),
 	'faqs'    => array( 'label' => _( "FAQs" ), 'can' => $can['faqs'] ),
 );
@@ -142,7 +144,9 @@ function ie_tmpdir() {
 
 /** Reads the stored upload and works out the plan for it. */
 function ie_plan( array $job ) {
-	$rows = Spreadsheet::read( $job['path'], $job['name'] );
+	// 4.8.8: MARC records of databases (.mrc, MARCXML) for the vendor import
+	$rows = $job['kind'] === 'vendor' ? VendorDbImport::readMarc( $job['path'] ) : null;
+	$rows = $rows ?? Spreadsheet::read( $job['path'], $job['name'] );
 	switch ( $job['kind'] ) {
 		case 'records':
 			return RecordsExchange::plan( $rows, $job['opt'] );
@@ -154,6 +158,15 @@ function ie_plan( array $job ) {
 			}
 
 			return RecordsExchange::plan( $conv, array( 'match' => 'url', 'protect' => array( 'format', 'access', 'status', 'az', 'subjects', 'source', 'ctags' ) ) + $job['opt'] );
+		case 'vendor':
+			$problem = null;
+			$known   = array_map( fn( $s ) => html_entity_decode( (string) $s, ENT_QUOTES ), ( new Querier )->getConnection()->query( "SELECT subject FROM subject" )->fetchAll( PDO::FETCH_COLUMN ) );
+			$conv    = VendorDbImport::toRecordRows( $rows, $job['opt'], $problem, $known );
+			if ( $problem ) {
+				return array( 'rows' => array(), 'errors' => array( $problem ), 'unknown' => array(), 'counts' => array( 'add' => 0, 'update' => 0, 'skip' => 0, 'error' => 0 ) );
+			}
+
+			return RecordsExchange::plan( $conv, array( 'match' => $job['opt']['match'] ?? 'url', 'protect' => array( 'format', 'access', 'status', 'az', 'source' ) ) + $job['opt'] );
 		case 'staff':
 			return ListsExchange::staffPlan( $rows, $job['opt'] );
 		case 'faqs':
@@ -182,7 +195,7 @@ if ( $step === 'preview' ) {
 		$ieMessage = ( $up && in_array( $up['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) )
 			? _( "The file is larger than the server allows (upload_max_filesize in php.ini)." )
 			: _( "Please choose a file (.xlsx or .csv)." );
-	} elseif ( ! preg_match( '/\.(xlsx|csv|tsv|txt)$/i', (string) $up['name'] ) ) {
+	} elseif ( ! preg_match( $kind === 'vendor' ? '/\.(xlsx|csv|tsv|txt|mrc|marc|xml)$/i' : '/\.(xlsx|csv|tsv|txt)$/i', (string) $up['name'] ) ) {
 		$ieMessage = _( "Please upload an Excel workbook (.xlsx) or a CSV/TSV file." );
 	} else {
 		$token = bin2hex( random_bytes( 12 ) );
@@ -199,6 +212,12 @@ if ( $step === 'preview' ) {
 				foreach ( array( 'format', 'access', 'status', 'subjects', 'category', 'free_access' ) as $k ) {
 					$opt[ $k ] = trim( (string) ( $_POST[ 'k_' . $k ] ?? '' ) );
 				}
+			}
+			if ( $kind === 'vendor' ) {
+				foreach ( array( 'format', 'access', 'status', 'subjects', 'category' ) as $k ) {
+					$opt[ $k ] = trim( (string) ( $_POST[ 'v_' . $k ] ?? '' ) );
+				}
+				$opt['use_subjects'] = ! empty( $_POST['v_use_subjects'] );
 			}
 			$_SESSION['sp_ie_jobs'][ $token ] = array( 'kind' => $kind, 'path' => $path, 'name' => basename( (string) $up['name'] ), 'opt' => $opt, 'staff' => $staffId );
 			$step                             = 'show';
@@ -247,6 +266,7 @@ if ( $job && $plan && $step === 'apply' ) {
 	switch ( $job['kind'] ) {
 		case 'records':
 		case 'kbart':
+		case 'vendor':
 			$done = RecordsExchange::apply( $plan, $staffId, $job['name'] );
 			break;
 		case 'staff':
@@ -270,7 +290,7 @@ if ( $job && $plan && $step === 'apply' ) {
 				$res = 'error';
 			}
 		}
-		$ieOutput .= '<tr class="ie-' . $res . '"><td>' . (int) $n . '</td><td><span class="ie-badge ie-b-' . $res . '">' . ie_h( $labels[ $res ] ?? $res ) . '</span></td><td>' . ie_h( $r['title'] ) . ( $r['id'] && in_array( $job['kind'], array( 'records', 'kbart' ), true ) ? ' <a href="record.php?record_id=' . (int) $r['id'] . '">#' . (int) $r['id'] . '</a>' : '' ) . '</td><td>' . ie_h( $text ) . '</td></tr>';
+		$ieOutput .= '<tr class="ie-' . $res . '"><td>' . (int) $n . '</td><td><span class="ie-badge ie-b-' . $res . '">' . ie_h( $labels[ $res ] ?? $res ) . '</span></td><td>' . ie_h( $r['title'] ) . ( $r['id'] && in_array( $job['kind'], array( 'records', 'kbart', 'vendor' ), true ) ? ' <a href="record.php?record_id=' . (int) $r['id'] . '">#' . (int) $r['id'] . '</a>' : '' ) . '</td><td>' . ie_h( $text ) . '</td></tr>';
 	}
 	$ieOutput .= '</tbody></table>';
 	$job = null;
@@ -324,6 +344,7 @@ if ( $job && $plan && $step === 'show' ) {
 $tabs = array(
 	'records' => _( "E-resource records" ),
 	'kbart'   => _( "KBART title lists" ),
+	'vendor'  => _( "Vendor database lists" ),
 	'reports' => _( "Usage reports" ),
 	'guides'  => _( "Guides" ),
 	'staff'   => _( "Staff" ),
@@ -448,6 +469,38 @@ switch ( $tab ) {
 		makePluslet( _( "Import a KBART title list" ), $can['import'] ? $importForm( 'kbart', $extra, false ) : $noPerm, "no_overflow" );
 		print '</div><div class="pure-u-1 pure-u-lg-1-2">';
 		makePluslet( _( "About KBART" ), $help, "no_overflow" );
+		print '</div>';
+		break;
+
+	case 'vendor':
+		$opt = function ( $rows, $sel = '' ) {
+			$o = '';
+			foreach ( $rows as $v ) {
+				$o .= '<option' . ( $v === $sel ? ' selected' : '' ) . '>' . ie_h( $v ) . '</option>';
+			}
+
+			return $o;
+		};
+		$fmts   = array_map( function ( $f ) { return $f[1]; }, RecordSettings::formats() );
+		$restrs = array_map( function ( $r ) { return $r[1]; }, RecordSettings::restrictions() );
+		$cats   = array_map( function ( $s ) { return html_entity_decode( $s, ENT_QUOTES ); }, $db->query( "SELECT source FROM source ORDER BY rs, source" )->fetchAll( PDO::FETCH_COLUMN ) );
+		$extra  = '<p class="ie-note">' . _( "Also MARC records of databases (.mrc or MARCXML .xml)." ) . '</p>'
+			. '<label for="v_format">' . _( "Format" ) . '</label><select id="v_format" name="v_format">' . $opt( $fmts, 'Web' ) . '</select>
+			<label for="v_access">' . _( "Access" ) . '</label><select id="v_access" name="v_access">' . $opt( $restrs, 'Restricted' ) . '</select>
+			<label for="v_status">' . _( "Status" ) . '</label><select id="v_status" name="v_status">' . $opt( array_keys( RecordSettings::statuses() ), RecordSettings::initialStatus() ) . '</select>
+			<label for="v_category">' . _( "Subject category" ) . '</label><select id="v_category" name="v_category"><option value="">—</option>' . $opt( $cats, 'Databases' ) . '</select>
+			<label for="v_subjects">' . _( "Subjects for every database (optional, separated by ;)" ) . '</label><input type="text" id="v_subjects" name="v_subjects" placeholder="e.g. Law; Business">
+			<label><input type="checkbox" name="v_use_subjects" value="1" checked> ' . _( "Also use the file's subjects that match the names of subject guides" ) . '</label>';
+		$help   = '<p>' . _( "Add or refresh many databases at once from the list your platform, link resolver or previous A–Z system exports:" ) . '</p><ul>'
+			. '<li>' . _( "LibGuides / LibApps: A–Z Database List → Export (CSV)." ) . '</li>'
+			. '<li>' . _( "EBSCOadmin, ProQuest, Gale, JSTOR and other platforms: their database or product list as CSV / Excel." ) . '</li>'
+			. '<li>' . _( "Alma: an export of electronic collections; OCLC WorldShare or any system: MARC records of the databases." ) . '</li>'
+			. '<li>' . _( "Any spreadsheet with a name and a link column (description, vendor, subjects and alternative names are used when present)." ) . '</li></ul>'
+			. '<p>' . _( "Databases already in SubjectsPlus (same link, or the same title if you choose) are updated: their format, access, status, A–Z display and category are kept. Login links of an access proxy (…/login?url=…) are stored as the plain address." ) . '</p>';
+		print '<div class="pure-u-1 pure-u-lg-1-2">';
+		makePluslet( _( "Import a database list from a vendor" ), $can['import'] ? str_replace( 'accept=".xlsx,.csv,.tsv,.txt"', 'accept=".xlsx,.csv,.tsv,.txt,.mrc,.marc,.xml"', $importForm( 'vendor', $extra, true ) ) : $noPerm, "no_overflow" );
+		print '</div><div class="pure-u-1 pure-u-lg-1-2">';
+		makePluslet( _( "About vendor database lists" ), $help, "no_overflow" );
 		print '</div>';
 		break;
 
