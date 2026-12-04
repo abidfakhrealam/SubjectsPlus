@@ -127,6 +127,11 @@ if (empty ( $related_guides )) {
 	}
 }
 
+// the Reading List box (4.8.8) is offered while reading lists are switched on (Admin → Reading lists)
+if ( \SubjectsPlus\Control\ReadingList::enabled() && ! in_array( 'ReadingList', $pluslets_activated, true ) ) {
+	$pluslets_activated[] = 'ReadingList';
+}
+
 $all_boxes = "<p>" . _ ( "Drag box selection, then drop it to the right" ) . "</p>
 <div class=\"box_options_container\">
 <ul id=\"box_options\">";

@@ -57,7 +57,11 @@ final class FormGuard {
 
 	/** The service's secret key, stored encrypted ("e1:…"). */
 	public static function secret(): string {
-		$v = (string) Settings::get( 'forms.captcha_secret', '' );
+		return self::decryptSecret( (string) Settings::get( 'forms.captcha_secret', '' ) );
+	}
+
+	/** Read a value written by encryptSecret() (also used for the reading-list connector keys, 4.8.8). */
+	public static function decryptSecret( string $v ): string {
 		if ( strpos( $v, 'e1:' ) !== 0 ) {
 			return $v;
 		}
