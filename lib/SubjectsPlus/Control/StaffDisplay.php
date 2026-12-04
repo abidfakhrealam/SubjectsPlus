@@ -612,6 +612,44 @@ ORDER BY department_sort, d.name, staff_sort DESC, lname";
     return $items;
   }
 
+  /**
+   * Everyone on the public staff list, for the directory cards (4.8.7): name, title, department, contact details,
+   * the subject guides they are linked to, and the address of their page.
+   * @return list<array<string, mixed>>
+   */
+  public static function directory(): array {
+    global $mod_rewrite;
+    $db   = ( new Querier() )->getConnection();
+    $rows = $db->query( "SELECT s.staff_id, s.lname, s.fname, s.title, s.tel, s.email, d.name AS department, s.ptags
+        FROM staff s LEFT JOIN department d ON s.department_id = d.department_id
+        WHERE s.user_type_id IN (" . \SubjectsPlus\Control\UserTypes::publicSql() . ") AND s.active = 1
+        ORDER BY s.lname, s.fname" )->fetchAll( PDO::FETCH_ASSOC );
+    $subs = array();
+    foreach ( $db->query( "SELECT ss.staff_id, su.subject, su.shortform FROM staff_subject ss JOIN subject su ON su.subject_id = ss.subject_id
+        WHERE su.active = 1 AND su.type = 'Subject' ORDER BY su.subject" )->fetchAll( PDO::FETCH_ASSOC ) as $r ) {
+      $subs[ (int) $r['staff_id'] ][] = array( 'title' => html_entity_decode( (string) $r['subject'], ENT_QUOTES, 'UTF-8' ), 'shortform' => (string) $r['shortform'] );
+    }
+    $out = array();
+    foreach ( $rows as $r ) {
+      $local = (string) strstr( (string) $r['email'], '@', true );
+      $local = $local !== '' ? $local : (string) $r['email'];
+      $out[] = array(
+        'id'         => (int) $r['staff_id'],
+        'fname'      => html_entity_decode( (string) $r['fname'], ENT_QUOTES, 'UTF-8' ),
+        'lname'      => html_entity_decode( (string) $r['lname'], ENT_QUOTES, 'UTF-8' ),
+        'title'      => html_entity_decode( (string) $r['title'], ENT_QUOTES, 'UTF-8' ),
+        'department' => html_entity_decode( (string) $r['department'], ENT_QUOTES, 'UTF-8' ),
+        'tel'        => trim( (string) $r['tel'] ),
+        'email'      => (string) $r['email'],
+        'url'        => ! empty( $mod_rewrite ) ? 'staff/' . rawurlencode( $local ) : 'staff_details.php?name=' . rawurlencode( $local ),
+        'librarian'  => strpos( (string) $r['ptags'], 'librarian' ) !== false,
+        'subjects'   => $subs[ (int) $r['staff_id'] ] ?? array(),
+      );
+    }
+
+    return $out;
+  }
+
   function searchFor($qualifier) {
     
   }

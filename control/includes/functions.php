@@ -1365,6 +1365,24 @@ function sp_is_legacy_default_headshot( string $file ): bool {
 	return isset( $legacy[ (string) @md5_file( $file ) ] );
 }
 
+/**
+ * True when the person has no real photo (4.8.7): no file, the old default logo, or the silhouette shipped for the
+ * first administrator. The staff directory then shows initials.
+ */
+function sp_headshot_is_placeholder( string $email ): bool {
+	$folder = sp_user_folder_name( $email );
+	if ( $folder === '' ) {
+		return true;
+	}
+	$dir  = dirname( __DIR__, 2 ) . "/assets/users/$folder/";
+	$file = is_file( $dir . 'headshot.jpg' ) ? $dir . 'headshot.jpg' : ( is_file( $dir . 'headshot_large.jpg' ) ? $dir . 'headshot_large.jpg' : '' );
+	if ( $file === '' || sp_is_legacy_default_headshot( $file ) || @filesize( $file ) < 200 ) {
+		return true;
+	}
+
+	return in_array( (string) @md5_file( $file ), array( '2cac218ec01f38a31bb17bc09a0a55c1', '550848bd66b89a3d47e73560d4d79f28' ), true );
+}
+
 function getHeadshot( $email, $pic_size = "medium", $class = "staff_photo", $plain = false, $alt = "" ) {
 	global $AssetPath;
 	$folder = sp_user_folder_name( (string) $email );
