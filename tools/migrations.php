@@ -549,6 +549,35 @@ function sp_migrations() {
 				"ALTER TABLE `title` ADD COLUMN `primary_location_id` BIGINT NULL DEFAULT NULL",
 			),
 		),
+		'2027_03_01_feedback' => array(
+			'"Was this helpful?" votes on FAQs (no personal data)',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_feedback` (
+					`feedback_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`item_type` VARCHAR(20) NOT NULL,
+					`item_id` INT NOT NULL,
+					`helpful` TINYINT(1) NOT NULL,
+					`note` VARCHAR(500) NOT NULL DEFAULT '',
+					`created_at` DATETIME NOT NULL,
+					PRIMARY KEY (`feedback_id`),
+					KEY `idx_feedback_item` (`item_type`, `item_id`, `created_at`),
+					KEY `idx_feedback_created` (`created_at`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+		'2027_03_02_search_log' => array(
+			'Searches that found little or nothing, counted per day (words only, no visitor data)',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_search_log` (
+					`term` VARCHAR(100) NOT NULL,
+					`day` DATE NOT NULL,
+					`searches` INT UNSIGNED NOT NULL DEFAULT 0,
+					`results` INT UNSIGNED NOT NULL DEFAULT 0,
+					PRIMARY KEY (`term`, `day`),
+					KEY `idx_search_log_day` (`day`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
 	);
 	return $migrations;
 }

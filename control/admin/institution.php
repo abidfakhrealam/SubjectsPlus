@@ -21,6 +21,7 @@ $groups = array(
 	'policies'   => array( 'Policies and statements', 'Links in the footer. If you have no accessibility page elsewhere, write the statement here: it is published at subjects/accessibility.php.' ),
 	'navigation' => array( 'Navigation and social media', 'Use a page of this site (databases.php, faq.php, events.php …) or a full https:// address.' ),
 	'homepage'   => array( 'Homepage', '' ),
+	'hours'      => array( 'Opening hours', 'Shown on the homepages as “Open now · until 22:00” and as this week\'s hours, in the time zone set above. Write 08:00-22:00, several periods as 08:00-12:00, 13:00-17:00, or “closed”; leave every day empty to show nothing (the free-text “Opening hours” above is then used).' ),
 	'editing'    => array( 'Editing', 'The editor has a visual mode and an HTML mode. Content the visual mode cannot keep exactly (tables, embedded video, custom styles) opens in HTML mode. People who may not use HTML mode see such content read-only. HTML mode allows any markup, including scripts, so restrict it if staff accounts are not fully trusted.' ),
 );
 $errors = array();

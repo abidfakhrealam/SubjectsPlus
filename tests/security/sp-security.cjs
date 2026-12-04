@@ -200,6 +200,57 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
       && (cz.match(/Zeta Multi Database/g) || []).length === 1 && /Also available:/.test(cz), `finder entries: ${(fz.match(/class="sp-finder__item"/g) || []).length}; classic: ${(cz.match(/Zeta Multi Database/g) || []).length}`);
     ok('databases: the record opens its main link; the details page lists the others', go.headers().location === 'https://second.example.org/' && /Printed volumes/.test(dz) && /loc=\d+/.test(dz), go.headers().location || '');
 
+    // 4.8.7: "Was this helpful?" on FAQs, search insights, opening hours, staff directory
+    sql('DELETE FROM rate_limit'); sql('DELETE FROM sp_feedback'); sql('DELETE FROM sp_search_log');
+    const faqId = sql('SELECT MIN(faq_id) FROM faq');
+    const fbPost = (form, headers = {}) => anon.request.post(B + '/subjects/feedback.php', { form: { type: 'faq', id: faqId, ...form }, headers: { Accept: 'application/json', ...headers } });
+    const fb1 = await (await fbPost({ vote: 'no' })).json();
+    const fb2 = await (await fbPost({ note: 'The VPN steps are missing' })).json();
+    const fb3 = await (await fbPost({ vote: 'yes' })).json();
+    const fb4 = await fbPost({ vote: 'yes' }, { Origin: 'https://evil.example' });
+    const fb5 = await (await fbPost({ note: 'buy now http://spam.example' })).json();
+    ok('FAQ feedback: one vote per visitor and day, a note after "No", other sites and links refused', fb1.result === 'ok' && fb2.result === 'ok' && fb3.result === 'again' && fb4.status() === 403 && fb5.result !== 'ok'
+      && sql('SELECT COUNT(*) FROM sp_feedback') === '1' && sql('SELECT note FROM sp_feedback') === 'The VPN steps are missing', JSON.stringify([fb1, fb2, fb3, fb4.status(), fb5]));
+    const fp = await anon.newPage();
+    sql('DELETE FROM rate_limit');
+    await fp.goto(`${B}/subjects/faq.php?faq_id=${faqId}`);
+    await fp.click('.sp-feedback__btn[value=yes]');
+    await fp.waitForSelector('[data-sp-fb-thanks]:not([hidden])', { timeout: 5000 }).catch(() => null);
+    ok('FAQ feedback: the buttons work in the page', await fp.isVisible('[data-sp-fb-thanks]') && sql('SELECT COUNT(*) FROM sp_feedback WHERE helpful = 1') === '1');
+    await fp.close();
+    const fr = await admin.newPage();
+    await fr.goto(B + '/control/faq/feedback.php');
+    ok('FAQ feedback: staff see the counts and notes', /The VPN steps are missing/.test(await fr.textContent('body')) && await fr.locator('meter').count() >= 1);
+
+    for (const q of ['pubmd', 'pubmd', 'qqzzxx nothing', 'someone@example.org', 'student 12345678']) await anon.request.get(B + '/subjects/search.php?searchterm=' + encodeURIComponent(q));
+    const dym = await (await anon.request.get(B + '/subjects/search.php?searchterm=pubmd')).text();
+    ok('search: "Did you mean" offers a known spelling', /Did you mean <a href="search\.php\?searchterm=pubmed"><strong>pubmed<\/strong><\/a>\?/.test(dym));
+    ok('search: only words are counted, never addresses or long numbers', sql("SELECT searches FROM sp_search_log WHERE term = 'pubmd'") === '3' && sql("SELECT COUNT(*) FROM sp_search_log WHERE term LIKE '%@%' OR term LIKE '%12345678%'") === '0');
+    await fr.goto(B + '/control/admin/search_insights.php');
+    const siText = await fr.textContent('body');
+    ok('search: Admin → Search Insights lists what found nothing', /qqzzxx nothing/.test(siText) && /Searches that found nothing/.test(siText));
+
+    await fr.goto(B + '/control/admin/institution.php');
+    await fr.fill('#f-hours-mon', '9 to 25');
+    await Promise.all([fr.waitForLoadState('domcontentloaded'), fr.click('button[name=save]')]);
+    const badHours = /Write the hours as/.test(await fr.textContent('body'));
+    const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    for (const d of days) await fr.fill('#f-hours-' + d, '00:00-24:00');
+    await fr.fill('#f-hours-exceptions', '2031-01-01 closed New Year');
+    await Promise.all([fr.waitForLoadState('domcontentloaded'), fr.click('button[name=save]')]);
+    const savedMon = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'hours.mon'");
+    const homeH = await (await anon.request.get(B + '/subjects/')).text();
+    ok('hours: wrong hours refused, the homepage says "Open now"', badHours && savedMon === '"00:00-24:00"' && /Open now · until 24:00/.test(homeH) && /This week(&#039;|')s hours/.test(homeH), savedMon);
+    sql("DELETE FROM sp_setting WHERE setting_key LIKE 'hours.%'");
+
+    const sd = await anon.newPage();
+    await sd.goto(B + '/subjects/staff.php');
+    const cards = await sd.locator('.sp-staffdir__card').count();
+    await sd.fill('#sp-staffdir-q', 'zzzz-nobody');
+    const hiddenAll = await sd.locator('.sp-staffdir__card:visible').count();
+    ok('staff directory: a card per person, the filter hides the others', cards >= 1 && hiddenAll === 0 && await sd.isVisible('[data-sp-staffdir-none]'));
+    await sd.close(); await fr.close();
+
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
     ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));

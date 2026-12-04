@@ -1,5 +1,47 @@
 # Changelog
 
+## 4.8.7 — 2026-12-04
+
+Visitor feedback on FAQs, "Did you mean …?" and a report of searches that find nothing, real opening hours with
+"Open now", a staff directory with a filter, and a one-command upgrade. **Two database updates** (`tools/migrate.php`,
+or Admin → Database Updates): `2027_03_01_feedback` (table `sp_feedback`) and `2027_03_02_search_log` (table
+`sp_search_log`). Both are quick and delete nothing. See UPGRADE.md (section 0, and items 23–26 of section 4).
+
+### Upgrading
+- **`tools/upgrade.sh`** upgrades a site with one command: `sudo bash tools/upgrade.sh upgrade 4.8.7`. It checks the
+  site, backs up the database and the folder to `/var/backups/subjectsplus/`, downloads the release and checks it
+  against `SHA256SUMS.txt`, copies the site's own files (config, uploads, thumbnails, covers, own themes and plugins),
+  swaps the folders, applies the database updates and checks the schema. If an update fails it **puts the previous
+  version and the database back by itself**. `tools/upgrade.sh rollback` undoes the last upgrade; `check` only looks.
+
+### FAQs
+- **"Was this answer helpful?"** under every FAQ, with an optional note after "No". Works without JavaScript. No
+  personal data is kept; one vote per visitor per answer per day; votes from other sites and notes with links are
+  refused.
+- **FAQs → Feedback** shows the share of "Yes" per FAQ, least helpful first, with the latest notes.
+
+### Search
+- **"Did you mean …?"** when a search finds little and a word looks misspelt (the closest word from the titles and
+  keywords of guides, databases and FAQs, offered only when it finds more).
+- **Admin → Search Insights**: the searches that found nothing and the most frequent searches, for 7 to 365 days.
+  Only words and daily counts are kept; searches containing an email address or a long number are not kept.
+
+### Opening hours
+- **Institution Settings → Opening hours**: one line per weekday (`08:00-22:00`, several periods, `closed`, or past
+  midnight) and holidays or short days (`2026-12-25 closed Christmas`).
+- The homepages show **"Open now · until 22:00"** or **"Closed now · opens tomorrow at 08:00"**, today's hours with
+  the holiday note, and this week's hours, in the site's time zone.
+
+### Staff
+- The staff page opens on a **directory**: a card per person with their photo or initials, title, department,
+  subject guides and contact details, and a filter by name, subject or role, by department, or to subject
+  librarians. The older A–Z and department tables are still there.
+
+### Testing
+- The security suite (90 checks) adds FAQ feedback, search suggestions and what is counted, Search Insights, opening
+  hours and the staff filter. `tools/upgrade.sh` was tested on a copy: upgrade, automatic restore after a failing
+  update, and rollback.
+
 ## 4.8.6 — 2026-12-03
 
 Spam protection for the public forms, parent and child guides shown as groups everywhere, every location of a

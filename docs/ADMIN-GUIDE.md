@@ -94,6 +94,26 @@ number as the location. `record.php?id=N&view=details` is the record's own page.
 *Announcement* and *Link to all hours and news* appear in a band under the homepage search of Mosaic, Atlas, Ledger
 and Commons. Leave them empty to hide the band.
 
+## FAQ feedback (4.8.7)
+Every FAQ ends with "Was this answer helpful? Yes / No"; after "No" the visitor may say what was missing. *FAQs →
+Feedback* lists the FAQs by the share of "Yes", least helpful first, with the latest notes: rewrite the answers at the
+top. One vote per visitor per answer per day counts; no address or cookie is kept.
+
+## Search Insights (4.8.7)
+*Admin → Search Insights* shows what visitors searched for and which searches found nothing. For each of those, add
+what was missing: a guide, an FAQ, an alternate title on a database record, or keywords on a guide (*Guides → a guide
+→ Metadata*). Searches that found little also offer "Did you mean …?" built from the same titles and keywords.
+
+## Opening hours (4.8.7)
+*Institution Settings → Opening hours*: one line per weekday — `08:00-22:00`, `08:00-12:00, 13:00-17:00`, `closed`,
+or `20:00-02:00` past midnight — and *Holidays and other days*, one per line: `2026-12-25 closed Christmas` or
+`2026-12-24 09:00-13:00 Christmas Eve` (the note is shown to visitors). The homepages then show "Open now · until
+22:00" or when the library opens next, using *Institution → Time zone*.
+
+## Upgrading with tools/upgrade.sh (4.8.7)
+See docs/UPGRADE.md section 0: `sudo bash tools/upgrade.sh upgrade <version>` backs up, installs, updates the
+database and restores everything by itself if an update fails; `rollback` undoes the last upgrade.
+
 ## Plugins
 Lists plugins and institution packs found in `plugins/`, with type, author, requirements and the
 permissions they ask for. Enabling requires ticking "I have reviewed this plugin". If a plugin's files

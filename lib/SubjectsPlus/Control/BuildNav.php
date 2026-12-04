@@ -73,6 +73,7 @@ class BuildNav {
 					array( $t( 'New FAQ' ), $c . 'faq/faq.php', 'faq', $t( 'Write a question and answer' ) ),
 					array( $t( 'Browse by Subject' ), $c . 'faq/browse_faq.php?type=subject', 'faq', '' ),
 					array( $t( 'Browse by Collection' ), $c . 'faq/browse_faq.php?type=holding', 'faq', '' ),
+					array( $t( 'Feedback' ), $c . 'faq/feedback.php', 'faq', $t( 'Which answers visitors found helpful' ) ),
 				) ),
 				array( 'title' => $t( 'Settings' ), 'links' => array(
 					array( $t( 'FAQ Collections' ), $c . 'admin/faq_collections.php', 'admin', $t( 'Groups of FAQs' ) ),
@@ -107,6 +108,7 @@ class BuildNav {
 					array( $t( 'System Health' ), $c . 'admin/health.php', 'admin', '' ),
 					array( $t( 'Audit Log' ), $c . 'admin/audit_log.php', 'admin', '' ),
 					array( $t( 'Form Security' ), $c . 'admin/form_security.php', 'admin', $t( 'Spam protection of public forms' ) ),
+					array( $t( 'Search Insights' ), $c . 'admin/search_insights.php', 'admin', $t( 'What visitors search for, and what finds nothing' ) ),
 					array( $t( 'API Clients' ), $c . 'admin/api_clients.php', 'admin', '' ),
 					array( $t( 'Database Updates' ), $c . 'admin/database_updates.php', 'admin', '' ),
 					array( $t( 'Upgrade' ), $c . 'admin/upgrade.php', 'admin', '' ),

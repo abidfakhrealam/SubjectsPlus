@@ -70,6 +70,15 @@ final class Settings {
 			'home.hours_today'          => array( 'text', 'Opening hours shown on the homepage (e.g. "8:00–22:00")', 'homepage', 120, '' ),
 			'home.announcement'         => array( 'text', 'Announcement shown on the homepage', 'homepage', 300, '' ),
 			'home.news_url'             => array( 'url', 'Link to all hours and news', 'homepage', 500, '' ),
+			// opening hours (4.8.7), see SubjectsPlus\Core\Hours
+			'hours.mon'                 => array( 'hours', 'Monday', 'hours', 60, '' ),
+			'hours.tue'                 => array( 'hours', 'Tuesday', 'hours', 60, '' ),
+			'hours.wed'                 => array( 'hours', 'Wednesday', 'hours', 60, '' ),
+			'hours.thu'                 => array( 'hours', 'Thursday', 'hours', 60, '' ),
+			'hours.fri'                 => array( 'hours', 'Friday', 'hours', 60, '' ),
+			'hours.sat'                 => array( 'hours', 'Saturday', 'hours', 60, '' ),
+			'hours.sun'                 => array( 'hours', 'Sunday', 'hours', 60, '' ),
+			'hours.exceptions'          => array( 'hours_exceptions', 'Holidays and other days', 'hours', 3000, '' ),
 			// appearance (Theme Manager)
 			'theme.active'              => array( 'theme', 'Active theme', 'appearance', null, 'mosaic' ),
 			'theme.primary'             => array( 'color', 'Primary colour', 'appearance', null, '' ),
@@ -266,6 +275,19 @@ final class Settings {
 		}
 		list( $type, , , $opt, $default ) = $schema[ $key ];
 		switch ( $type ) {
+			case 'hours':
+				$n = Hours::normaliseDay( is_string( $v ) ? $v : '' );
+
+				return $n === null ? array( false, 'Write the hours as 08:00-22:00 (several: 08:00-12:00, 13:00-17:00), or "closed", or leave empty.' ) : array( true, $n );
+			case 'hours_exceptions':
+				$bad = array();
+				$txt = trim( str_replace( "\r", '', is_string( $v ) ? $v : '' ) );
+				Hours::parseExceptions( $txt, $bad );
+				if ( $bad ) {
+					return array( false, 'Not understood: “' . $bad[0] . '”. Write one day per line: 2026-12-25 closed Christmas, or 2026-12-24 09:00-13:00 Christmas Eve.' );
+				}
+
+				return mb_strlen( $txt ) > (int) $opt ? array( false, "At most $opt characters." ) : array( true, $txt );
 			case 'text':
 			case 'textarea':
 				if ( ! is_scalar( $v ) && $v !== null ) {

@@ -346,3 +346,17 @@ body#controlpage button.sp-staff-nav__open { min-width: 28px; min-height: 28px; 
 .sp-collections-admin__add { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-top: 1rem; }
 .sp-collections-admin__add label { flex-basis: 100%; }
 .sp-collections-admin__add select { flex: 1 1 16rem; min-width: 0; }
+
+/* FAQs → Feedback (4.8.7) */
+.sp-feedback-period ul { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; padding: 0; }
+.sp-feedback-period a { display: inline-block; padding: .25em .8em; border: 1px solid var(--sp-border, #d0d7de); border-radius: 999px; text-decoration: none; }
+.sp-feedback-period a[aria-current="page"] { font-weight: 700; border-color: currentColor; }
+.sp-feedback-report meter { width: 6rem; vertical-align: middle; }
+.sp-feedback-notes { margin: 0; padding-left: 1.1em; font-size: .92em; }
+.sp-feedback-notes li { margin: .15em 0; }
+/* Admin → Search Insights (4.8.7) */
+.sp-insight-totals { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 1.5rem; }
+.sp-insight-totals > div { padding: .75rem 1.25rem; border: 1px solid var(--sp-border, #d0d7de); border-radius: 10px; min-width: 9rem; }
+.sp-insight-totals dt { font-size: .85rem; opacity: .8; }
+.sp-insight-totals dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.sp-insight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 1.5rem; align-items: start; }

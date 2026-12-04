@@ -23,6 +23,17 @@ $sp_type  = SiteSearch::type( is_string( $_GET['type'] ?? null ) ? $_GET['type']
 $sp_sort  = is_string( $_GET['sortby'] ?? null ) && in_array( $_GET['sortby'], SiteSearch::SORTS, true ) ? $_GET['sortby'] : 'relevance';
 $sp_types = SiteSearch::types();
 $sp_res   = $sp_q !== '' ? SiteSearch::run( $sp_q, $sp_sort ) : null;
+// 4.8.7: count the search (words only, see SearchInsights) and offer a corrected spelling when little was found
+$sp_dym = '';
+if ( $sp_res !== null && $sp_type === 'all' && $sp_sort === 'relevance' ) {
+	\SubjectsPlus\Control\SearchInsights::log( $sp_q, (int) $sp_res['total'] );
+	if ( $sp_res['total'] < 3 ) {
+		$sp_try = \SubjectsPlus\Control\SearchInsights::suggest( $sp_q );
+		if ( $sp_try !== '' && mb_strtolower( $sp_try ) !== mb_strtolower( $sp_q ) && SiteSearch::run( $sp_try )['total'] > $sp_res['total'] ) {
+			$sp_dym = $sp_try;
+		}
+	}
+}
 $sp_link  = fn( $type, $sort = null ) => 'search.php?' . http_build_query( array_filter( array( 'searchterm' => $sp_q, 'type' => $type !== 'all' ? $type : '', 'sortby' => ( $sort ?? $sp_sort ) !== 'relevance' ? ( $sort ?? $sp_sort ) : '' ) ) );
 
 $page_title = $sp_q !== '' ? sprintf( sp__( 'Search results for “%s”' ), $sp_q ) : sp__( 'Search' );
@@ -88,6 +99,9 @@ $sp_item = function ( array $it ) use ( $e, $sp_mark ): string {
 				</form>
 			</div>
 
+			<?php if ( $sp_dym !== '' ) : ?>
+				<p class="sp-results__dym"><?php echo $e( sp__( 'Did you mean' ) ); ?> <a href="search.php?searchterm=<?php echo $e( rawurlencode( $sp_dym ) ); ?>"><strong><?php echo $e( $sp_dym ); ?></strong></a>?</p>
+			<?php endif; ?>
 			<?php if ( $sp_res['total'] === 0 ) : ?>
 				<p class="sp-finder__none"><?php echo $e( sp__( 'Nothing found. Try fewer or different words, or ask a librarian.' ) ); ?></p>
 			<?php endif; ?>

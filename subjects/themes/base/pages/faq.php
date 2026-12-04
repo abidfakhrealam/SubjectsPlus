@@ -234,6 +234,31 @@ if (isset($debugger) && $debugger == "yes") {
     print "<p class=\"debugger\">$full_query<br /><strong>from</strong> this file</p>";
 }
 
+/**
+ * "Was this helpful?" under an answer (4.8.7). Plain forms that work without JavaScript; layouts.js sends them with
+ * fetch() and shows the note box after "No". After a vote without JavaScript, ?fb=yes|no|note shows the next step.
+ */
+function sp_faq_feedback( int $id ): string {
+	if ( ! \SubjectsPlus\Control\Feedback::ready() ) {
+		return '';
+	}
+	$e     = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+	$state = (int) ( $_GET['faq_id'] ?? 0 ) === $id ? (string) ( $_GET['fb'] ?? '' ) : '';
+	$thanks = '<p class="sp-feedback__thanks" data-sp-fb-thanks' . ( in_array( $state, array( 'yes', 'note' ), true ) ? '' : ' hidden' ) . '>' . $e( sp__( 'Thank you for your feedback.' ) ) . '</p>';
+	$note   = '<form class="sp-feedback__note" method="post" action="feedback.php" data-sp-fb-note' . ( $state === 'no' ? '' : ' hidden' ) . '>'
+		. '<input type="hidden" name="type" value="faq"><input type="hidden" name="id" value="' . $id . '">'
+		. '<label for="sp-fb-note-' . $id . '">' . $e( sp__( 'Thank you. What was missing or unclear? (optional, no personal details please)' ) ) . '</label>'
+		. '<textarea id="sp-fb-note-' . $id . '" name="note" rows="2" maxlength="500"></textarea>'
+		. '<button type="submit" class="sp-button sp-button--small">' . $e( sp__( 'Send' ) ) . '</button></form>';
+	$ask    = '<form class="sp-feedback__ask" method="post" action="feedback.php" data-sp-fb-ask' . ( $state !== '' ? ' hidden' : '' ) . '>'
+		. '<input type="hidden" name="type" value="faq"><input type="hidden" name="id" value="' . $id . '">'
+		. '<span id="sp-fb-q-' . $id . '">' . $e( sp__( 'Was this answer helpful?' ) ) . '</span> '
+		. '<button type="submit" name="vote" value="yes" class="sp-feedback__btn" aria-describedby="sp-fb-q-' . $id . '">' . $e( sp__( 'Yes' ) ) . '</button> '
+		. '<button type="submit" name="vote" value="no" class="sp-feedback__btn" aria-describedby="sp-fb-q-' . $id . '">' . $e( sp__( 'No' ) ) . '</button></form>';
+
+	return '<div class="sp-feedback" data-sp-feedback aria-live="polite">' . $ask . $note . $thanks . '</div>';
+}
+
 $full_result = $statement->fetchAll();
 
 $result_count = count($full_result);
@@ -269,6 +294,7 @@ $results = "";
 		<h2 class=\"sp-faq__q question\">$show_row_count" . strip_tags( $question ) . "</h2>
 		<div class=\"sp-faq__a answer\">$answer</div>
 		<p class=\"sp-faq__link\"><a href=\"faq.php?faq_id=" . (int) $faq_id . "\">" . sp__( 'Link to this answer' ) . "</a></p>
+		" . sp_faq_feedback( (int) $faq_id ) . "
 		</article>\n";
 
         // Add 1 to the row count, for the "even/odd" row striping

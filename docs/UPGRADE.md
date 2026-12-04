@@ -4,6 +4,23 @@ Supported starting points (verified on MySQL 8.0 and MariaDB 10.11): upstream Su
 and **4.7.x** including the 4.7.2-jgu builds. Older 1.x–3.x sites: upgrade to upstream 4.x first.
 PHP 8.3 or newer is required (8.3 and 8.4 tested). PHP 8.1 and 8.2 no longer receive security fixes; upgrade PHP before upgrading SubjectsPlus.
 
+## 0. The short way (from 4.8.6 on): `tools/upgrade.sh`
+On a Linux server where SubjectsPlus runs from one folder (for example `/var/www/sp`), one command does sections 1–3
+below, and undoes them if a database update fails:
+```sh
+# a site on 4.8.6 does not have the script yet: take it from the release
+curl -fsSL -o /tmp/upgrade.sh https://raw.githubusercontent.com/abidfakhrealam/SubjectsPlus/v4.8.7/tools/upgrade.sh
+sudo bash /tmp/upgrade.sh check   --site /var/www/sp            # what would happen; changes nothing
+sudo bash /tmp/upgrade.sh upgrade 4.8.7 --site /var/www/sp      # backup, download, check, copy, swap, update
+sudo systemctl reload apache2                                    # or php8.3-fpm
+sudo bash /var/www/sp/tools/upgrade.sh rollback --site /var/www/sp   # only if you want the old version back
+```
+It reads the database settings from `config.php`; backups go to `/var/backups/subjectsplus/<date>-<old version>/`
+(`database.sql.gz`, `site.tar.gz`) and the old folder stays as `/var/www/sp-<old version>`. Options: `--zip FILE`
+(a release archive you downloaded; its checksum is then not checked), `--web-user USER` (default `www-data`),
+`--backups DIR`, `--yes` (no questions). A rollback also undoes everything changed on the site since the upgrade.
+Still test on a staging copy first, and read section 4 for the release you install.
+
 ## 1. Before you start
 1. Copy the site to a staging server with the same database server version. Never upgrade production first.
 2. **Back up** the database (*Admin → Upgrade → Download a database backup*, or
@@ -139,6 +156,14 @@ running anything and tells you which table/column it is. If you see it from your
    once. If a record should open a location other than its first, choose its *Main link* in the record editor.
    The "Details" link of the Databases page now opens `record.php?id=N&view=details`; plain `record.php?id=N`
    (used by guide boxes) still opens the database.
+23. **4.8.7: FAQ feedback.** "Was this answer helpful?" appears under every FAQ once the database update is applied.
+   Read the results under *FAQs → Feedback*. Nothing about the visitor is stored.
+24. **4.8.7: search insights.** Searches are counted (words and daily counts only) from now on: *Admin → Search
+   Insights*. Mention it in your privacy notice if you list what the site records.
+25. **4.8.7: opening hours.** To show "Open now", fill in *Institution Settings → Opening hours* and check *Time zone*
+   under Institution. The free-text hours of 4.8.6 keep working while no weekday is filled in.
+26. **4.8.7: staff page.** It opens on the new directory (`staff.php`); the old tables are `staff.php?letter=A-Z` and
+   the other tabs. Links to `staff.php?letter=…` keep working.
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides
