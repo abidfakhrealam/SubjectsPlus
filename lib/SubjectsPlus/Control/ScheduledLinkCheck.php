@@ -168,6 +168,11 @@ class ScheduledLinkCheck {
 			}
 		}
 		SystemState::set( 'linkcheck.last_run', $sum + array( 'at' => date( 'c' ) ) );
+		try {
+			list( $sum['alert_broken'], $sum['alert_fixed'] ) = LinkAlerts::run(); // 4.8.8: Admin → Alerts
+		} catch ( \Throwable $e ) {
+			error_log( 'SubjectsPlus link alerts: ' . $e->getMessage() );
+		}
 
 		return $sum;
 	}
