@@ -654,6 +654,27 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 			),
 		),
+		'2027_05_01_sso_groups' => array(
+			'Single sign-on groups mapped to SubjectsPlus permissions',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_sso_group` (
+					`map_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`provider` VARCHAR(40) NOT NULL DEFAULT '*',
+					`group_value` VARCHAR(255) NOT NULL,
+					`perms` VARCHAR(500) NOT NULL DEFAULT '',
+					`note` VARCHAR(200) NOT NULL DEFAULT '',
+					`created_at` DATETIME NOT NULL,
+					PRIMARY KEY (`map_id`),
+					KEY `idx_sso_group_value` (`group_value`(100))
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+		'2027_05_02_link_alerts' => array(
+			'Database link-status alerts: when a broken link was reported',
+			array(
+				"ALTER TABLE `link_check` ADD COLUMN `alerted_at` DATETIME NULL DEFAULT NULL",
+			),
+		),
 	);
 	return $migrations;
 }

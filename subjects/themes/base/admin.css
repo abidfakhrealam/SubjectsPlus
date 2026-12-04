@@ -385,3 +385,21 @@ body#controlpage button.sp-staff-nav__open { min-width: 28px; min-height: 28px; 
 .sp-chat-msg__meta { display: block; font-size: .78rem; opacity: .8; }
 .sp-chat-reply textarea { width: 100%; box-sizing: border-box; font: inherit; }
 .sp-chat-reply label { font-weight: 600; display: block; margin-bottom: .25em; }
+/* Content Health (4.8.8) */
+.sp-health-cards { list-style: none; padding: 0; margin: 0 0 var(--sp-space-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--sp-space-3); }
+.sp-health-card a { display: block; padding: var(--sp-space-3); border: 1px solid var(--sp-color-border); border-top-width: 5px; border-radius: var(--sp-radius); background: var(--sp-color-surface); color: var(--sp-color-text); text-decoration: none; }
+.sp-health-card--good a { border-top-color: var(--sp-color-success, #157347); }
+.sp-health-card--fair a { border-top-color: var(--sp-color-warning, #b45309); }
+.sp-health-card--poor a { border-top-color: var(--sp-color-danger, #b42318); }
+.sp-health-card__score { display: block; font-size: 1.8rem; font-weight: 700; }
+.sp-health-card__label { display: block; font-weight: 600; }
+.sp-health-card__detail { display: block; font-size: .88rem; }
+.sp-health-sev { display: inline-block; padding: .05em .55em; border-radius: 999px; font-size: .85rem; font-weight: 700; border: 1px solid currentColor; }
+.sp-health-sev--problem { color: var(--sp-color-danger, #b42318); }
+.sp-health-sev--warning { color: var(--sp-color-warning, #8a4b08); }
+.sp-health-sev--tip { color: var(--sp-color-text); }
+/* single sign-on roles (4.8.8) */
+.sp-sso-map { border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius); padding: var(--sp-space-3); margin: 0 0 var(--sp-space-3); background: var(--sp-color-surface); }
+.sp-sso-perms { border: 0; padding: 0; margin: var(--sp-space-2) 0; }
+.sp-sso-perms legend { font-weight: 600; }
+.sp-sso-perm { display: inline-block; margin: 0 1em .3em 0; white-space: nowrap; }

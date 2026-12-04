@@ -32,6 +32,7 @@ class BuildNav {
 			array( $t( 'Link Checker' ), $c . 'guides/link_checker.php', 'records', $t( 'Find broken links in a guide' ) ),
 			array( $t( 'Guide Health' ), $c . 'guides/guide_health.php', 'records', $t( 'Reviews and accessibility' ) ),
 			array( $t( 'Reading Lists' ), $c . 'guides/reading_lists.php', 'records', $t( 'Course reading lists with availability' ) ),
+			array( $t( 'Content Health' ), $c . 'guides/content_health.php', 'records', $t( 'What needs attention across the site' ) ),
 		);
 		if ( ! empty( $stats_enabled ) ) {
 			$guideTools[] = array( $t( 'Guide Statistics' ), $c . 'guides/stats.php', 'records', $t( 'Views per guide and tab' ) );
@@ -105,12 +106,14 @@ class BuildNav {
 					array( $t( 'Plugins' ), $c . 'admin/plugins.php', 'admin', '' ),
 					array( $t( 'Events' ), $c . 'admin/events.php', 'admin', $t( 'Workshops and sessions' ) ),
 					array( $t( 'Chat Setup' ), $c . 'admin/chat.php', 'admin', $t( '“Ask a librarian” button' ) ),
+					array( $t( 'Study Tools' ), $c . 'admin/study_tools.php', 'admin', $t( 'Citation helper, offline guides' ) ),
 					array( $t( 'Config Site' ), $c . 'edit-config.php', 'admin', $t( 'Advanced settings' ) ),
 				) ),
 				array( 'title' => $t( 'People' ), 'links' => array(
 					array( $t( 'Add New User' ), $c . 'admin/user.php', 'admin', '' ),
 					array( $t( 'Manage Users' ), $c . 'admin/user.php?browse', 'admin', $t( 'Accounts and permissions' ) ),
 					array( $t( 'Departments' ), $c . 'admin/departments.php', 'admin', $t( 'Staff directory groups' ) ),
+					array( $t( 'Single Sign-On Roles' ), $c . 'admin/sso_roles.php', 'admin', $t( 'Groups to permissions' ) ),
 				) ),
 				array( 'title' => $t( 'Content' ), 'links' => array(
 					array( $t( 'Recycle Bin' ), $c . 'admin/recycle_bin.php', 'admin', $t( 'Restore deleted items' ) ),
@@ -119,6 +122,7 @@ class BuildNav {
 				array( 'title' => $t( 'System' ), 'links' => array(
 					array( $t( 'System Health' ), $c . 'admin/health.php', 'admin', '' ),
 					array( $t( 'Audit Log' ), $c . 'admin/audit_log.php', 'admin', '' ),
+					array( $t( 'Alerts' ), $c . 'admin/alerts.php', 'admin', $t( 'Email and webhook alerts, broken database links' ) ),
 					array( $t( 'Form Security' ), $c . 'admin/form_security.php', 'admin', $t( 'Spam protection of public forms' ) ),
 					array( $t( 'Search Insights' ), $c . 'admin/search_insights.php', 'admin', $t( 'What visitors search for, and what finds nothing' ) ),
 					array( $t( 'API Clients' ), $c . 'admin/api_clients.php', 'admin', '' ),

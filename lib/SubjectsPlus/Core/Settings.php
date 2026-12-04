@@ -134,6 +134,30 @@ final class Settings {
 			'chat.libchat_script'        => array( 'url', 'LibChat widget script (https://….libanswers.com/load_chat.php?hash=…)', 'chat', 300, '' ),
 			'chat.whatsapp'              => array( 'text', 'WhatsApp number (international, e.g. +91 98765 43210)', 'chat', 25, '' ),
 			'chat.teams'                 => array( 'url', 'Microsoft Teams chat link (https://teams.microsoft.com/l/chat/…)', 'chat', 500, '' ),
+			// study tools (4.8.8): citation helper, guides readable offline, Content Health
+			'cite.enabled'               => array( 'bool', 'Citation helper (subjects/cite.php and the Citation Helper box)', 'studytools', null, true ),
+			'offline.enabled'            => array( 'bool', 'Guides readable offline ("Save for offline" on guide pages)', 'studytools', null, true ),
+			'offline.recent'             => array( 'int', 'Also keep the last guides opened on each device (0: only saved guides)', 'studytools', array( 0, 50 ), 10 ),
+			'health.stale_months'        => array( 'int', 'Content Health: a guide is out of date after (months without changes)', 'studytools', array( 3, 60 ), 12 ),
+			// sign-in page protection (4.8.8), see SubjectsPlus\Control\LoginGuard
+			'signin.trap'                => array( 'bool', 'Hidden field that robots fill in', 'signin', null, true ),
+			'signin.challenge'           => array( 'enum', 'Check after repeated failures', 'signin', array( 'off', 'builtin', 'turnstile', 'hcaptcha', 'recaptcha' ), 'builtin' ),
+			'signin.challenge_after'     => array( 'int', 'Failed attempts from one address before the check (0: always)', 'signin', array( 0, 20 ), 3 ),
+			'signin.per_hour'            => array( 'int', 'Sign-in attempts per address per hour', 'signin', array( 5, 1000 ), 60 ),
+			// alerts (4.8.8), see SubjectsPlus\Control\AuditAlerts and LinkAlerts
+			'alerts.audit_to'            => array( 'text', 'Send alerts to (email addresses, separated by commas)', 'alerts', 500, '' ),
+			'alerts.webhook'             => array( 'url', 'Also post alerts to a webhook (Slack, Teams, Google Chat…; https)', 'alerts', 500, '' ),
+			'alerts.permissions'         => array( 'bool', 'Permissions and accounts changed (users created or deleted, admin rights, two-factor switched off, API clients)', 'alerts', null, true ),
+			'alerts.signin'              => array( 'bool', 'Many failed or blocked sign-ins', 'alerts', null, true ),
+			'alerts.failed_threshold'    => array( 'int', 'Failed sign-ins in 15 minutes that raise an alert', 'alerts', array( 3, 500 ), 10 ),
+			'alerts.settings'            => array( 'bool', 'Settings, themes, plugins and upgrades changed', 'alerts', null, false ),
+			'alerts.deletions'           => array( 'bool', 'Things deleted for good (recycle bin emptied, files, lists, events)', 'alerts', null, false ),
+			'alerts.links'               => array( 'bool', 'A–Z database links broken or working again (after each link check)', 'alerts', null, true ),
+			'alerts.links_to'            => array( 'text', 'Send database link alerts to (empty: the addresses above)', 'alerts', 500, '' ),
+			// single sign-on roles (4.8.8), see SubjectsPlus\Control\SsoRoles
+			'sso.sync'                   => array( 'enum', 'Mapped permissions at each single sign-on', 'sso', array( 'add', 'exact' ), 'add' ),
+			'sso.provision'              => array( 'bool', 'Create an account for people in a mapped group who have none', 'sso', null, false ),
+			'sso.require_group'          => array( 'bool', 'Only people in a mapped group may sign in through single sign-on', 'sso', null, false ),
 			// editing
 			'editor.html_source'        => array( 'enum', 'Who may use the editor\'s HTML mode', 'editing', array( 'everyone', 'admins', 'nobody' ), 'everyone' ),
 		);
@@ -152,6 +176,8 @@ final class Settings {
 		'readinglists.koha_auth'   => array( 'oauth' => 'API client (OAuth2 client ID and secret)', 'basic' => 'User name and password (RESTBasicAuth)', 'public' => 'No sign-in (RESTPublicAPI is on)' ),
 		'readinglists.alma_region' => array( 'na' => 'North America', 'eu' => 'Europe', 'ap' => 'Asia Pacific', 'aps' => 'Asia Pacific (Singapore)', 'ca' => 'Canada', 'cn' => 'China' ),
 		'readinglists.csv_catalogue' => array( 'koha' => 'Koha (record number or ISBN)', 'alma' => 'Alma (MMS ID)', 'none' => 'Nowhere (links only)' ),
+		'signin.challenge'         => array( 'off' => 'No check', 'builtin' => 'Built-in check (no puzzle; needs JavaScript)', 'turnstile' => 'Cloudflare Turnstile', 'hcaptcha' => 'hCaptcha', 'recaptcha' => 'Google reCAPTCHA v3' ),
+		'sso.sync'                 => array( 'add' => 'Add them (never take permissions away)', 'exact' => 'Set exactly the mapped permissions (for people in a mapped group)' ),
 		'chat.mode'                => array( 'off' => 'Off', 'builtin' => 'Built-in chat (staff answer under Chat)', 'libchat' => 'Springshare LibChat', 'links' => 'Only the WhatsApp and Teams links' ),
 		'chat.hours'               => array( 'library' => 'During opening hours, when someone is available', 'staff' => 'Whenever someone is available' ),
 	);
