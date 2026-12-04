@@ -47,6 +47,13 @@ if ( ! function_exists( 'sp_admin_page_start' ) ) {
 		$aria = ( $desc ? ' aria-describedby="' . implode( ' ', $desc ) . '"' : '' ) . ( $err !== '' ? ' aria-invalid="true"' : '' );
 		$v    = is_scalar( $value ) ? (string) $value : '';
 		switch ( $type ) {
+			case 'hours':
+				$ctl   = '<input type="text" id="' . $id . '" name="' . $name . '" value="' . Html::e( $v ) . '" placeholder="08:00-22:00" size="24"' . $aria . '>';
+				break;
+			case 'hours_exceptions':
+				$ctl   = '<textarea id="' . $id . '" name="' . $name . '" rows="5" placeholder="2026-12-25 closed Christmas&#10;2026-12-24 09:00-13:00 Christmas Eve"' . $aria . '>' . Html::e( $v ) . '</textarea>';
+				$extra = '<span class="sp-help">One day per line: the date (YYYY-MM-DD), then “closed” or the hours, then an optional note shown to visitors.</span>' . $extra;
+				break;
 			case 'textarea':
 			case 'rich':
 				$ctl = '<textarea id="' . $id . '" name="' . $name . '" rows="' . ( $type === 'rich' ? 5 : 3 ) . '"' . $aria . '>' . Html::e( $v ) . '</textarea>';

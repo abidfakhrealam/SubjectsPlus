@@ -395,13 +395,26 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 		$hours = trim( (string) ( $s['home.hours_today'] ?? '' ) );
 		$news  = trim( (string) ( $s['home.announcement'] ?? '' ) );
 		$url   = trim( (string) ( $s['home.news_url'] ?? '' ) );
-		if ( $hours === '' && $news === '' ) {
+		$now   = \SubjectsPlus\Core\Hours::status( null, $s ); // 4.8.7: weekly hours set → "Open now · until 22:00"
+		if ( $hours === '' && $news === '' && $now === null ) {
 			return '';
 		}
+		$out = '<section class="sp-home-band" aria-label="' . sp_home_e( 'Hours and news' ) . '">';
+		if ( $now !== null ) {
+			list( $open, $line, $today, $note ) = $now;
+			$week = '';
+			foreach ( \SubjectsPlus\Core\Hours::week( null, $s ) as $d ) {
+				$week .= '<tr><th scope="row">' . Html::e( $d[0] ) . '</th><td>' . Html::e( $d[1] ) . ( $d[2] !== '' ? ' <span class="sp-meta">' . Html::e( $d[2] ) . '</span>' : '' ) . '</td></tr>';
+			}
+			$out .= '<div class="sp-home-band__hours"><p><span class="sp-home-band__dot' . ( $open ? '' : ' sp-home-band__dot--closed' ) . '" aria-hidden="true"></span><strong>' . Html::e( $line ) . '</strong>'
+				. ' <span class="sp-meta">' . Html::e( sprintf( sp_lt( 'Today: %s' ), $today ) ) . ( $note !== '' ? ' · ' . Html::e( $note ) : '' ) . '</span>'
+				. ( $hours !== '' ? ' <span class="sp-meta">' . Html::e( $hours ) . '</span>' : '' ) . '</p>'
+				. '<details class="sp-home-band__week"><summary>' . sp_home_e( "This week's hours" ) . '</summary><table>' . $week . '</table></details></div>';
+		} elseif ( $hours !== '' ) {
+			$out .= '<p class="sp-home-band__hours"><span class="sp-home-band__dot" aria-hidden="true"></span><strong>' . sp_home_e( 'Open today' ) . '</strong> ' . Html::e( $hours ) . '</p>';
+		}
 
-		return '<section class="sp-home-band" aria-label="' . sp_home_e( 'Hours and news' ) . '">'
-			. ( $hours !== '' ? '<p class="sp-home-band__hours"><span class="sp-home-band__dot" aria-hidden="true"></span><strong>' . sp_home_e( 'Open today' ) . '</strong> ' . Html::e( $hours ) . '</p>' : '' )
-			. ( $news !== '' ? '<p class="sp-home-band__news">' . Html::e( $news ) . '</p>' : '' )
+		return $out . ( $news !== '' ? '<p class="sp-home-band__news">' . Html::e( $news ) . '</p>' : '' )
 			. ( $url !== '' ? '<p class="sp-home-band__more"><a href="' . Html::e( $url ) . '">' . sp_home_e( 'Hours and news' ) . '</a></p>' : '' ) . '</section>';
 	}
 
