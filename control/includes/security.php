@@ -403,9 +403,19 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 				$captcha = array();
 			}
 		}
-		$scripts = implode( ' ', array_unique( array_merge( $scripts, $captcha ) ) );
+		// 4.8.8: Springshare LibChat, when Admin → Chat setup uses it (public pages only)
+		$chat = array( 'script' => array(), 'connect' => array(), 'style' => array() );
+		if ( ! sp_csp_is_staff_page() && class_exists( '\\SubjectsPlus\\Control\\LiveChat' ) ) {
+			try {
+				$chat = \SubjectsPlus\Control\LiveChat::cspHosts();
+			} catch ( \Throwable $e ) {
+				$chat = array( 'script' => array(), 'connect' => array(), 'style' => array() );
+			}
+		}
+		$scripts = implode( ' ', array_unique( array_merge( $scripts, $captcha, $chat['script'] ) ) );
 		$list    = implode( ' ', $allow );
-		$cstyle  = in_array( 'https://hcaptcha.com', $captcha, true ) ? ' https://hcaptcha.com https://*.hcaptcha.com' : '';
+		$cstyle  = ( in_array( 'https://hcaptcha.com', $captcha, true ) ? ' https://hcaptcha.com https://*.hcaptcha.com' : '' ) . ( $chat['style'] ? ' ' . implode( ' ', $chat['style'] ) : '' );
+		$cconn   = $chat['connect'] ? ' ' . implode( ' ', $chat['connect'] ) : '';
 		$https   = class_exists( '\\SubjectsPlus\\Control\\Install\\Environment' ) && \SubjectsPlus\Control\Install\Environment::isHttps();
 
 		// inline scripts only with the nonce (4.8.2): 'unsafe-inline' let injected scripts run as well
@@ -418,7 +428,7 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 			: "style-src 'self' 'unsafe-inline' $list$cstyle;";
 		return "default-src 'self'; script-src 'self' 'nonce-" . sp_csp_nonce() . "' $scripts; $styles font-src 'self' data: $list; "
 		       . "img-src 'self' data: https:" . ( $https ? '' : ' http:' ) . "; media-src 'self' https:; frame-src 'self' https:" . ( $https ? '' : ' http:' ) . "; "
-		       . "connect-src 'self' " . ( strpos( $scripts, 'google-analytics' ) !== false ? 'https://www.google-analytics.com https://*.google-analytics.com ' : '' ) . trim( $cstyle ) . "; "
+		       . "connect-src 'self' " . ( strpos( $scripts, 'google-analytics' ) !== false ? 'https://www.google-analytics.com https://*.google-analytics.com ' : '' ) . trim( $cstyle . $cconn ) . "; "
 		       . "object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-ancestors 'self'" . ( $https ? '; upgrade-insecure-requests' : '' );
 	}
 
