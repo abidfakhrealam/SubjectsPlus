@@ -11,3 +11,13 @@
 .sp-finder__tag { border-radius: 999px; }
 .sp-tasks a { min-height: 8rem; }
 .sp-ask { background: #fdf6ec; }
+
+/* 4.8.8: the newer parts as friendly cards */
+.sp-public #tabs .ui-tabs-nav { border-bottom: 0; gap: var(--sp-space-2); }
+.sp-public #tabs .ui-tabs-nav li a { border-radius: var(--sp-radius-lg); border: 1px solid var(--sp-color-border); }
+.sp-public #tabs .ui-tabs-nav li.ui-tabs-active a { background: var(--sp-color-primary); color: #ffffff; border-color: var(--sp-color-primary); box-shadow: none; }
+.sp-guide-toc { background: var(--sp-color-surface-alt); border-left-width: 0; }
+.sp-staffdir__card { box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.sp-staffdir__avatar--initials { background: var(--sp-color-surface-alt); color: var(--sp-color-primary); }
+.sp-home-band { background: #e9f5f2; }
+.sp-feedback { border-top-style: solid; }

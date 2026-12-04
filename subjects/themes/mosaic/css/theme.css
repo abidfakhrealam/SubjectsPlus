@@ -15,3 +15,10 @@
 .sp-tasks a.sp-tasks__last { background: var(--sp-color-accent); border-color: var(--sp-color-accent); }
 .sp-index__letter h3 { color: var(--sp-color-accent); }
 .sp-finder__best { border-color: #e8c5b6; background: #fbf1ec; }
+
+/* 4.8.8: the newer parts in Mosaic's colours */
+.sp-guide-toc, .sp-recent { border-left-color: var(--sp-color-accent); }
+.sp-staffdir__avatar--initials { background: var(--sp-color-accent); color: #ffffff; }
+.sp-home-band { border-left: 4px solid var(--sp-color-accent); }
+.sp-public #tabs .ui-tabs-nav li.ui-tabs-active a { box-shadow: inset 0 -3px 0 var(--sp-color-accent); }
+.sp-feedback__btn[value="yes"]:hover { border-color: var(--sp-color-accent); }
