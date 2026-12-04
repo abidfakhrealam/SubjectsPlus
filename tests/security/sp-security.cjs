@@ -251,6 +251,44 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('staff directory: a card per person, the filter hides the others', cards >= 1 && hiddenAll === 0 && await sd.isVisible('[data-sp-staffdir-none]'));
     await sd.close(); await fr.close();
 
+    // 4.8.8: accessible guide tabs (no jQuery UI tabs), "On this tab", Site Health backups, Admin → Upgrade
+    const gid = sql("SELECT subject_id FROM subject WHERE shortform = 'general'");
+    sql(`DELETE FROM tab WHERE subject_id = ${gid} AND label LIKE 'Zeta %'`);
+    const ti = +sql(`SELECT COALESCE(MAX(tab_index), -1) + 1 FROM tab WHERE subject_id = ${gid}`); // tab_index must follow on
+    sql(`INSERT INTO tab (subject_id, label, tab_index, external_url, visibility, parent, children, extra) VALUES (${gid}, 'Zeta One', ${ti}, '', 1, '', '', ''), (${gid}, 'Zeta Two', ${ti + 1}, '', 1, '', '', ''), (${gid}, 'Zeta Site', ${ti + 2}, 'https://example.org/', 1, '', '', '')`);
+    sql(`INSERT INTO section (section_index, layout, tab_id) SELECT 0, '4-4-4', tab_id FROM tab WHERE subject_id = ${gid} AND label = 'Zeta One'`);
+    const zsec = sql(`SELECT s.section_id FROM section s JOIN tab t USING (tab_id) WHERE t.subject_id = ${gid} AND t.label = 'Zeta One'`);
+    for (const b of ['Zeta box A', 'Zeta box B', 'Zeta box C', 'Zeta box D']) {
+      sql(`INSERT INTO pluslet (title, body, local_file, clone, type, extra, hide_titlebar, collapse_body, titlebar_styling, favorite_box, master, target_blank_links) VALUES ('${b}', '<p>${b} text</p>', '', 0, 'Basic', '', 0, 0, '', 0, 0, 0)`);
+      sql(`INSERT INTO pluslet_section (pluslet_id, section_id, pcolumn, prow) SELECT MAX(pluslet_id), ${zsec}, 0, 1 FROM pluslet WHERE title = '${b}'`);
+    }
+    sql("UPDATE sp_setting SET setting_value = '\"atlas\"' WHERE setting_key = 'theme.active'");
+    const tp2 = await anon.newPage();
+    await tp2.goto(B + '/subjects/guide.php?subject=general');
+    const idxOne = await tp2.evaluate(() => [...document.querySelectorAll('[role=tab]')].findIndex(a => a.textContent.trim() === 'Zeta One'));
+    const aria = await tp2.evaluate(() => ({ list: !!document.querySelector('[role=tablist]'), tabs: document.querySelectorAll('[role=tab]').length, panels: document.querySelectorAll('[role=tabpanel]').length,
+      oneInTabOrder: [...document.querySelectorAll('[role=tab]')].filter(a => a.tabIndex === 0).length, jqueryUiTabs: document.getElementById('tabs').classList.contains('ui-widget-content') }));
+    await tp2.click(`[role=tab] >> nth=${idxOne}`);
+    const tocOk = await tp2.locator('.sp-guide-toc li').count();
+    await tp2.keyboard.press('ArrowRight');
+    const afterKey = await tp2.evaluate(() => [document.activeElement.textContent.trim(), document.activeElement.getAttribute('aria-selected'), location.hash]);
+    ok('guide tabs: ARIA tabs with one tab in the Tab order and arrow keys, without jQuery UI tabs', aria.list && aria.tabs >= 4 && aria.panels === aria.tabs && aria.oneInTabOrder === 1 && !aria.jqueryUiTabs
+      && afterKey[0] === 'Zeta Two' && afterKey[1] === 'true' && /^#tab-\d+$/.test(afterKey[2]), JSON.stringify([aria, afterKey]));
+    ok('guide tabs: "On this tab" lists the boxes of a long tab', tocOk === 4, String(tocOk));
+    await tp2.goto(`${B}/subjects/guide.php?subject=general#tab-${idxOne}`);
+    ok('guide tabs: #tab-N opens that tab', await tp2.evaluate(i => document.querySelectorAll('[role=tab]')[i].getAttribute('aria-selected'), idxOne) === 'true');
+    await tp2.close();
+    sql(`DELETE ps FROM pluslet_section ps WHERE ps.section_id = ${zsec}`); sql("DELETE FROM pluslet WHERE title LIKE 'Zeta box %'");
+    sql(`DELETE FROM section WHERE section_id = ${zsec}`); sql(`DELETE FROM tab WHERE subject_id = ${gid} AND label LIKE 'Zeta %'`);
+    sql("UPDATE sp_setting SET setting_value = '\"mosaic\"' WHERE setting_key = 'theme.active'");
+    const hp = await admin.newPage();
+    await hp.goto(B + '/control/admin/health.php');
+    const healthText = await hp.textContent('body');
+    ok('Site Health: shows the last scheduled backup (or how to set it up)', /Last backup|Scheduled backups/.test(healthText));
+    await hp.goto(B + '/control/admin/upgrade.php');
+    ok('Admin → Upgrade still opens', /Upgrade to SubjectsPlus/.test(await hp.textContent('body')));
+    await hp.close();
+
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
     ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
