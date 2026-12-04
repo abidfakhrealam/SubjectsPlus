@@ -21,6 +21,8 @@ if ( ! function_exists( 'sp_boot' ) ) {
 		sp_apply_timezone();
 		// the "Ask a librarian" chat button of public pages (4.8.8)
 		Hooks::addAction( 'public.footer_scripts', function () { echo sp_chat_widget(); }, 20 );
+		// guides readable offline (4.8.8)
+		Hooks::addAction( 'public.footer_scripts', function () { echo sp_offline_script(); }, 21 );
 		try {
 			PluginManager::boot();
 		} catch ( \Throwable $e ) {
@@ -368,5 +370,36 @@ if ( ! function_exists( 'sp_chat_widget' ) ) {
 		return '<div id="sp-chat" class="sp-chat" hidden></div>'
 			. '<script type="application/json" id="sp-chat-config">' . json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ) . '</script>'
 			. '<script src="' . Html::e( (string) ( $GLOBALS['AssetPath'] ?? sp_base_url() . 'assets/' ) ) . 'js/public/sp-chat.js?v=' . Html::e( \SubjectsPlus\Core\Version::current() ) . '" defer></script>';
+	}
+}
+
+if ( ! function_exists( 'sp_offline_script' ) ) {
+	/**
+	 * Guides readable offline (4.8.8): the script that registers the service worker (subjects/sp-sw.js) and adds
+	 * "Save for offline" to guide pages. When the feature is switched off it is still printed, with data-off, so
+	 * browsers that registered the worker earlier remove it and what it stored.
+	 */
+	function sp_offline_script(): string {
+		if ( empty( $GLOBALS['hname'] ) ) {
+			return '';
+		}
+		try {
+			$on     = (bool) Settings::get( 'offline.enabled', true );
+			$recent = (int) Settings::get( 'offline.recent', 10 );
+		} catch ( \Throwable $e ) {
+			return '';
+		}
+		$t     = function ( string $s ): string { return function_exists( 'sp__' ) ? sp__( $s ) : $s; };
+		$scope = rtrim( (string) ( parse_url( sp_base_url(), PHP_URL_PATH ) ?: '/' ), '/' ) . '/subjects/';
+		$text  = array(
+			'save' => $t( 'Save for offline' ), 'remove' => $t( 'Remove offline copy' ), 'saving' => $t( 'Saving…' ),
+			'saved' => $t( 'Saved: this guide can be read without a connection on this device.' ), 'removed' => $t( 'Removed from this device.' ),
+			'failed' => $t( 'Could not save. Please try again.' ), 'offline' => $t( 'You are offline. Saved guides can still be read.' ), 'onDevice' => $t( 'Guides on this device' ),
+			'removeShort' => $t( 'Remove' ), 'recent' => $t( 'recently opened' ),
+		);
+
+		return '<script src="' . Html::e( (string) ( $GLOBALS['AssetPath'] ?? sp_base_url() . 'assets/' ) ) . 'js/public/sp-offline.js?v=' . Html::e( \SubjectsPlus\Core\Version::current() ) . '" defer data-sp-offline'
+			. ' data-sw="' . Html::e( $scope . 'sp-sw.js?recent=' . max( 0, min( 50, $recent ) ) ) . '" data-scope="' . Html::e( $scope ) . '"'
+			. ( $on ? '' : ' data-off="1"' ) . ' data-text="' . Html::e( (string) json_encode( $text, JSON_UNESCAPED_UNICODE ) ) . '"></script>';
 	}
 }
