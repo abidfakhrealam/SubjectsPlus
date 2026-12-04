@@ -1981,6 +1981,59 @@
                 "unique:slug": true
             }
         },
+        "sp_feedback": {
+            "columns": {
+                "feedback_id": {
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "item_type": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "item_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "helpful": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "note": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:created_at": true,
+                "key:item_type,item_id,created_at": true
+            },
+            "primary": [
+                "feedback_id"
+            ]
+        },
         "sp_form_event": {
             "columns": {
                 "event_id": {
@@ -2319,6 +2372,45 @@
             },
             "primary": [
                 "item_id"
+            ]
+        },
+        "sp_search_log": {
+            "columns": {
+                "term": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "day": {
+                    "type": "date",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "searches": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "results": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:day": true
+            },
+            "primary": [
+                "term",
+                "day"
             ]
         },
         "sp_setting": {
