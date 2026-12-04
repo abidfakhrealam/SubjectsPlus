@@ -114,6 +114,60 @@ or `20:00-02:00` past midnight — and *Holidays and other days*, one per line: 
 See docs/UPGRADE.md section 0: `sudo bash tools/upgrade.sh upgrade <version>` backs up, installs, updates the
 database and restores everything by itself if an update fails; `rollback` undoes the last upgrade.
 
+## Backups (4.8.8)
+`tools/backup.sh` saves the database and the site's own files (config, uploads, thumbnails, covers, own themes and
+plugins) to `/var/backups/subjectsplus/scheduled/`, keeping 7 daily and 4 weekly backups (`--keep-daily`,
+`--keep-weekly`), and can copy them to another server (`--copy-to`). Run it nightly from cron (see docs/UPGRADE.md,
+item 28); *Admin → Site Health* shows the last run. To restore: `gunzip -c database.sql.gz | mysql DB` and
+`tar -xzf files.tar.gz -C /var/www/sp`.
+
+## Reading lists (4.8.8)
+*Guides → Reading Lists* holds a list per course. Make a list and add titles from Koha (record numbers or ISBNs, one
+per line), from a CSV file (first row: `title`, and any of `author`, `year`, `isbn`, `record_id`, `url`, `section`,
+`note`, `required`), or by hand; or import a whole course from Alma / Leganto by its code. Each title shows whether it
+can be borrowed now; *Check availability now* asks the catalogue at once. Show a list in a guide with the
+**Reading List** box (it lists the first titles and links to the whole list) or link to
+`subjects/reading-list.php?list=N`; `subjects/reading-list.php` lists every shown list. Untick *Shown to visitors*
+to prepare a list in private. Connections: *Admin → Reading List Setup* (see docs/UPGRADE.md, item 30);
+`php tools/reading-lists.php test` checks them from the command line.
+
+## Chat (4.8.8)
+*Admin → Chat Setup* puts an "Ask a librarian" button on every public page:
+- **Built-in chat**: staff with the TalkBack permission open *Chat*, tick **Available for chat** and keep the page
+  open (in a tab of its own is fine). The button shows a green dot while someone is available and, with *During
+  opening hours*, the library is open. New chats appear at the top of the queue with a tone; *Notify me of new
+  chats* adds desktop notifications. The first reply takes the chat; *End the chat* closes it and the visitor can
+  rate it. Finished chats are under *History*.
+- **LibChat**: paste the address of the LibChat widget script; the widget opens in the same panel.
+- **WhatsApp / Teams**: a number and/or a Teams chat link, shown in the panel in every mode (or alone).
+Visitors who find nobody available see your offline text, today's hours and those links.
+
+## Study tools (4.8.8)
+- **Citation helper**: `subjects/cite.php`, or a **Citation Helper** box in any guide. DOI → Crossref; ISBN → your Koha
+  catalogue, then Open Library; or type the details. Five styles, copy buttons, RIS and BibTeX. Remind students to
+  check capitals in titles against their style guide.
+- **Offline guides**: "Save for offline" sits next to the guide's search box. Saved guides and the last ten opened
+  (Admin → Study Tools) are on the visitor's device only; `subjects/offline.php` lists them.
+- **Content Health**: Guides → Content Health. Problems first, then warnings and tips; click an item to fix it.
+  Admins can email each guide owner their own list.
+
+## Usage by subject (4.8.8)
+Admin → Usage Statistics → *By subject* groups guide use by the subject areas of Admin → Disciplines. Give every guide
+a subject area (Guides → Metadata) to make it complete. CSV links on each table.
+
+## Importing databases from vendor files (4.8.8)
+Records → Import & Export → *Vendor database lists*: upload the platform's list (CSV/Excel) or MARC records, choose
+format, access, status and category for new records, check, then import. Existing databases with the same link are
+updated (their access, status and display are kept).
+
+## Single sign-on roles, alerts and the sign-in page (4.8.8)
+- *Admin → Single Sign-On Roles*: map the group values your sign-in service sends to permissions. "Add" never takes
+  permissions away; "exact" makes the groups the source of truth. Use *Try it* before switching on "create accounts".
+- *Admin → Alerts*: recipients, a webhook, and what raises an alert; *Save and send a test alert* checks the setup.
+  The page also lists the A–Z databases whose link is broken now.
+- *Admin → Form Security → Sign-in page*: the hidden field, attempts per address per hour, and the robot check after
+  repeated failures.
+
 ## Plugins
 Lists plugins and institution packs found in `plugins/`, with type, author, requirements and the
 permissions they ask for. Enabling requires ticking "I have reviewed this plugin". If a plugin's files
