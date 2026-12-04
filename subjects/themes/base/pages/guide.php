@@ -60,9 +60,9 @@ $addthis = "";
 
 $social_and_search = '
 <div id="guide_nav_tools">
-<form id="guide_search" class="pure-form"> ' .
+<form id="guide_search" class="pure-form" role="search" aria-label="' . htmlspecialchars( sp__( "Find in this guide" ), ENT_QUOTES, 'UTF-8' ) . '"> ' .
 $addthis . 
-'<input id="sp_search" class="find-guide-input ui-autocomplete-input" type="text" placeholder="' . sp__("Find in Guide") . '" autocomplete="off"/></form>
+'<label class="sp-visually-hidden" for="sp_guide_find">' . sp__( "Find in this guide" ) . '</label><input id="sp_guide_find" class="find-guide-input ui-autocomplete-input" type="search" placeholder="' . sp__("Find in Guide") . '" autocomplete="off"/></form>
 </div>
 ';
 
@@ -171,13 +171,15 @@ $tracking_image = "<img style=\"display: none;\" src=\"" . $PublicPath . "track.
         "\" aria-hidden=\"true\" alt=\"\" />";
 
 print $tracking_image;
+print '<div class="sp-guide-tools">'; // 4.8.8: find in guide, "Part of" and "Copy link" on one row
 print $social_and_search;
 
 // 4.8.6: where the guide belongs (its parent guides), the guides in its group, and "Copy link"
-if ( ! ( isset( $header_type ) && in_array( $header_type, sp_minimal_header_types(), true ) ) ) {
-	$sp_e       = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+$sp_minimal = isset( $header_type ) && in_array( $header_type, sp_minimal_header_types(), true );
+$sp_e       = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+$sp_kids    = $sp_minimal ? array() : \SubjectsPlus\Core\HomeData::childrenOf( (int) $this_id );
+if ( ! $sp_minimal ) {
 	$sp_parents = \SubjectsPlus\Core\HomeData::parentsOf( (int) $this_id );
-	$sp_kids    = \SubjectsPlus\Core\HomeData::childrenOf( (int) $this_id );
 	$sp_band    = '';
 	if ( $sp_parents ) {
 		$sp_links = array();
@@ -189,6 +191,9 @@ if ( ! ( isset( $header_type ) && in_array( $header_type, sp_minimal_header_type
 	$sp_band .= '<p class="sp-guide-band__actions"><button type="button" class="sp-linkbutton" data-sp-copy-link data-sp-done="' . $sp_e( sp__( 'Link copied' ) ) . '">' . $sp_e( sp__( 'Copy link' ) ) . '</button>'
 		. '<span class="sp-visually-hidden" role="status" data-sp-copy-status></span></p>';
 	print '<div class="sp-guide-band">' . $sp_band . '</div>';
+}
+print '</div>';
+{
 	if ( $sp_kids ) {
 		print '<nav class="sp-guide-kids" aria-labelledby="sp-guide-kids-h"><h2 id="sp-guide-kids-h">' . $sp_e( sp__( 'Guides in this group' ) ) . '</h2><ul>';
 		foreach ( $sp_kids as $sp_k ) {
@@ -311,6 +316,9 @@ if (isset ($header_type) && in_array( $header_type, sp_minimal_header_types(), t
 ?>
 
 
+<?php // 4.8.8: accessible tabs and "On this tab" (no jQuery UI tabs); texts for the scripts ?>
+<script type="application/json" id="sp-i18n"><?php echo json_encode( array( 'on_this_tab' => sp__( 'On this tab' ), 'guide_sections' => sp__( 'Sections of this guide' ), 'opens_new_window' => sp__( 'opens in a new window' ) ), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ); ?></script>
+<script src="<?php echo $AssetPath; ?>js/public/sp-guide-tabs.js?v=<?php echo \SubjectsPlus\Core\Version::current(); ?>"></script>
 <script nonce="<?php echo $GLOBALS['sp_csp_nonce'] ?? ''; ?>" type="text/javascript" language="javascript">
 
     $(document).ready(function(){
@@ -365,40 +373,7 @@ $(function() {
    tabTemplate = "<li class=\"dropspotty\"><a href='#{href}'>#{label}</a> <span class='alter_tab' role='presentation'><i class=\"fa fa-cog\"></i></span></li>",
    tabCounter = <?php echo ( count($all_tabs) ); ?>;
 
-   // initialize tabs
-   var tabs = $( "#tabs" ).tabs();
-   // side tabs are a vertical tab list (arrow keys up/down work in jQuery UI tabs)
-   if ($('#tabs').hasClass('sp-side-tabs')) {
-       $('#tabs .ui-tabs-nav').attr({'aria-orientation': 'vertical', 'aria-labelledby': 'sp-side-tabs-heading'});
-   }
-
-   //add click event for external url tabs
-   $('li[data-external-link]').each(function()
-					 {
-       if($(this).attr('data-external-link') != "") {
-
-           $(this).children('a[href^="#tabs-"]').on('click', function(evt)
-                               {
-                window.open($(this).parent('li').attr('data-external-link'), '_blank');
-                //evt.stopImmediatePropagation
-           });
-
-         $(this).children('a[href^="#tabs-"]').each(function() {
-           var elementData = $._data(this),
-           events = elementData.events;
-
-           var onClickHandlers = events['click'];
-
-           // Only one handler. Nothing to change.
-                     if (onClickHandlers.length == 1) {
-             return;
-           }
-
-           onClickHandlers.splice(0, 0, onClickHandlers.pop());
-         });
-       }
-   });
-
+   // 4.8.8: the tabs (and tabs with an external address) are set up by assets/js/public/sp-guide-tabs.js
 });
 
 <?php

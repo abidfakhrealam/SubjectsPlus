@@ -358,7 +358,7 @@
     initDrawer();
     if (document.body.classList.contains('sp-page-guide')) {
       var g = root.getAttribute('data-sp-layout-guide');
-      // guide.php reveals its tabs after jQuery UI has run; wait for that
+      // wait for the whole page (boxes that load content, the tabs of sp-guide-tabs.js)
       var go = function () { if (g === 'toc') { initToc(); } else if (g === 'accordion') { initAccordion(); } };
       if (document.readyState === 'complete') { go(); } else { window.addEventListener('load', go); }
     }
