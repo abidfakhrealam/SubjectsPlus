@@ -91,7 +91,8 @@ async function login(page, email, pass) {
   await page.goto(BASE + '/control/login.php', { waitUntil: 'domcontentloaded' });
   await page.fill('input[name=username]', email);
   await page.fill('input[name=password]', pass);
-  await Promise.all([page.waitForLoadState('domcontentloaded'), page.click('form[action="login.php"] button[type=submit]')]);
+  // 4.8.8: after repeated failures the form first runs its robot check, so wait for the real navigation
+  await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {}), page.click('form[action="login.php"] button[type=submit]')]);
   return page.url();
 }
 

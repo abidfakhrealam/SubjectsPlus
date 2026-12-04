@@ -44,7 +44,7 @@ async function measure(ctx, url) {
   const lp = await staff.newPage();
   await lp.goto(B + '/control/login.php');
   await lp.fill('input[name=username]', ADMIN[0]); await lp.fill('input[name=password]', ADMIN[1]);
-  await Promise.all([lp.waitForLoadState('domcontentloaded'), lp.click('form[action="login.php"] button[type=submit]')]);
+  await Promise.all([lp.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {}), lp.click('form[action="login.php"] button[type=submit]')]); // the sign-in robot check (4.8.8) may run first
   await lp.close();
   const results = {};
   let over = 0;

@@ -97,6 +97,22 @@ switch ( $cmd ) {
 		echo $r === 'success' ? ( ! empty( $_SESSION['sp_2fa_pending'] ) ? 'pending' : ( checkSession() === 'ok' ? 'signed-in' : 'no-session' ) ) : 'refused: ' . $r, "\n";
 		break;
 
+	case 'sso-groups': // sso-groups <email> <group,group> [given] [family]: single sign-on with groups (4.8.8); prints the result and the account's permissions
+		$_SESSION = array();
+		$email    = (string) ( $argv[3] ?? '' );
+		$r        = sp_external_login( $email, array( 'id' => 'test', 'type' => 'oidc', 'trust_mfa' => true ),
+			array( 'groups' => array_filter( explode( ',', (string) ( $argv[4] ?? '' ) ) ), 'given' => (string) ( $argv[5] ?? '' ), 'family' => (string) ( $argv[6] ?? '' ) ) );
+		$st = $db->prepare( 'SELECT ptags FROM staff WHERE email = ?' );
+		$st->execute( array( strtolower( $email ) ) );
+		$p = $st->fetchColumn();
+		echo ( $r === 'success' ? 'signed-in' : 'refused' ), "\t", $p === false ? '(no account)' : (string) $p, "\n";
+		break;
+
+	case 'link-alerts': // run the database link alerts once (4.8.8); prints "broken fixed"
+		list( $b, $f ) = \SubjectsPlus\Control\LinkAlerts::run();
+		echo "$b $f\n";
+		break;
+
 	case 'charset':
 		echo (int) $db->query( "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
 			AND collation_name IS NOT NULL AND collation_name <> 'utf8mb4_unicode_ci'" )->fetchColumn(), "\n";

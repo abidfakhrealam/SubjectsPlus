@@ -56,7 +56,8 @@ async function audit(page, url) {
   sql("INSERT INTO sp_reading_list (title, course_code, term, instructor, source, visible, updated_at) VALUES ('Accessibility test list', 'A11Y101', 'Spring', 'A. Teacher', 'csv', 1, NOW())");
   const rl = sql("SELECT list_id FROM sp_reading_list WHERE course_code = 'A11Y101'");
   sql(`INSERT INTO sp_reading_item (list_id, position, section, title, author, year, isbn, record_id, required, avail_status, avail_text, avail_checked_at) VALUES (${rl}, 1, 'Week 1', 'First title', 'Author, A.', '2020', '', '101', 1, 'available', '1 of 2 available · 330 ABC', NOW()), (${rl}, 2, 'Week 1', 'Second title', '', '', '', '102', 0, 'out', 'None available · 1 on loan', NOW())`);
-  pub.push('/subjects/reading-list.php', '/subjects/reading-list.php?list=' + rl);
+  pub.push('/subjects/reading-list.php', '/subjects/reading-list.php?list=' + rl, '/subjects/offline.php',
+    '/subjects/cite.php?mode=manual&type=article&authors=Smith%2C+Jo&title=A+test&container=Journal&year=2020&volume=1&pages=1-2'); // 4.8.8
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ bypassCSP: true }); // axe is added as a script the policy would refuse
   const page = await ctx.newPage();
@@ -76,9 +77,10 @@ async function audit(page, url) {
     for (const v of await audit(page, '/control/login.php')) found[`staff /control/login.php|${v.id}`] = v;
     await page.goto(B + '/control/login.php');
     await page.fill('input[name=username]', ADMIN[0]); await page.fill('input[name=password]', ADMIN[1]);
-    await Promise.all([page.waitForLoadState('domcontentloaded'), page.click('form[action="login.php"] button[type=submit]')]);
+    await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {}), page.click('form[action="login.php"] button[type=submit]')]); // the sign-in robot check (4.8.8) may run first
     for (const u of ['/control/', '/control/guides/', '/control/records/', '/control/faq/', '/control/talkback/', '/control/admin/', '/control/admin/themes.php',
-      '/control/guides/reading_lists.php', '/control/guides/reading_lists.php?list=' + rl, '/control/admin/reading_lists.php', '/control/admin/chat.php', '/control/chat/'])
+      '/control/guides/reading_lists.php', '/control/guides/reading_lists.php?list=' + rl, '/control/admin/reading_lists.php', '/control/admin/chat.php', '/control/chat/',
+      '/control/guides/content_health.php', '/control/admin/alerts.php', '/control/admin/sso_roles.php', '/control/admin/study_tools.php', '/control/admin/form_security.php', '/control/admin/stats.php'])
       for (const v of await audit(page, u)) found[`staff ${u}|${v.id}`] = v;
   } finally {
     await browser.close();
@@ -103,6 +105,6 @@ async function audit(page, url) {
   }
   const fixed = Object.keys(baseline).filter(k => !found[k]);
   for (const k of fixed) console.log(`fixed ${k.replace('|', ' · ')} (remove it from tests/a11y/baseline.json)`);
-  console.log(`\n${themes.length} themes × ${pub.length} public pages + 13 staff pages + the chat panel: ${fail} new problem(s), ${Object.keys(found).length - fail} known, ${fixed.length} fixed`);
+  console.log(`\n${themes.length} themes × ${pub.length} public pages + 19 staff pages + the chat panel: ${fail} new problem(s), ${Object.keys(found).length - fail} known, ${fixed.length} fixed`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('ERROR', e); process.exit(1); });

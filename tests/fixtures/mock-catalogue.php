@@ -65,6 +65,28 @@ if ( strpos( $path, '/api/v1/' ) === 0 ) {
 	$out( 404, array( 'error' => 'Not found' ) );
 }
 
+// ---------------------------------------------------------------- Crossref and Open Library (citation helper, 4.8.8)
+if ( strpos( $path, '/works/' ) === 0 ) {
+	$doi = rawurldecode( substr( $path, 7 ) );
+	if ( strtolower( $doi ) !== '10.1234/abc.2021' ) {
+		$out( 404, 'Resource not found.', 'text/plain' );
+	}
+	$out( 200, array( 'status' => 'ok', 'message' => array( 'DOI' => '10.1234/abc.2021', 'type' => 'journal-article', 'title' => array( 'Deep learning for libraries' ),
+		'author' => array( array( 'family' => 'Garcia', 'given' => 'Maria' ), array( 'family' => 'Lee', 'given' => 'Kim S.' ) ),
+		'container-title' => array( 'Library Journal' ), 'volume' => '12', 'issue' => '4', 'page' => '101-115', 'publisher' => 'Example Press',
+		'issued' => array( 'date-parts' => array( array( 2021, 5 ) ) ) ) ) );
+}
+if ( $path === '/api/books' ) {
+	$key = (string) ( $_GET['bibkeys'] ?? '' );
+	$out( 200, $key === 'ISBN:9780141036144' ? array( $key => array( 'title' => 'Nineteen eighty-four', 'authors' => array( array( 'name' => 'George Orwell' ) ),
+		'publish_date' => '2008', 'publishers' => array( array( 'name' => 'Penguin' ) ), 'publish_places' => array( array( 'name' => 'London' ) ) ) ) : new stdClass() );
+}
+// ---------------------------------------------------------------- alert webhook (4.8.8)
+if ( $path === '/hook' ) {
+	file_put_contents( sys_get_temp_dir() . '/sp-mock-hook.log', file_get_contents( 'php://input' ) . "\n", FILE_APPEND );
+	$out( 200, 'ok', 'text/plain' );
+}
+
 // ---------------------------------------------------------------- Alma
 if ( strpos( $path, '/almaws/v1/' ) === 0 ) {
 	if ( $auth !== 'apikey alma-test-key' ) {
