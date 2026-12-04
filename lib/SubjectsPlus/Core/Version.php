@@ -4,7 +4,7 @@ namespace SubjectsPlus\Core;
 /** Release version and simple version-constraint checks (">=4.8.0", "^4.8", "4.8.*", ">=4.8 <5"). */
 final class Version {
 	/** Fallback only: the release number lives in control/includes/version.php ($sp_version). */
-	public const RELEASE = '4.8.6';
+	public const RELEASE = '4.8.7';
 
 	/**
 	 * The running release, read from control/includes/version.php so there is one place to change it
