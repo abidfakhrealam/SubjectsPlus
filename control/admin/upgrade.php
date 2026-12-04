@@ -162,11 +162,32 @@ $h .= $step( 4, _( "Apply the database updates" ), $pending ? 'todo' : 'done',
 	. '<button type="submit" name="apply" value="1" class="pure-button pure-button-primary"' . ( $fails ? ' data-confirm="' . sp_h( _( "Some server checks failed. Apply the updates anyway?" ) ) . '"' : '' ) . '>'
 	. ( $pending ? sprintf( _( "Apply %d update(s) and finish" ), count( $pending ) ) : _( "Finish the upgrade (record the new version)" ) ) . '</button></form>' );
 
+// 4.8.8: the newest release and the one command that installs it (tools/upgrade.sh)
+$sp_latest = \SubjectsPlus\Control\SystemHealth::latestRelease();
+$sp_root   = dirname( __DIR__, 2 );
+$sp_repo   = (string) ( $GLOBALS['sp_release_repo'] ?? 'abidfakhrealam/SubjectsPlus' );
+if ( $sp_latest !== '' ) {
+	$sp_newer = version_compare( $sp_latest, $version, '>' );
+	$nl       = '<p>' . ( $sp_newer
+			? sprintf( _( "SubjectsPlus %s is available (this site: %s)." ), '<strong>' . sp_h( $sp_latest ) . '</strong>', sp_h( $version ) )
+			: sprintf( _( "This site runs the newest release, %s." ), sp_h( $version ) ) )
+		. ' <a href="' . sp_h( 'https://github.com/' . $sp_repo . '/releases/tag/v' . $sp_latest ) . '" target="_blank" rel="noopener">' . _( "Release notes" ) . '</a></p>';
+	if ( $sp_newer ) {
+		$nl .= '<p>' . _( "On the server, as root. It checks the site, backs up the database and the files, downloads and checks the release, copies this site's own files, applies the database updates and puts everything back by itself if an update fails:" ) . '</p>'
+			. '<pre class="up-cmd">sudo bash ' . sp_h( $sp_root ) . '/tools/upgrade.sh check --site ' . sp_h( $sp_root ) . "\n"
+			. 'sudo bash ' . sp_h( $sp_root ) . '/tools/upgrade.sh upgrade ' . sp_h( $sp_latest ) . ' --site ' . sp_h( $sp_root ) . '</pre>'
+			. '<p class="up-help">' . _( "Undo: sudo bash tools/upgrade.sh rollback. Details: docs/UPGRADE.md, section 0." ) . '</p>';
+	}
+	print '<div class="pure-g"><div class="pure-u-1">';
+	makePluslet( _( "Newest release" ), $nl, "no_overflow" );
+	print '</div></div>';
+}
 print '<div class="pure-g"><div class="pure-u-1">';
 makePluslet( sprintf( _( "Upgrade to SubjectsPlus %s" ), sp_h( $version ) ), $h, "no_overflow" );
 print '</div></div>';
 ?>
 <style<?php echo function_exists( 'sp_csp_style_nonce' ) ? sp_csp_style_nonce() : ''; ?>>
+.up-cmd { background: #f4f4f4; padding: .75em 1em; border-radius: 6px; overflow-x: auto; white-space: pre; }
 .up-step{border:1px solid #d6dbe4;border-left:6px solid #aab4c4;border-radius:6px;padding:.6em 1em;margin:0 0 1em}
 .up-step.up-done{border-left-color:#2e7d32}.up-step.up-todo{border-left-color:#e07b00}
 .up-step h3{margin:.2em 0 .5em}.up-n{display:inline-block;width:1.6em;height:1.6em;line-height:1.6em;text-align:center;border-radius:50%;background:#1d3557;color:#fff;font-size:.85em}
