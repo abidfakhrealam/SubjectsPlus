@@ -34,8 +34,13 @@ class AuditLog {
 			$st = Schema::conn()->prepare( 'INSERT INTO audit_log (created_at, staff_id, staff_email, ip, action, object_type, object_id, summary, details)
 				VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?, ?)' );
 
-			return $st && $st->execute( array( $staffId ?: null, substr( $email, 0, 255 ), substr( $ip, 0, 45 ), $row[0], $row[1], $row[2], $row[3],
+			$ok = $st && $st->execute( array( $staffId ?: null, substr( $email, 0, 255 ), substr( $ip, 0, 45 ), $row[0], $row[1], $row[2], $row[3],
 			                                   $details ? json_encode( $details, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR ) : null ) );
+			if ( $ok ) {
+				AuditAlerts::onAudit( $row[0], $row[3], $email, $ip ); // 4.8.8: Admin → Alerts
+			}
+
+			return $ok;
 		} catch ( \Throwable $e ) {
 			error_log( 'SubjectsPlus audit (not saved): ' . implode( ' | ', $row ) . ' — ' . $e->getMessage() );
 

@@ -194,7 +194,7 @@ function sp_auth_local_enabled() {
  *
  * @return string "success", or an error message for the login page
  */
-function sp_external_login( $email, array $provider ) {
+function sp_external_login( $email, array $provider, array $attrs = array() ) {
 	global $sp_auth_allowed_domains;
 	$email = strtolower( trim( (string) $email ) );
 
@@ -214,6 +214,20 @@ function sp_external_login( $email, array $provider ) {
 		return sp__( "Too many failed login attempts. Please wait a few minutes and try again, or contact your SubjectsPlus administrator." );
 	}
 
+	// 4.8.8: groups from the sign-in service → permissions (Admin → Single Sign-On Roles); may create the account
+	if ( ( $provider['type'] ?? '' ) !== 'sip2' && class_exists( '\\SubjectsPlus\\Control\\SsoRoles' ) ) {
+		try {
+			$sso = \SubjectsPlus\Control\SsoRoles::apply( $email, $provider, $attrs );
+		} catch ( \Throwable $e ) {
+			error_log( 'SubjectsPlus single sign-on roles not applied: ' . $e->getMessage() );
+			$sso = '';
+		}
+		if ( $sso !== '' ) {
+			sp_record_login_attempt( $email, false );
+
+			return $sso;
+		}
+	}
 	$result = isCool( $email, "", true );
 	sp_record_login_attempt( $email, $result === "success" );
 	if ( $result === "success" ) {

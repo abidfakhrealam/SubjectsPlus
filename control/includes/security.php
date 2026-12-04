@@ -396,7 +396,7 @@ if ( ! function_exists( 'sp_csp_policy' ) ) {
 		}
 		// 4.8.6: only the outside check service chosen in Admin → Security → Forms, and only when a form uses it
 		$captcha = array();
-		if ( ! sp_csp_is_staff_page() && class_exists( '\\SubjectsPlus\\Control\\FormGuard' ) ) {
+		if ( ( ! sp_csp_is_staff_page() || preg_match( '#/control/(login|auth)\.php$#', (string) ( $_SERVER['SCRIPT_NAME'] ?? '' ) ) ) && class_exists( '\\SubjectsPlus\\Control\\FormGuard' ) ) {
 			try {
 				$captcha = \SubjectsPlus\Control\FormGuard::cspHosts();
 			} catch ( \Throwable $e ) {

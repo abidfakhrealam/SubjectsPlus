@@ -269,15 +269,29 @@ if ( ( $postvar_username != "" ) AND ( isset( $postvar_password ) ) ) {
 
 	$emailAdd = $postvar_username;
 
+	// 4.8.8: hidden field, attempts per address, and a robot check after repeated failures (Admin → Form Protection)
+	// (an account that is already locked out keeps the lock-out message)
+	$sp_guard_why = '';
 	if ( sp_login_is_throttled( $emailAdd ) ) {
 		$checker = "throttled";
 	} else {
-		// Plain-text password is checked with password_verify() inside isCool().
-		$checker = isCool( $emailAdd, $raw_password );
-		sp_record_login_attempt( $emailAdd, $checker == "success" );
+		list( $sp_guard_ok, $sp_guard_why ) = \SubjectsPlus\Control\LoginGuard::check( $_POST );
+		if ( ! $sp_guard_ok ) {
+			$checker = "guard";
+			if ( $sp_guard_why !== 'rate' ) {
+				sp_record_login_attempt( $emailAdd, false );
+			}
+		} else {
+			// Plain-text password is checked with password_verify() inside isCool().
+			$checker = isCool( $emailAdd, $raw_password );
+			sp_record_login_attempt( $emailAdd, $checker == "success" );
+		}
 	}
 
-	if ( $checker == "throttled" ) {
+	if ( $checker == "guard" ) {
+		$introtext = "<p align=\"center\" role=\"alert\"><strong>" . sp_h( \SubjectsPlus\Control\LoginGuard::message( $sp_guard_why ) ) . "</strong></p><br />";
+		$success   = "no";
+	} elseif ( $checker == "throttled" ) {
 		$introtext = "<p align=\"center\"><strong>" . sprintf( _( "Too many failed login attempts. Please wait %d minutes and try again, or contact your SubjectsPlus administrator." ), ! empty( $sp_login_window_minutes ) ? (int) $sp_login_window_minutes : 15 ) . "</strong></p><br />";
 		$success   = "no";
 	} elseif ( $checker == "success" && sp_2fa_hold() ) {
@@ -319,6 +333,7 @@ foreach ( sp_auth_providers() as $sp_pid => $sp_p ) {
 			<fieldset><legend>' . $sp_label . '</legend>
 			<input type="hidden" name="provider" value="' . htmlspecialchars( $sp_pid, ENT_QUOTES ) . '">
 			<input type="hidden" name="csrf" value="' . htmlspecialchars( $_SESSION['sp_login_csrf'], ENT_QUOTES ) . '">
+			' . \SubjectsPlus\Control\LoginGuard::fields() . '
 			<label for="sip-' . $sp_pid . '-barcode">' . _( "Library card number" ) . '</label>
 			<input id="sip-' . $sp_pid . '-barcode" name="barcode" type="text" class="pure-input-1" required>
 			<label for="sip-' . $sp_pid . '-pin">' . _( "PIN / password" ) . '</label>
@@ -337,6 +352,7 @@ $login_form = $sp_2fa_form !== '' ? $sp_2fa_form : $introtext . $sp_auth_html . 
 <form action="login.php" method="post" class="pure-form pure-form-stacked">
 <input type="hidden" name="thecount" value="' . (int) $postvar_thecount . '" />
 <input type="hidden" name="sp_login_csrf" value="' . sp_h( $_SESSION['sp_login_csrf'] ) . '" />
+' . \SubjectsPlus\Control\LoginGuard::fields() . '
     <fieldset>
     
         <div class="pure-control-group">

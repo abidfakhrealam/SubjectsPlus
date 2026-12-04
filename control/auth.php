@@ -87,6 +87,10 @@ if ( $_SERVER['REQUEST_METHOD'] === 'POST' ) {
 	$barcode = trim( (string) ( $_POST['barcode'] ?? '' ) );
 	$pin     = (string) ( $_POST['pin'] ?? '' );
 	$key     = 'sip2:' . strtolower( $barcode );
+	list( $sp_guard_ok, $sp_guard_why ) = \SubjectsPlus\Control\LoginGuard::check( $_POST ); // 4.8.8
+	if ( ! $sp_guard_ok ) {
+		sp_auth_fail( \SubjectsPlus\Control\LoginGuard::message( $sp_guard_why ) );
+	}
 	if ( $barcode === '' || $pin === '' ) {
 		sp_auth_fail( _( "Please enter your library card number and PIN." ) );
 	}
@@ -153,6 +157,9 @@ if ( isset( $_GET['code'] ) || isset( $_GET['error'] ) ) {
 		$oidc = sp_auth_oidc_client( $p );
 		$oidc->authenticate(); // checks state, exchanges the code, verifies the ID token signature, issuer, audience and nonce
 		$email = sp_auth_oidc_email( $oidc, $p );
+		$sp_claims = $oidc->getVerifiedClaims();
+		$sp_attrs  = array( 'groups' => \SubjectsPlus\Control\SsoRoles::groupsFromClaims( $sp_claims, $p ),
+			'given' => (string) ( $sp_claims->given_name ?? '' ), 'family' => (string) ( $sp_claims->family_name ?? '' ) );
 	} catch ( \Throwable $e ) {
 		error_log( 'SubjectsPlus OIDC callback error (' . $id . '): ' . $e->getMessage() );
 		sp_auth_fail( _( "Sign-in could not be completed. Please try again." ) );
@@ -160,7 +167,7 @@ if ( isset( $_GET['code'] ) || isset( $_GET['error'] ) ) {
 	if ( $email === false ) {
 		sp_auth_fail( sprintf( _( "Please sign in with your %s account." ), htmlspecialchars( $p['hosted_domain'] ) ) );
 	}
-	$msg = sp_external_login( $email, $p );
+	$msg = sp_external_login( $email, $p, $sp_attrs ?? array() );
 	$msg === 'success' ? sp_auth_succeed() : sp_auth_fail( $msg );
 }
 

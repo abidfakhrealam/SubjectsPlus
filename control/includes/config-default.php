@@ -478,6 +478,7 @@ $sp_auth_providers = array(
 	array(
 		'id' => 'sso', 'type' => 'saml', 'label' => 'University single sign-on',
 		'login_url' => '/Shibboleth.sso/Login', 'email_attribute' => 'mail',
+		'groups_attribute' => 'isMemberOf', // 4.8.8: groups for Admin → Single Sign-On Roles (OpenID Connect: 'groups_claim', default groups / roles)
 		'trust_server_variable' => FALSE, // set TRUE only after the web server protects control/auth-saml.php
 	),
 	*/
