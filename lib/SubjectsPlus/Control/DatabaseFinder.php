@@ -80,9 +80,10 @@ final class DatabaseFinder {
 		}
 		$ttl  = (int) ( $GLOBALS['sp_finder_cache_seconds'] ?? 60 );
 		$file = self::cacheFile();
+		$fp   = $ttl > 0 ? self::fingerprint() : '';
 		if ( $ttl > 0 && is_file( $file ) && time() - (int) @filemtime( $file ) < $ttl ) {
 			$c = json_decode( (string) @file_get_contents( $file ), true );
-			if ( is_array( $c ) && ( $c['day'] ?? '' ) === date( 'Y-m-d' ) && is_array( $c['records'] ?? null ) ) {
+			if ( is_array( $c ) && ( $c['day'] ?? '' ) === date( 'Y-m-d' ) && ( $c['fp'] ?? '' ) === $fp && is_array( $c['records'] ?? null ) ) {
 				$out = array();
 				foreach ( $c['records'] as $r ) { // JSON turns integer keys of subjects/types into strings; that is fine for lookups
 					$out[ (int) $r['id'] ] = $r;
@@ -96,7 +97,7 @@ final class DatabaseFinder {
 			$dir = dirname( $file );
 			if ( ( is_dir( $dir ) || @mkdir( $dir, 0755, true ) ) && is_writable( $dir ) ) {
 				$tmp = $file . '.' . bin2hex( random_bytes( 4 ) );
-				if ( @file_put_contents( $tmp, (string) json_encode( array( 'day' => date( 'Y-m-d' ), 'records' => array_values( $out ) ) ) ) !== false ) {
+				if ( @file_put_contents( $tmp, (string) json_encode( array( 'day' => date( 'Y-m-d' ), 'fp' => $fp, 'records' => array_values( $out ) ) ) ) !== false ) {
 					@rename( $tmp, $file );
 				}
 			}
@@ -107,6 +108,22 @@ final class DatabaseFinder {
 
 	public static function cacheFile(): string {
 		return dirname( __DIR__, 3 ) . '/assets/cache/sp-finder-' . substr( hash( 'sha256', (string) ( $GLOBALS['salt'] ?? '' ) . '|' . __DIR__ ), 0, 16 ) . '.json';
+	}
+
+	/**
+	 * A cheap summary of the records and their locations (4.8.6): the cache is used only while it matches, so a
+	 * record, location or main link added outside the record editor (an import, a script) shows at once.
+	 */
+	private static function fingerprint(): string {
+		try {
+			$primary = Schema::hasColumn( 'title', 'primary_location_id' ) ? 'COALESCE(SUM(primary_location_id), 0)' : '0';
+			$r       = ( new Querier() )->getConnection()->query( "SELECT (SELECT COUNT(*) FROM location_title), (SELECT COALESCE(MAX(location_id), 0) FROM location_title),
+				(SELECT COUNT(*) FROM title), (SELECT COALESCE(MAX(title_id), 0) FROM title), (SELECT $primary FROM title)" )->fetch( PDO::FETCH_NUM );
+
+			return implode( '.', array_map( 'strval', (array) $r ) );
+		} catch ( \Throwable $e ) {
+			return '';
+		}
 	}
 
 	/** Forget the cached records (a record, its location or its subjects changed). */
