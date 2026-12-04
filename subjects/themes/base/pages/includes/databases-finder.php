@@ -169,8 +169,21 @@ if ( $sp_f['q'] !== '' ) {
 					<p class="sp-finder__actions">
 						<a class="pure-button pure-button-primary" href="<?php echo $e( sp_access_url( $r['url'], $r['access'] ) ); ?>"><?php echo $e( sp__( 'Open database' ) ); ?><span class="sp-visually-hidden">: <?php echo $e( $r['title'] ); ?></span></a>
 						<?php if ( preg_match( '#^https?://#i', $r['help'] ) ) : ?><a href="<?php echo $e( $r['help'] ); ?>"><?php echo $e( sp__( 'How to search it' ) ); ?><span class="sp-visually-hidden">: <?php echo $e( $r['title'] ); ?></span></a><?php endif; ?>
-						<a href="record.php?id=<?php echo (int) $r['id']; ?>"><?php echo $e( sp__( 'Details' ) ); ?><span class="sp-visually-hidden">: <?php echo $e( $r['title'] ); ?></span></a>
+						<a href="record.php?id=<?php echo (int) $r['id']; ?>&amp;view=details"><?php echo $e( sp__( 'Details' ) ); ?><span class="sp-visually-hidden">: <?php echo $e( $r['title'] ); ?></span></a>
 					</p>
+					<?php if ( ! empty( $r['locations'] ) ) : // 4.8.6: the record's other locations ?>
+					<div class="sp-finder__locs">
+						<p class="sp-finder__locs-h"><?php echo $e( sp__( 'Also available' ) ); ?></p>
+						<ul>
+						<?php foreach ( $r['locations'] as $l ) :
+							$sp_lab = DatabaseFinder::locationLabel( $l ); ?>
+							<li><?php if ( preg_match( '#^https?://#i', html_entity_decode( $l['url'], ENT_QUOTES, 'UTF-8' ) ) ) : ?><a href="<?php echo $e( sp_access_url( $l['url'], $l['access'] ) ); ?>"><?php echo $e( $sp_lab !== '' ? $sp_lab : sp__( 'Another link' ) ); ?><span class="sp-visually-hidden">: <?php echo $e( $r['title'] ); ?></span></a><?php else : ?><span><?php echo $e( $sp_lab ); ?></span><?php endif; ?>
+							<?php if ( trim( strip_tags( $l['note'] ) ) !== '' ) : ?><span class="sp-finder__locnote"><?php echo $e( trim( html_entity_decode( strip_tags( $l['note'] ), ENT_QUOTES, 'UTF-8' ) ) ); ?></span><?php endif; ?>
+							<?php if ( $l['trial'] ) : ?><span class="sp-finder__tag sp-finder__tag--trial"><?php echo $e( sp__( 'On trial' ) ); ?></span><?php endif; ?></li>
+						<?php endforeach; ?>
+						</ul>
+					</div>
+					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>
 			</ol>

@@ -1,398 +1,192 @@
 <?php
 if ( ! defined( 'SP_THEME_PAGE' ) ) { http_response_code( 404 ); exit; } // theme page: runs only through subjects/<page>.php
-use SubjectsPlus\Control\Template;
-use SubjectsPlus\Control\ReCaptchaService;
-use SubjectsPlus\Control\MailMessage;
+/**
+ * Search problem report: a visitor reports a problem with an item found in the library search (Primo links here with
+ * ?item_title=…&item_permalink=…&v=<view>). Staff get an email and/or a Slack message ($problem_report_use_email,
+ * $problem_report_use_slack in config.php).
+ *
+ * 4.8.6: rebuilt on the theme layout. Its templates were removed with the old themes in 4.8.4, so the page stopped
+ * working; and a request without "use_recaptcha" skipped reCAPTCHA. Open it and choose its check under
+ * Admin → Form Security (or $problem_report_use = TRUE in config.php, as before).
+ */
+
+use SubjectsPlus\Control\FormGuard;
 use SubjectsPlus\Control\Mailer;
-use SubjectsPlus\Control\SlackMessenger;
+use SubjectsPlus\Control\MailMessage;
 use SubjectsPlus\Control\ProblemReportService;
+use SubjectsPlus\Control\SlackMessenger;
 
+global $BaseURL, $administrator_email, $email_host, $email_port, $email_smtp_auth, $email_smtp_debug;
+global $problem_report_use_email, $problem_report_email_recipients, $problem_report_use_slack, $problem_report_slack_channel,
+	$problem_report_slack_webhook_url, $problem_report_slack_emoji;
 
-
-
-$problemReportService = new ProblemReportService();
-
-/**
- *
- * @global $AssetPath
- */
-global $AssetPath;
-
-global $BaseURL;
-
-/**
- * globals for Mailer class
- * @global $email_host
- */
-global $email_host;
-
-/**
- *
- * @var $email_port
- */
-global $email_port;
-
-/**
- *
- * @var $email_smtp_auth
- */
-global $email_smtp_auth;
-
-/**
- *
- * @var $email_smtp_debug
- */
-global $email_smtp_debug;
-
-/**
- * global for the reply email address for subjectsplus administrator
- * @global $administrator_email
- */
-global $administrator_email;
-
-/**
- *
- * @var $set_filter
- */
-$set_filter  = "";
-
-/**
- * $branch_filter is used to filter comments by branch
- * it is set in branch_metadata.php
- *
- * @var $branch_filter
- *
- */
-$branch_filter = "";
-
-$feedback = "";
-
-//flag to hide the form if form submission was successful
-$hide_form = false;
-
-$item_title = "";
-$item_permalink = "";
-
-/**
- * this can be overriden in branch_metadata.php
- * @var $form_action
- */
-$form_action = "usearch-problem-report.php";
-
-
-global $problem_report_use;
-
-global $problem_report_use_email;
-
-global $problem_report_email_recipients;
-
-global $problem_report_use_slack;
-
-global $problem_report_slack_channel;
-
-global $problem_report_slack_webhook_url;
-
-global $problem_report_slack_emoji;
-
-/**
- * globals for ReCaptcha
- * @global $problem_report_use_recaptcha
- */
-global $problem_report_use_recaptcha;
-
-/**
- *
- * @var $problem_report_recaptcha_secret_key
- */
-global $problem_report_recaptcha_secret_key;
-
-/**
- *
- * @var $problem_report_recaptcha_site_key
- */
-global $problem_report_recaptcha_site_key;
-
-
-/**
- * If set to false in the config the page will redirect to the baseurl
- */
-if($problem_report_use !== true) {
-	header( "Location: " . $BaseURL);
-	exit; // switched off: the form used to keep accepting (and emailing) submissions after the redirect
+if ( ! FormGuard::config( 'problem' )['open'] ) {
+	header( 'Location: ' . $BaseURL );
+	exit;
 }
 
+$page_title  = sp__( 'Report a problem' );
+$description = sp__( 'Tell the library about a problem with an item you found in the search.' );
+$h           = function ( $s ) {
+	return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
+};
+$types       = array(
+	'Connecting'        => sp__( 'Connecting to the resource (sign-in or browser errors)' ),
+	'Viewing Full-text' => sp__( 'Viewing the full text (broken link, asked for a password or payment)' ),
+	'Description Error' => sp__( 'Mistake in the catalogue description' ),
+	'Not on Shelf'      => sp__( 'Item not on the shelf' ),
+	'Other'             => sp__( 'Other' ),
+);
+$affils      = array( 'Student' => sp__( 'Student' ), 'Faculty/Staff' => sp__( 'Faculty or staff' ), 'Unaffiliated' => sp__( 'Not affiliated' ) );
+$clip        = function ( $s, $n ) {
+	return mb_substr( trim( strip_tags( (string) $s ) ), 0, $n );
+};
+$v = array(
+	'user_name'      => '',
+	'user_email'     => '',
+	'affiliation'    => 'Student',
+	'problem_type'   => 'Other',
+	'description'    => '',
+	'item_title'     => $clip( $_GET['item_title'] ?? '', 300 ),
+	'item_permalink' => $clip( $_GET['item_permalink'] ?? '', 1000 ),
+	'primo_view'     => preg_replace( '/[^A-Za-z0-9_:.-]/', '', (string) ( $_GET['v'] ?? '' ) ),
+);
+$errors = array();
+$done   = false;
 
-
-/**
- * @todo this should be defined in branch_metadata.php
- * init the $recaptcha_response var for use with the template after it's set in the if/else block
- * @var $recaptcha_response
- */
-$recaptcha_response = "";
-
-/**
- * @todo this should be defined in branch_metadata.php
- * @var $recaptcha_response_fail
- */
-$recaptcha_response_fail = sp__("Recaptcha score is too low. Your comment was not submitted: ");
-
-
-$form_submit_success = sp__("Thank you for reporting this issue. Someone will contact you shortly.");
-
-
-$form_submit_fail = sp__("There was a problem submitting your issue. Please contact the website administrator.");
-
-/**
- * Include the page metadata based on the theme used
- * Variables set here will be used in the appropriate theme header
- * @global $subjects_theme
- */
-include(theme_file("views/usearch-problem-report/page_metadata.php", $subjects_theme));
-
-
-/**
- * Include the branch_metadata based on the theme used
- * @global $subjects_theme
- */
-include(theme_file("views/usearch-problem-report/branch_metadata.php", $subjects_theme));
-
-
-
-/**
- * Include the header based on the theme used
- * @global $subjects_theme
- */
-// Looks wrong but matches previous behavior
-include(theme_file("includes/header.php", $subjects_theme, $subjects_theme));
-
-
-
-if ( isset($_POST['problem_report_form']) && $_SERVER['REQUEST_METHOD'] === 'POST' ) {
-
-	// clean up post variables
-	if ( isset( $_POST["user_name"] ) ) {
-		$user_name = scrubData( $_POST["user_name"] );
-	} else {
-		$user_name = "Anonymous";
+if ( $_SERVER['REQUEST_METHOD'] === 'POST' ) {
+	foreach ( array( 'user_name' => 150, 'user_email' => 254, 'description' => 5000, 'item_title' => 300, 'item_permalink' => 1000 ) as $k => $n ) {
+		$v[ $k ] = $clip( $_POST[ $k ] ?? '', $n );
 	}
-
-	if ( isset( $_POST["user_email"] ) ) {
-		$user_email = scrubData( $_POST["user_email"] );
-	} else {
-		$user_email = "";
+	$v['affiliation']  = isset( $affils[ $_POST['affiliation'] ?? '' ] ) ? $_POST['affiliation'] : 'Unaffiliated';
+	$v['problem_type'] = isset( $types[ $_POST['problem_type'] ?? '' ] ) ? $_POST['problem_type'] : 'Other';
+	$v['primo_view']   = preg_replace( '/[^A-Za-z0-9_:.-]/', '', (string) ( $_POST['primo_view'] ?? '' ) );
+	if ( $v['user_name'] === '' ) {
+		$errors[] = sp__( 'Please enter your name.' );
 	}
-
-	if ( isset( $_POST["affiliation"] ) ) {
-		$affiliation = scrubData( $_POST["affiliation"] );
+	if ( ! filter_var( $v['user_email'], FILTER_VALIDATE_EMAIL ) ) {
+		$errors[] = sp__( 'Please enter a valid email address.' );
 	}
-
-	if ( isset( $_POST["problem_type"] ) ) {
-		$problem_type = scrubData( $_POST["problem_type"] );
+	if ( mb_strlen( $v['description'] ) < 5 ) {
+		$errors[] = sp__( 'Please describe the problem.' );
 	}
-
-	if ( isset( $_POST["description"] ) ) {
-		$description = scrubData( $_POST["description"] );
-	} else {
-		$description = "No Description Entered";
+	if ( $v['item_permalink'] !== '' && ! preg_match( '#^https?://#i', $v['item_permalink'] ) ) {
+		$v['item_permalink'] = '';
 	}
-
-	if ( isset( $_POST["item_title"] ) ) {
-		$item_title = scrubData( $_POST["item_title"] );
-	} else {
-		$item_title = "No Title Entered";
-	}
-
-	if ( isset( $_POST["item_permalink"] ) ) {
-		$item_permalink = scrubData( $_POST["item_permalink"] );
-	} else {
-		$item_permalink = "No Permalink Entered";
-	}
-
-	if ( isset( $_POST["primo_view"] ) ) {
-		$primo_view = scrubData($_POST['primo_view']);
-	} else {
-		$primo_view = 'richter';
-	}
-
-	$date_submitted =  date( 'D M j, Y, g:i a' );
-
-	$box_file = "";
-
-	/**
-	 * create the html email template
-	 * @var $tpl
-	 * @var $tpl_name
-	 * @var $tpl_folder
-	 * @var $email_message
-	 */
-	if ( isset( $subjects_theme ) && $subjects_theme != "" ) {
-		$tpl_folder = "./themes/{$subjects_theme}/views/usearch-problem-report";
-	} else {
-		$tpl_folder = "./views/usearch-problem-report";
-	}
-
-	$tpl_name     = 'email_msg';
-	$tpl          = new Template( $tpl_folder );
-	$email_message = $tpl->render( $tpl_name, array(
-		'user_name'      => $user_name,
-		'user_email'     => $user_email,
-		'affiliation'    => $affiliation,
-		'item_title'     => $item_title,
-		'item_permalink' => urldecode($item_permalink),
-		'primo_view'     => $primo_view,
-		'problem_type'   => $problem_type,
-		'description'    => $description,
-		'date_submitted' => $date_submitted,
-		'box_file'       => $box_file
-	));
-
-	/**
-	 * Assemble message for both Slack and Text-Only Email
-	 */
-	$message = sp__( "From Email: " ) . $user_email . PHP_EOL;
-	$message .= sp__( "Problem Item: " ) . $item_title . PHP_EOL;
-	$message .= sp__( "Problem Permalink: " ) . $item_permalink . PHP_EOL;
-	$message .= sp__( "Problem Type: " ) . $problem_type . PHP_EOL;
-	$message .= sp__( "Problem Description: " ) . $description . PHP_EOL;
-	$message .= sp__( "Affiliation: " ) . $affiliation . PHP_EOL;
-	$message .= sp__( "Primo View: " ) . $primo_view . PHP_EOL;
-	$message .= sp__( "From Name: " ) . $user_name . PHP_EOL;
-	$message .= sp__( "Date submitted: " ) . $date_submitted . PHP_EOL;
-	$message .= sp__( "Box file: " ) . $box_file . PHP_EOL;
-
-	/**
-	 * configure MailMessage
-	 * @var $mailMessege
-	 */
-	$mailMessege = new MailMessage();
-	// sent from the site's own address; the visitor's address goes in Reply-To. Using it as From let
-	// anyone send mail to staff that appeared to come from any address (SPA-08).
-	$mailMessege->setFromAddress( $administrator_email );
-	$mailMessege->setFromLabel( 'SubjectsPlus problem report' );
-	$mailMessege->setReplyToAddress( $user_email );
-	$mailMessege->setReplyToLabel( $user_name );
-	$mailMessege->setToAddress( $administrator_email );
-	if ( isset($problem_report_email_recipients) && !empty($problem_report_email_recipients)) {
-		$mailMessege->setToCcAddresses($problem_report_email_recipients);
-	}
-	$mailMessege->setSubject( 'uSearch Problem Report' );
-	$mailMessege->setMsgHTML( $email_message );
-	$mailMessege->setAltBody($message);
-
-
-	/**
-	 * configure Mailer and send email
-	 * @var $mailer
-	 */
-	$mailer            = new Mailer( $mailMessege );
-	$mailer->Host      = $email_host;
-	$mailer->Port      = $email_port;
-	$mailer->SMTPAuth  = $email_smtp_auth;
-	$mailer->SMTPDebug = $email_smtp_debug;
-
-
-
-
-	/**
-	 * send comment to slack channel talkback
-	 * @var $slackMsg
-	 */
-	$slackMsg = new SlackMessenger();
-	$slackMsg->setChannel( $problem_report_slack_channel );
-	$slackMsg->setIcon( $problem_report_slack_emoji );
-	$slackMsg->setWebhookurl( $problem_report_slack_webhook_url );
-	$slackMsg->setMessage( $message );
-
-
-	if ( $problem_report_use_recaptcha === true &&  isset( $_POST['use_recaptcha'] ) && isset($_POST['recaptcha_response']) ) {
-
-		/**
-		 * init ReCaptchaService
-		 * @var $recaptcha_service
-		 */
-		$recaptcha_service = new ReCaptchaService();
-		$recaptcha_service->setServerName( scrubData( $_SERVER['SERVER_NAME'] ) );
-		$recaptcha_service->setRemoteAddr( scrubData( $_SERVER['REMOTE_ADDR'] ) );
-		$recaptcha_service->setAction( 'usearch_problem_report' );
-		$recaptcha_service->setToken( scrubData( $_POST['recaptcha_response'] ) );
-		$recaptcha_response = $recaptcha_service->verify( $problem_report_recaptcha_secret_key ); // was the TalkBack key
-
-
-		// Take action based on the score returned:
-		if ( $recaptcha_response->getScore() >= 0.5 ) {
-			$is_robot = false;
-		} else {
-			// this is a robot or spam bot. Do not submit the form
-			$is_robot = true;
-		}
-
-	} else {
-		//no security on this form - it could be a robot but we cannot determine that so send it anyway
-		$is_robot = false;
-	}
-
-	if($is_robot === false) {
-
-		// insert the new comment into the db, send to email option, send to slack option, and provide user feedback
-		if( $problemReportService->sendCommunications( $problem_report_use_email,  $mailer, $problem_report_use_slack,  $slackMsg ) ) {
-			$feedback = $form_submit_success;
-			$hide_form = true;
-		} else {
-			$feedback = $form_submit_fail;
+	if ( ! $errors ) {
+		// the item's address is not counted as a link
+		list( $fg, $fgReason ) = FormGuard::check( 'problem', $_POST, $v['user_name'] . ' ' . $v['description'] . ' ' . $v['item_title'] );
+		if ( $fg !== 'ok' ) {
+			$errors[] = FormGuard::message( $fgReason );
 		}
 	}
+	if ( ! $errors ) {
+		$date = date( 'D M j, Y, g:i a' );
+		$rows = array(
+			sp__( 'Name' )        => $v['user_name'],
+			sp__( 'Email' )       => $v['user_email'],
+			sp__( 'Affiliation' ) => $affils[ $v['affiliation'] ],
+			sp__( 'Item' )        => $v['item_title'],
+			sp__( 'Permalink' )   => $v['item_permalink'],
+			sp__( 'Search view' ) => $v['primo_view'],
+			sp__( 'Problem' )     => $types[ $v['problem_type'] ],
+			sp__( 'Description' ) => $v['description'],
+			sp__( 'Sent' )        => $date,
+		);
+		$text = '';
+		$html = '<h1 style="font:bold 18px sans-serif">' . $h( sp__( 'Search problem report' ) ) . '</h1><table cellpadding="6" style="font:14px sans-serif;border-collapse:collapse">';
+		foreach ( $rows as $label => $value ) {
+			$text .= $label . ': ' . $value . PHP_EOL;
+			$cell  = $label === sp__( 'Permalink' ) && $value !== '' ? '<a href="' . $h( $value ) . '">' . $h( $value ) . '</a>' : nl2br( $h( $value ) );
+			$html .= '<tr><th align="left" valign="top" style="border-bottom:1px solid #ddd">' . $h( $label ) . '</th><td style="border-bottom:1px solid #ddd">' . $cell . '</td></tr>';
+		}
+		$html .= '</table>';
 
+		$mail = new MailMessage();
+		// sent from the site's own address; the visitor's address goes in Reply-To (SPA-08)
+		$mail->setFromAddress( $administrator_email );
+		$mail->setFromLabel( 'SubjectsPlus problem report' );
+		$mail->setReplyToAddress( $v['user_email'] );
+		$mail->setReplyToLabel( $v['user_name'] );
+		$mail->setToAddress( $administrator_email );
+		if ( ! empty( $problem_report_email_recipients ) ) {
+			$mail->setToCcAddresses( $problem_report_email_recipients );
+		}
+		$mail->setSubject( 'Search problem report' );
+		$mail->setMsgHTML( $html );
+		$mail->setAltBody( $text );
+		$mailer            = new Mailer( $mail );
+		$mailer->Host      = $email_host;
+		$mailer->Port      = $email_port;
+		$mailer->SMTPAuth  = $email_smtp_auth;
+		$mailer->SMTPDebug = $email_smtp_debug;
+
+		$slack = new SlackMessenger();
+		$slack->setChannel( $problem_report_slack_channel ?? '' );
+		$slack->setIcon( $problem_report_slack_emoji ?? '' );
+		$slack->setWebhookurl( $problem_report_slack_webhook_url ?? '' );
+		$slack->setMessage( sp__( 'Search problem report' ) . PHP_EOL . $text );
+
+		try {
+			$done = ( new ProblemReportService() )->sendCommunications( ( $problem_report_use_email ?? true ) === true, $mailer, ( $problem_report_use_slack ?? false ) === true, $slack );
+		} catch ( \Throwable $e ) {
+			error_log( 'SubjectsPlus problem report: ' . $e->getMessage() );
+			$done = false;
+		}
+		if ( ! $done ) {
+			$errors[] = sp__( 'Sorry, your report could not be sent. Please contact the library directly.' );
+		}
+	}
 }
 
-
-
-/**
- * Pass the template parameters to the index view template based on the theme used
- * @global $subjects_theme
- * @var $tpl_folder
- */
-
-if ( isset( $subjects_theme ) && $subjects_theme != "" ) {
-	$tpl_folder = "./themes/{$subjects_theme}/views/usearch-problem-report";
-} else {
-	$tpl_folder = "./views/usearch-problem-report";
-}
-
-/**
- *
- * @var $tpl_name
- */
-$tpl_name = 'index';
-
-/**
- *
- * @var $tpl
- */
-$tpl = new Template( $tpl_folder );
-echo $tpl->render( $tpl_name, array(
-	'asset_path'                          => $AssetPath,
-	'page_title'                          => $page_title,
-	'page_description'                    => $page_description,
-	'page_keywords'                       => $page_keywords,
-	'form_action'                         => $form_action,
-	'set_filter'                          => $set_filter,
-	'feedback'                            => $feedback,
-	'problem_report_use_recaptcha'        => $problem_report_use_recaptcha,
-	'problem_report_recaptcha_site_key'   => $problem_report_recaptcha_site_key,
-	'problem_report_recaptcha_secret_key' => $problem_report_recaptcha_secret_key,
-	'item_title'                          => $item_title,
-	'item_permalink'                      => $item_permalink,
-	'hide_form' => $hide_form
-
-
-) );
-
-
-
-/**
- * Include the footer based on the theme used
- * @global $subjects_theme
- */
-// Looks wrong but matches previous behavior
-include(theme_file("includes/footer.php", $subjects_theme, $subjects_theme));
-
+include( theme_file( "includes/header.php", $subjects_theme ) );
+?>
+<div class="sp-listing">
+	<div class="sp-listing__main">
+		<section class="sp-card">
+			<div class="sp-card__body">
+<?php if ( $done ) : ?>
+				<p role="status"><strong><?php echo $h( sp__( 'Thank you for reporting this problem. Someone will contact you shortly.' ) ); ?></strong></p>
+				<?php if ( $v['item_permalink'] !== '' ) : ?><p><a href="<?php echo $h( $v['item_permalink'] ); ?>"><?php echo $h( sp__( 'Back to the item' ) ); ?></a></p><?php endif; ?>
+<?php else : ?>
+	<?php if ( $errors ) : ?>
+				<div class="sp-alert sp-alert--danger" role="alert"><ul><li><?php echo implode( '</li><li>', array_map( $h, $errors ) ); ?></li></ul></div>
+	<?php endif; ?>
+				<p><?php echo $h( sp__( 'Fields marked * are required.' ) ); ?></p>
+				<form method="post" action="usearch-problem-report.php" class="pure-form pure-form-stacked sp-request-form">
+					<?php echo FormGuard::fields( 'problem' ); ?>
+					<input type="hidden" name="primo_view" value="<?php echo $h( $v['primo_view'] ); ?>">
+					<fieldset>
+						<legend><?php echo $h( sp__( 'The item' ) ); ?></legend>
+						<label for="p_title"><?php echo $h( sp__( 'Title' ) ); ?></label>
+						<input id="p_title" name="item_title" type="text" class="pure-input-1" maxlength="300" value="<?php echo $h( $v['item_title'] ); ?>">
+						<label for="p_link"><?php echo $h( sp__( 'Permalink' ) ); ?></label>
+						<input id="p_link" name="item_permalink" type="url" class="pure-input-1" readonly value="<?php echo $h( $v['item_permalink'] ); ?>">
+						<label for="p_type"><?php echo $h( sp__( 'Type of problem' ) ); ?> *</label>
+						<select id="p_type" name="problem_type" class="pure-input-1">
+						<?php foreach ( $types as $k => $l ) : ?><option value="<?php echo $h( $k ); ?>"<?php echo $k === $v['problem_type'] ? ' selected' : ''; ?>><?php echo $h( $l ); ?></option><?php endforeach; ?>
+						</select>
+						<label for="p_desc"><?php echo $h( sp__( 'What happened? Please give as much detail as you can.' ) ); ?> *</label>
+						<textarea id="p_desc" name="description" rows="6" class="pure-input-1" maxlength="5000" required><?php echo $h( $v['description'] ); ?></textarea>
+					</fieldset>
+					<fieldset>
+						<legend><?php echo $h( sp__( 'About you' ) ); ?></legend>
+						<label for="p_name"><?php echo $h( sp__( 'Your name' ) ); ?> *</label>
+						<input id="p_name" name="user_name" type="text" class="pure-input-1" maxlength="150" required autocomplete="name" value="<?php echo $h( $v['user_name'] ); ?>">
+						<label for="p_email"><?php echo $h( sp__( 'Your email' ) ); ?> *</label>
+						<input id="p_email" name="user_email" type="email" class="pure-input-1" required autocomplete="email" value="<?php echo $h( $v['user_email'] ); ?>">
+						<label for="p_aff"><?php echo $h( sp__( 'You are' ) ); ?></label>
+						<select id="p_aff" name="affiliation" class="pure-input-1">
+						<?php foreach ( $affils as $k => $l ) : ?><option value="<?php echo $h( $k ); ?>"<?php echo $k === $v['affiliation'] ? ' selected' : ''; ?>><?php echo $h( $l ); ?></option><?php endforeach; ?>
+						</select>
+					</fieldset>
+					<input type="hidden" name="problem_report_form" value="1">
+					<button type="submit" name="send" value="1" class="pure-button pure-button-primary"><?php echo $h( sp__( 'Send report' ) ); ?></button>
+				</form>
+<?php endif; ?>
+			</div>
+		</section>
+	</div>
+</div>
+<?php
+include( theme_file( "includes/footer.php", $subjects_theme ) );

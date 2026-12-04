@@ -106,6 +106,7 @@ class BuildNav {
 				array( 'title' => $t( 'System' ), 'links' => array(
 					array( $t( 'System Health' ), $c . 'admin/health.php', 'admin', '' ),
 					array( $t( 'Audit Log' ), $c . 'admin/audit_log.php', 'admin', '' ),
+					array( $t( 'Form Security' ), $c . 'admin/form_security.php', 'admin', $t( 'Spam protection of public forms' ) ),
 					array( $t( 'API Clients' ), $c . 'admin/api_clients.php', 'admin', '' ),
 					array( $t( 'Database Updates' ), $c . 'admin/database_updates.php', 'admin', '' ),
 					array( $t( 'Upgrade' ), $c . 'admin/upgrade.php', 'admin', '' ),

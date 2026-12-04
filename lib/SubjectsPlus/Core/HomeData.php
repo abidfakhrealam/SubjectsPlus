@@ -65,36 +65,67 @@ final class HomeData {
 		if ( isset( self::$cache['children'] ) ) {
 			return self::$cache['children'];
 		}
-		$out = array();
+		$out   = array();
+		$under = array(); // type => [child id => true]: guides shown inside a parent of the same type
 		if ( Db::hasTable( 'subject_subject' ) ) {
-			foreach ( self::rows( 'SELECT ss.subject_parent AS parent, s.subject_id AS id, s.subject AS title, s.shortform, s.type
-				FROM subject_subject ss JOIN subject s ON s.subject_id = ss.subject_child
-				WHERE s.active = 1 ORDER BY s.subject' ) as $r ) {
+			foreach ( self::rows( 'SELECT ss.subject_parent AS parent, p.type AS parent_type, s.subject_id AS id, s.subject AS title, s.shortform, s.type
+				FROM subject_subject ss JOIN subject s ON s.subject_id = ss.subject_child JOIN subject p ON p.subject_id = ss.subject_parent
+				WHERE s.active = 1 AND p.active = 1 AND ss.subject_parent <> ss.subject_child ORDER BY s.subject' ) as $r ) {
 				$out[ (int) $r['parent'] ][] = array(
 					'id'    => (int) $r['id'],
 					'title' => html_entity_decode( (string) $r['title'], ENT_QUOTES, 'UTF-8' ),
 					'url'   => self::guideUrl( (string) $r['shortform'] ),
 					'type'  => (string) $r['type'],
 				);
+				if ( (string) $r['parent_type'] === (string) $r['type'] ) {
+					$under[ (string) $r['type'] ][ (int) $r['id'] ] = true;
+				}
 			}
 		}
+		self::$cache['under'] = $under;
 
 		return self::$cache['children'] = $out;
 	}
 
 	/**
-	 * Public guides of one type. A guide that has child guides carries them in "children"; such
-	 * a guide is shown as a collapsible group (the 4.6 "sub-group" behaviour).
+	 * The parents of a guide (public ones), for "Part of" on the guide page and "in …" in search results (4.8.6).
+	 * @return list<array{id:int,title:string,url:string}>
 	 */
-	public static function guides( string $type ): array {
-		$key = 'guides:' . $type;
+	public static function parentsOf( int $id ): array {
+		$out = array();
+		if ( Db::hasTable( 'subject_subject' ) ) {
+			foreach ( self::rows( 'SELECT p.subject_id, p.subject, p.shortform FROM subject_subject ss JOIN subject p ON p.subject_id = ss.subject_parent
+				WHERE ss.subject_child = :id AND p.active = 1 AND p.subject_id <> :id2 ORDER BY p.subject', array( ':id' => $id, ':id2' => $id ) ) as $r ) {
+				$out[] = array( 'id' => (int) $r['subject_id'], 'title' => html_entity_decode( (string) $r['subject'], ENT_QUOTES, 'UTF-8' ), 'url' => self::guideUrl( (string) $r['shortform'] ) );
+			}
+		}
+
+		return $out;
+	}
+
+	/** The public child guides of a guide (4.8.6: listed on the guide page). */
+	public static function childrenOf( int $id ): array {
+		return self::children()[ $id ] ?? array();
+	}
+
+	/**
+	 * Public guides of one type. A guide that has child guides carries them in "children"; such
+	 * a guide is shown as a group. 4.8.6: a guide whose parent has the same type is listed only inside
+	 * that parent ($withChildren = true lists every guide).
+	 */
+	public static function guides( string $type, bool $withChildren = false ): array {
+		$key = 'guides:' . $type . ':' . ( $withChildren ? 1 : 0 );
 		if ( isset( self::$cache[ $key ] ) ) {
 			return self::$cache[ $key ];
 		}
 		$children = self::children();
+		$under    = $withChildren ? array() : ( self::$cache['under'][ $type ] ?? array() );
 		$out      = array();
 		foreach ( self::rows( 'SELECT subject_id, subject, shortform, description, keywords, last_modified FROM subject
 			WHERE active = 1 AND type = :type ORDER BY subject', array( ':type' => $type ) ) as $r ) {
+			if ( isset( $under[ (int) $r['subject_id'] ] ) ) {
+				continue;
+			}
 			$out[] = array(
 				'id'          => (int) $r['subject_id'],
 				'title'       => html_entity_decode( (string) $r['subject'], ENT_QUOTES, 'UTF-8' ),
@@ -116,9 +147,10 @@ final class HomeData {
 		}
 		$out = array();
 		foreach ( self::typeNames() as $t ) {
-			$n = count( self::guides( $t ) );
+			$n = count( self::guides( $t, true ) ); // every guide of the type, children included
 			if ( $n > 0 ) {
-				$out[] = array( 'type' => $t, 'key' => self::typeKey( $t ), 'count' => $n );
+				// count: the guides listed for the type (4.8.6: child guides are inside their parent); all: every guide
+				$out[] = array( 'type' => $t, 'key' => self::typeKey( $t ), 'count' => count( self::guides( $t ) ), 'all' => $n );
 			}
 		}
 
@@ -170,15 +202,16 @@ final class HomeData {
 		$base = "SELECT t.title_id, t.title, t.description, l.location, l.access_restrictions FROM title t
 			JOIN location_title lt ON lt.title_id = t.title_id JOIN location l ON l.location_id = lt.location_id
 			WHERE l.eres_display = 'Y'";
-		$rows = self::rows( $base . " AND l.ctags LIKE '%New_Databases%' ORDER BY t.title_id DESC LIMIT :n", array( ':n' => $n ) );
+		// a record has a row per location: read more rows, keep one per record (4.8.6)
+		$rows = self::rows( $base . " AND l.ctags LIKE '%New_Databases%' ORDER BY t.title_id DESC LIMIT :n", array( ':n' => $n * 4 ) );
 		if ( ! $rows ) {
-			$rows = self::rows( $base . ' ORDER BY t.title_id DESC LIMIT :n', array( ':n' => $n ) );
+			$rows = self::rows( $base . ' ORDER BY t.title_id DESC LIMIT :n', array( ':n' => $n * 4 ) );
 		}
 		$out  = array();
 		$seen = array();
 		$subj = function_exists( 'getSubjectsURL' ) ? (string) getSubjectsURL() : '';
 		foreach ( $rows as $r ) {
-			if ( isset( $seen[ $r['title_id'] ] ) ) {
+			if ( isset( $seen[ $r['title_id'] ] ) || count( $out ) >= $n ) {
 				continue;
 			}
 			$seen[ $r['title_id'] ] = true;

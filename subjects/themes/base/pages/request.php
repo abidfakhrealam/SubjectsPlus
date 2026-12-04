@@ -22,7 +22,7 @@ $h           = function ( $s ) {
 	return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
 };
 
-$enabled = RecordSettings::ready();
+$enabled = RecordSettings::ready() && \SubjectsPlus\Control\FormGuard::config( 'request' )['open'];
 $errors  = array();
 $done    = false;
 $v       = array( 'title' => '', 'url' => '', 'justification' => '', 'name' => '', 'email' => '', 'department' => '' );
@@ -31,11 +31,8 @@ if ( $enabled && $_SERVER['REQUEST_METHOD'] === 'POST' ) {
 	foreach ( $v as $k => $_ ) {
 		$v[ $k ] = trim( strip_tags( (string) ( $_POST[ $k ] ?? '' ) ) );
 	}
-	$started = (int) ( $_SESSION['sp_req_started'] ?? 0 );
 	if ( empty( $_POST['csrf'] ) || empty( $_SESSION['sp_req_csrf'] ) || ! hash_equals( $_SESSION['sp_req_csrf'], (string) $_POST['csrf'] ) ) {
 		$errors[] = sp__( "Your session expired. Please submit the form again." );
-	} elseif ( ! empty( $_POST['website'] ) || ( $started && time() - $started < 3 ) ) {
-		$errors[] = sp__( "Your request could not be accepted. Please try again." ); // honeypot / too fast: probably a bot
 	}
 	if ( mb_strlen( $v['title'] ) < 2 ) {
 		$errors[] = sp__( "Please enter the name of the resource." );
@@ -48,6 +45,14 @@ if ( $enabled && $_SERVER['REQUEST_METHOD'] === 'POST' ) {
 	}
 	if ( ! filter_var( $v['email'], FILTER_VALIDATE_EMAIL ) ) {
 		$errors[] = sp__( "Please enter a valid email address." );
+	}
+	if ( ! $errors ) {
+		// 4.8.6: Admin → Form Security (token, trap field, time, rate and link limits, challenge); the web address
+		// field is not counted as a link
+		list( $fg, $fgReason ) = \SubjectsPlus\Control\FormGuard::check( 'request', $_POST, $v['title'] . ' ' . $v['justification'] . ' ' . $v['name'] . ' ' . $v['department'] );
+		if ( $fg !== 'ok' ) {
+			$errors[] = \SubjectsPlus\Control\FormGuard::message( $fgReason );
+		}
 	}
 	if ( ! $errors ) {
 		$db = new Querier;
@@ -80,7 +85,6 @@ if ( $enabled && $_SERVER['REQUEST_METHOD'] === 'POST' ) {
 if ( empty( $_SESSION['sp_req_csrf'] ) ) {
 	$_SESSION['sp_req_csrf'] = bin2hex( random_bytes( 32 ) );
 }
-$_SESSION['sp_req_started'] = time();
 
 include( theme_file( "includes/header.php", $subjects_theme ) );
 ?>
@@ -101,7 +105,7 @@ include( theme_file( "includes/header.php", $subjects_theme ) );
 	<?php endif; ?>
 				<form method="post" action="request.php" class="pure-form pure-form-stacked sp-request-form">
 					<input type="hidden" name="csrf" value="<?php echo $h( $_SESSION['sp_req_csrf'] ); ?>">
-					<div class="sp-visually-hidden" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+					<?php echo \SubjectsPlus\Control\FormGuard::fields( 'request' ); ?>
 					<fieldset>
 						<legend><?php echo sp__( "The resource" ); ?></legend>
 						<label for="r_title"><?php echo sp__( "Name of the resource" ); ?> *</label>
@@ -121,7 +125,7 @@ include( theme_file( "includes/header.php", $subjects_theme ) );
 						<input id="r_dept" name="department" type="text" class="pure-input-1" maxlength="150" value="<?php echo $h( $v['department'] ); ?>">
 					</fieldset>
 					<p><small><?php echo sp__( "Your name and email are used only to handle this request and are visible to library staff." ); ?></small></p>
-					<button type="submit" class="pure-button pure-button-primary"><?php echo sp__( "Send suggestion" ); ?></button>
+					<button type="submit" name="send" value="1" class="pure-button pure-button-primary"><?php echo sp__( "Send suggestion" ); ?></button>
 				</form>
 <?php endif; ?>
 			</div>

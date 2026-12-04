@@ -331,6 +331,19 @@ body.sp-public {
 .sp-finder__desc > :first-child { margin-top: 0; } .sp-finder__desc > :last-child { margin-bottom: 0; }
 .sp-finder__meta { display: flex; flex-wrap: wrap; gap: var(--sp-space-1) var(--sp-space-4); margin: var(--sp-space-2) 0 0; color: var(--sp-color-muted); font-size: .875rem; }
 .sp-finder__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-space-3); margin: var(--sp-space-3) 0 0; }
+/* 4.8.6: the other locations of a record, and the record's own page */
+.sp-finder__locs { margin: var(--sp-space-3) 0 0; padding: var(--sp-space-2) var(--sp-space-3); border-left: 3px solid var(--sp-color-border); background: var(--sp-color-surface-alt); border-radius: 0 var(--sp-radius) var(--sp-radius) 0; font-size: 0.95rem; }
+.sp-finder__locs-h { margin: 0 0 var(--sp-space-1); font-weight: 600; }
+.sp-finder__locs ul, .sp-record__locs { list-style: none; margin: 0; padding: 0; }
+.sp-finder__locs li, .sp-record__locs li { padding: 0.2em 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-space-2); }
+.sp-finder__locnote { color: var(--sp-color-muted); }
+.sp-record__locs li { display: block; padding: var(--sp-space-2) 0; border-bottom: 1px solid var(--sp-color-border); }
+.sp-record__locs li:last-child { border-bottom: 0; }
+.sp-record__tags { display: flex; flex-wrap: wrap; gap: var(--sp-space-2); margin: 0 0 var(--sp-space-3); }
+.sp-record__note { color: var(--sp-color-muted); font-size: 0.95rem; }
+.sp-record__facts { margin: 0; }
+.sp-record__facts dt { font-weight: 600; margin-top: var(--sp-space-2); }
+.sp-record__facts dd { margin: 0; }
 .sp-finder__none { padding: var(--sp-space-4); background: var(--sp-color-surface); border: 1px dashed var(--sp-color-border); border-radius: var(--sp-radius-lg); }
 .sp-finder__pages { display: flex; flex-wrap: wrap; gap: var(--sp-space-1); justify-content: center; }
 .sp-finder__pages a { min-width: 2.5rem; text-align: center; padding: .5rem; border: 1px solid var(--sp-color-border); border-radius: var(--sp-radius); text-decoration: none; background: var(--sp-color-surface); }

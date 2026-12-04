@@ -57,6 +57,43 @@ Someone who lost their phone and codes: *Admin → Users → the person → Swit
 (`$sp_2fa_after_sso`). Changing `$salt` in config.php switches it off for
 everyone. Needs the database update `2026_12_31_two_factor`.
 
+## Form security (4.8.6)
+*Admin → Form Security* keeps automated spam out of TalkBack, the e-resource request form (`request.php`) and the
+search problem report (`usearch-problem-report.php`). Per form: open or closed, the check, messages per address per
+hour, the minimum number of seconds before sending, and the number of links allowed.
+
+Every form always carries a signed form token (used once, at most two hours old), a hidden trap field and these
+limits. The **check** adds one of:
+- **Built-in check** (default for TalkBack and the problem report): the visitor's browser solves a small
+  proof of work while they type. There is nothing to click and nothing is sent to another company. Visitors
+  with JavaScript switched off: TalkBack holds their question for review, the other forms ask them to switch it on.
+- **Cloudflare Turnstile, hCaptcha or Google reCAPTCHA v3**: choose the service and enter its site key and secret
+  key under *Outside check service* (the secret is stored encrypted; leave the box empty to keep it). Without keys a
+  form falls back to the built-in check. If the service cannot be reached, messages are refused, not let through.
+
+**Doubtful TalkBack questions** (more links than allowed, or no JavaScript) are held: no email or Slack message is
+sent, and staff see them under *TalkBack → Possible spam* to approve (they join the list, unanswered and not yet
+public) or delete. Set *Doubtful TalkBack questions* to *Refuse them* to turn this off. The table at the top counts
+refused and held submissions for the last 7 days.
+
+## Parent and child guides (4.8.6)
+A guide becomes the child of another in the guide's metadata (*Guides → a guide → Metadata → Parent guides*). On the homepages a child whose
+parent has the same type is listed only inside its parent: the parent's name opens the parent guide, the "N guides"
+button next to it shows the child guides. Child guides of another type (a course guide under a subject guide) stay
+in their own type's list as well. Guide pages show "Part of" and "Guides in this group".
+
+## Databases with several locations (4.8.6)
+A record can have several locations (*Records → a record → Add another location*). The Databases page lists the
+record once with its **main link**; the other locations that are on the A–Z list appear under "Also available".
+Choose the main link in the record editor (*Main link*, shown when the record has two or more saved locations); by
+default it is the first location on the A–Z list. For a printed copy, choose the *Print* format and enter the call
+number as the location. `record.php?id=N&view=details` is the record's own page.
+
+## Homepage hours and announcement (4.8.6)
+*Institution Settings → Homepage*: *Opening hours* (free text, e.g. "8:00–22:00, Sat 10:00–18:00"),
+*Announcement* and *Link to all hours and news* appear in a band under the homepage search of Mosaic, Atlas, Ledger
+and Commons. Leave them empty to hide the band.
+
 ## Plugins
 Lists plugins and institution packs found in `plugins/`, with type, author, requirements and the
 permissions they ask for. Enabling requires ticking "I have reviewed this plugin". If a plugin's files

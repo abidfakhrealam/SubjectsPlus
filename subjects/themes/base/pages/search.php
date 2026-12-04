@@ -28,10 +28,22 @@ $sp_link  = fn( $type, $sort = null ) => 'search.php?' . http_build_query( array
 $page_title = $sp_q !== '' ? sprintf( sp__( 'Search results for “%s”' ), $sp_q ) : sp__( 'Search' );
 include( theme_file( 'includes/header.php', $subjects_theme ) );
 
-$sp_item = function ( array $it ) use ( $e ): string {
-	return '<li class="sp-results__item"><a href="' . $e( $it['url'] ) . '">' . $e( $it['title'] ) . '</a>'
+// 4.8.6: the words searched for are marked in titles and snippets (escaped first, then wrapped in <mark>)
+$sp_words = array_values( array_filter( preg_split( '/\s+/u', $sp_q ) ?: array(), fn( $w ) => mb_strlen( $w ) >= 2 ) );
+$sp_mark  = function ( string $s ) use ( $e, $sp_words ): string {
+	$h = $e( $s );
+	if ( ! $sp_words ) {
+		return $h;
+	}
+	$alts = implode( '|', array_map( fn( $w ) => preg_quote( $e( $w ), '/' ), $sp_words ) );
+
+	// not inside an entity such as &amp; (the text is already escaped)
+	return (string) preg_replace( '/(?<![&#\w])(' . $alts . ')(?![^&\s]*;)/iu', '<mark>$1</mark>', $h );
+};
+$sp_item = function ( array $it ) use ( $e, $sp_mark ): string {
+	return '<li class="sp-results__item"><a href="' . $e( $it['url'] ) . '">' . $sp_mark( $it['title'] ) . '</a>'
 		. ( $it['meta'] !== '' ? ' <span class="sp-results__meta">' . $e( $it['meta'] ) . '</span>' : '' )
-		. ( $it['text'] !== '' ? '<p>' . $e( $it['text'] ) . '</p>' : '' ) . '</li>';
+		. ( $it['text'] !== '' ? '<p>' . $sp_mark( $it['text'] ) . '</p>' : '' ) . '</li>';
 };
 ?>
 <div class="sp-results" data-sp-finder>

@@ -67,6 +67,9 @@ final class Settings {
 			// homepage
 			'home.intro'                => array( 'rich', 'Homepage introduction', 'homepage', 2000, '' ),
 			'home.widgets'              => array( 'widgets', 'Extra homepage sections', 'homepage', null, array( 'intro', 'events' ) ),
+			'home.hours_today'          => array( 'text', 'Opening hours shown on the homepage (e.g. "8:00–22:00")', 'homepage', 120, '' ),
+			'home.announcement'         => array( 'text', 'Announcement shown on the homepage', 'homepage', 300, '' ),
+			'home.news_url'             => array( 'url', 'Link to all hours and news', 'homepage', 500, '' ),
 			// appearance (Theme Manager)
 			'theme.active'              => array( 'theme', 'Active theme', 'appearance', null, 'mosaic' ),
 			'theme.primary'             => array( 'color', 'Primary colour', 'appearance', null, '' ),
@@ -78,14 +81,41 @@ final class Settings {
 			'theme.radius'              => array( 'enum', 'Corner style', 'appearance', array( 'square', 'soft', 'round' ), 'soft' ),
 			'theme.allow_visitor_switch' => array( 'bool', 'Let visitors choose dark / high-contrast display', 'appearance', null, true ),
 			'databases.view'            => array( 'enum', 'Databases page: "filters" (subject, type, access … with counts) or "classic" (A–Z letters)', 'appearance', array( 'filters', 'classic' ), 'filters' ),
+			// public forms (Admin → Security → Forms, 4.8.6); see SubjectsPlus\Control\FormGuard
+			'forms.talkback.open'        => array( 'bool', 'TalkBack form is open', 'forms', null, true ),
+			'forms.talkback.challenge'   => array( 'enum', 'TalkBack check', 'forms', array( 'off', 'builtin', 'turnstile', 'hcaptcha', 'recaptcha' ), 'builtin' ),
+			'forms.talkback.per_hour'    => array( 'int', 'TalkBack: messages per address per hour', 'forms', array( 1, 100 ), 5 ),
+			'forms.talkback.min_seconds' => array( 'int', 'TalkBack: minimum seconds before sending', 'forms', array( 0, 60 ), 4 ),
+			'forms.talkback.max_links'   => array( 'int', 'TalkBack: links allowed in a message', 'forms', array( 0, 20 ), 2 ),
+			'forms.request.open'         => array( 'bool', 'E-resource request form is open', 'forms', null, true ),
+			'forms.request.challenge'    => array( 'enum', 'E-resource request check', 'forms', array( 'off', 'builtin', 'turnstile', 'hcaptcha', 'recaptcha' ), 'off' ),
+			'forms.request.per_hour'     => array( 'int', 'E-resource request: requests per address per hour', 'forms', array( 1, 100 ), 3 ),
+			'forms.request.min_seconds'  => array( 'int', 'E-resource request: minimum seconds before sending', 'forms', array( 0, 60 ), 3 ),
+			'forms.request.max_links'    => array( 'int', 'E-resource request: links allowed', 'forms', array( 0, 20 ), 3 ),
+			'forms.problem.open'         => array( 'bool', 'Search problem report form is open', 'forms', null, false ),
+			'forms.problem.challenge'    => array( 'enum', 'Search problem report check', 'forms', array( 'off', 'builtin', 'turnstile', 'hcaptcha', 'recaptcha' ), 'builtin' ),
+			'forms.problem.per_hour'     => array( 'int', 'Search problem report: reports per address per hour', 'forms', array( 1, 100 ), 5 ),
+			'forms.problem.min_seconds'  => array( 'int', 'Search problem report: minimum seconds before sending', 'forms', array( 0, 60 ), 3 ),
+			'forms.problem.max_links'    => array( 'int', 'Search problem report: links allowed', 'forms', array( 0, 20 ), 1 ),
+			'forms.doubtful'             => array( 'enum', 'Doubtful TalkBack questions', 'forms', array( 'hold', 'refuse' ), 'hold' ),
+			'forms.captcha_service'      => array( 'enum', 'Outside check service', 'forms', array( 'turnstile', 'hcaptcha', 'recaptcha' ), 'turnstile' ),
+			'forms.captcha_site_key'     => array( 'text', 'Site key', 'forms', 200, '' ),
+			'forms.captcha_secret'       => array( 'text', 'Secret key (stored encrypted)', 'forms', 600, '' ),
 			// editing
 			'editor.html_source'        => array( 'enum', 'Who may use the editor\'s HTML mode', 'editing', array( 'everyone', 'admins', 'nobody' ), 'everyone' ),
 		);
 	}
 
+	public const CHALLENGE_LABELS = array( 'off' => 'No challenge (token, trap, time and rate limits only)', 'builtin' => 'Built-in check (no outside service, no puzzle)', 'turnstile' => 'Cloudflare Turnstile', 'hcaptcha' => 'hCaptcha', 'recaptcha' => 'Google reCAPTCHA v3' );
+
 	/** Labels of enum options that are not just the capitalised value. */
 	public const ENUM_LABELS = array(
 		'editor.html_source' => array( 'everyone' => 'Everyone who can edit the content', 'admins' => 'Administrators only', 'nobody' => 'Nobody (visual editor only)' ),
+		'forms.talkback.challenge' => self::CHALLENGE_LABELS,
+		'forms.request.challenge'  => self::CHALLENGE_LABELS,
+		'forms.problem.challenge'  => self::CHALLENGE_LABELS,
+		'forms.doubtful'           => array( 'hold' => 'Hold for review (staff see them under “Possible spam”)', 'refuse' => 'Refuse them' ),
+		'forms.captcha_service'    => array( 'turnstile' => 'Cloudflare Turnstile', 'hcaptcha' => 'hCaptcha', 'recaptcha' => 'Google reCAPTCHA v3' ),
 	);
 
 	/** Extra homepage sections shown above the guide list (the guide list itself is always shown). */
@@ -156,6 +186,16 @@ final class Settings {
 		);
 		if ( isset( $GLOBALS['resource_name'] ) && $GLOBALS['resource_name'] !== 'SubjectsPlus' ) {
 			$o['institution.library_name'] = (string) $GLOBALS['resource_name'];
+		}
+		// forms set up in config.php before 4.8.6
+		if ( ( $GLOBALS['problem_report_use'] ?? null ) === true ) {
+			$o['forms.problem.open'] = true;
+		}
+		if ( ( $GLOBALS['talkback_use_recaptcha'] ?? null ) === true && ! empty( $GLOBALS['talkback_recaptcha_site_key'] ) && ! empty( $GLOBALS['talkback_recaptcha_secret_key'] ) ) {
+			$o['forms.talkback.challenge'] = 'recaptcha';
+			$o['forms.captcha_service']    = 'recaptcha';
+			$o['forms.captcha_site_key']   = (string) $GLOBALS['talkback_recaptcha_site_key'];
+			$o['forms.captcha_secret']     = (string) $GLOBALS['talkback_recaptcha_secret_key'];
 		}
 		foreach ( $o as $k => $v ) {
 			list( $ok, $clean ) = self::clean( $k, $v );

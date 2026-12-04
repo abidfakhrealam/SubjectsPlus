@@ -49,6 +49,10 @@ Databases page works without best bets and two-factor sign-in is not offered.
 `collection`; indexes on `collection_subject`) and `2027_01_07_indexes` (indexes on `subject`, `location` and
 `rank`). All are quick and delete nothing; existing collections stay published, in alphabetical order.
 
+**4.8.6 adds** `2027_02_01_form_events` (new table `sp_form_event`: refused and held form submissions, kept 90 days)
+and `2027_02_02_primary_location` (column `title.primary_location_id`). Both are quick and delete nothing. Until
+they are applied the forms are still protected (without the counts) and records open their first location.
+
 **Error 1171 "All parts of a PRIMARY KEY must be NOT NULL":** 4.8 refuses such a statement before
 running anything and tells you which table/column it is. If you see it from your *own* SQL, add
 `NOT NULL` to the column definition (fix NULL rows first).
@@ -117,6 +121,24 @@ running anything and tells you which table/column it is. If you see it from your
    factor, set `$sp_2fa_after_sso = FALSE;` (or `'trust_mfa' => TRUE` for that provider) in config.php.
 18. **4.8.5: staff HTML.** `$sp_sanitize_staff_html = 'all';` cleans administrators' HTML too. Give the new
    `raw_html` permission (*Admin → Users*) only to the people who must paste scripts or forms into guides.
+19. **4.8.6: form security.** TalkBack and the search problem report now use the built-in check, and every public form
+   refuses posts that do not come from its page (form token), arrive within seconds, fill the trap field, or exceed
+   the hourly limit. Review *Admin → Form Security* once. Scripts or other sites that post to `talkback.php` or
+   `request.php` directly no longer get through. TalkBack with reCAPTCHA in config.php keeps reCAPTCHA (it becomes the
+   starting setting); the problem report's reCAPTCHA keys are not carried over: enter them under *Outside check
+   service* if you want reCAPTCHA there. With `$sp_csp` set, the policy now allows the chosen service's hosts only
+   while a form uses it; nothing to do.
+20. **4.8.6: held TalkBack questions.** Questions with many links, or sent with JavaScript switched off, wait under
+   *TalkBack → Possible spam* and are not mailed. Check that list now and then, or set *Doubtful TalkBack questions*
+   to *Refuse them*.
+21. **4.8.6: the search problem report works again.** It stopped working in 4.8.4. Open it with *Admin → Form
+   Security → Search problem report is open* (or `$problem_report_use = TRUE;` as before). Primo links of the form
+   `usearch-problem-report.php?item_title=…&item_permalink=…&v=…` still fill in the item.
+22. **4.8.6: parent and child guides and records with several locations.** A child guide whose parent has the same
+   type is no longer listed a second time on its own on the homepage; a record with several locations is listed
+   once. If a record should open a location other than its first, choose its *Main link* in the record editor.
+   The "Details" link of the Databases page now opens `record.php?id=N&view=details`; plain `record.php?id=N`
+   (used by guide boxes) still opens the database.
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides

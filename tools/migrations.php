@@ -529,6 +529,26 @@ function sp_migrations() {
 				"ALTER TABLE `rank` ADD KEY `idx_rank_subject_active` (`subject_id`, `dbbysub_active`)",
 			),
 		),
+		'2027_02_01_form_events' => array(
+			'Public form protection: refused and held submissions (Admin → Security → Forms counts them)',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_form_event` (
+					`event_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`form` VARCHAR(20) NOT NULL,
+					`verdict` VARCHAR(10) NOT NULL,
+					`reason` VARCHAR(20) NOT NULL DEFAULT '',
+					`created_at` DATETIME NOT NULL,
+					PRIMARY KEY (`event_id`),
+					KEY `idx_form_event_created` (`created_at`, `form`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+		'2027_02_02_primary_location' => array(
+			'Databases: the main link of a record with several locations (the others are listed as "Also available")',
+			array(
+				"ALTER TABLE `title` ADD COLUMN `primary_location_id` BIGINT NULL DEFAULT NULL",
+			),
+		),
 	);
 	return $migrations;
 }

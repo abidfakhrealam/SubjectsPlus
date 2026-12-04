@@ -45,6 +45,18 @@ final class SiteSearch {
 			foreach ( $st->fetchAll( PDO::FETCH_NUM ) as $r ) {
 				$types[ (int) $r[0] ] = (string) $r[1];
 			}
+			// 4.8.6: "Subject · in Nursing" for a guide that belongs to a parent guide
+			if ( Schema::hasTable( 'subject_subject' ) ) {
+				$in = array();
+				$st = $db->query( 'SELECT ss.subject_child, p.subject FROM subject_subject ss JOIN subject p ON p.subject_id = ss.subject_parent
+					WHERE p.active = 1 AND ss.subject_child <> ss.subject_parent AND ss.subject_child IN (' . implode( ',', $ids ) . ') ORDER BY p.subject' );
+				foreach ( $st->fetchAll( PDO::FETCH_NUM ) as $r ) {
+					$in[ (int) $r[0] ][] = html_entity_decode( (string) $r[1], ENT_QUOTES, 'UTF-8' );
+				}
+				foreach ( $in as $id => $names ) {
+					$types[ $id ] = trim( ( $types[ $id ] ?? '' ) . ' · ' . sprintf( sp__( 'in %s' ), implode( ', ', $names ) ), ' ·' );
+				}
+			}
 		}
 		foreach ( $guides as $r ) {
 			$groups['guides'][] = array( 'id' => (int) $r['id'], 'title' => (string) $r['matching_text'], 'url' => 'guide.php?subject=' . rawurlencode( (string) $r['shortform'] ),

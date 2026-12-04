@@ -169,7 +169,12 @@ visitors who choose dark or high contrast get safe values): `--sp-color-bar-bg` 
 The accessibility test checks the result on every page.
 
 Homepage data: guide types (`$guide_types`) with their public guides; a guide that has **child guides**
-(Admin → guide → *Related guides*, table `subject_subject`) is shown as a collapsible group with a count;
+(Admin → guide → *Metadata → Parent guides*, table `subject_subject`) is shown as a group. From 4.8.6
+`HomeData::guides( $type )` leaves out guides whose parent has the same type (`guides( $type, true )` lists every
+guide), and `sp_home_guide_item()` prints the parent's name as a link plus a separate
+`<button data-sp-group-toggle aria-expanded aria-controls>` that `js/layouts.js` uses to show or hide the
+`.sp-guide-group__kids` list (keep both if you override the markup). `sp_home_child_chips()`,
+`HomeData::parentsOf()` and `HomeData::childrenOf()` serve cards, tiles and guide pages;
 “New resources” are records tagged `New_Databases`, otherwise the newest records; experts are active
 staff with the `librarian` tag linked to guides. **Quick links** (Institution Settings → Navigation)
 fill the utility / split headers and a footer column. Interactive parts follow the ARIA tabs and

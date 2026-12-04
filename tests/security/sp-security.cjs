@@ -147,6 +147,59 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
         if (r.status() !== 200 || !t2.includes(`data-sp-theme="${t}"`) || /Warning|Fatal error|Notice: /.test(t2) || !/<\/html>/i.test(t2)) bad.push(`${t} ${p} ${r.status()}`);
       }
     }
+    // parent and child guides (4.8.6): a child is listed inside its parent, once; the name opens the guide, a button shows the children
+    sql("DELETE FROM subject WHERE shortform IN ('sec-parent', 'sec-kid-a', 'sec-kid-b')");
+    sql("INSERT INTO subject (subject, active, shortform, type, description) VALUES ('Zeta Parent Studies', 1, 'sec-parent', 'Subject', 'Parent guide'), ('Zeta Kid Alpha', 1, 'sec-kid-a', 'Subject', ''), ('Zeta Kid Beta', 1, 'sec-kid-b', 'Subject', '')");
+    sql("INSERT INTO subject_subject (subject_parent, subject_child) SELECT p.subject_id, c.subject_id FROM subject p, subject c WHERE p.shortform = 'sec-parent' AND c.shortform IN ('sec-kid-a', 'sec-kid-b')");
+    const pcBad = [];
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons']) {
+      sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
+      const h = await (await anon.request.get(B + '/subjects/')).text();
+      const panel = (h.split('id="sp-guides-subject"')[1] || '').split('role="tabpanel"')[0].split('</section>')[0];
+      const kidLinks = (panel.match(/subject=sec-kid-a"/g) || []).length;
+      if (kidLinks !== 1) pcBad.push(`${t}: child listed ${kidLinks} times in the Subject panel`);
+      if (!/sp-kid-chips|data-sp-group-toggle/.test(panel)) pcBad.push(`${t}: no group in the Subject panel`);
+      if (t !== 'commons' && !/<a class="sp-guide-group__title" href="[^"]*sec-parent"/.test(h)) pcBad.push(`${t}: parent name is not a link`);
+    }
+    sql("UPDATE sp_setting SET setting_value = '\"mosaic\"' WHERE setting_key = 'theme.active'");
+    const pg = await anon.newPage();
+    await pg.goto(B + '/subjects/');
+    const tog = pg.locator('[data-sp-group-toggle][aria-controls]').filter({ hasText: '2' }).first();
+    const kids = pg.locator('#' + await tog.getAttribute('aria-controls'));
+    const pcBefore = [await tog.getAttribute('aria-expanded'), await kids.isVisible()];
+    await tog.click();
+    const pcAfter = [await tog.getAttribute('aria-expanded'), await kids.isVisible()];
+    ok('parent guides: child guides listed once, inside the parent, on every homepage', pcBad.length === 0, pcBad.join('; '));
+    ok('parent guides: the button shows and hides the child guides', pcBefore[0] === 'false' && !pcBefore[1] && pcAfter[0] === 'true' && pcAfter[1], JSON.stringify([pcBefore, pcAfter]));
+    await pg.goto(B + '/subjects/guide.php?subject=sec-kid-a');
+    const partOf = await pg.locator('.sp-guide-band__part a').first().textContent().catch(() => '');
+    await pg.goto(B + '/subjects/guide.php?subject=sec-parent');
+    const group = await pg.locator('.sp-guide-kids a').count();
+    const sr = await (await anon.request.get(B + '/subjects/search.php?searchterm=Zeta+Kid')).text();
+    ok('parent guides: "Part of" and "Guides in this group" on guide pages, "in …" in search', partOf === 'Zeta Parent Studies' && group === 2 && /in Zeta Parent Studies/.test(sr), `part of: ${partOf}; group: ${group}`);
+    await pg.close();
+    sql("DELETE ss FROM subject_subject ss JOIN subject s ON s.subject_id = ss.subject_parent WHERE s.shortform = 'sec-parent'");
+    sql("DELETE FROM subject WHERE shortform IN ('sec-parent', 'sec-kid-a', 'sec-kid-b')");
+
+    // every location of a database (4.8.6): one entry, the main link chosen in the record, the others "Also available"
+    sql("DELETE l, lt FROM location l JOIN location_title lt ON lt.location_id = l.location_id JOIN title t ON t.title_id = lt.title_id WHERE t.title = 'Zeta Multi Database'");
+    sql("DELETE FROM title WHERE title = 'Zeta Multi Database'");
+    sql("INSERT INTO title (title, description) VALUES ('Zeta Multi Database', 'Two links and a printed copy')");
+    const zt = sql("SELECT title_id FROM title WHERE title = 'Zeta Multi Database'");
+    sql("INSERT INTO location (format, call_number, location, access_restrictions, eres_display, display_note, ctags, helpguide, record_status) VALUES (1, '', 'https://first.example.org/', 1, 'Y', '', '', '', 'Active'), (1, '', 'https://second.example.org/', 1, 'Y', 'Mirror', '', '', 'Active'), (2, '', 'Z999 .Z4', 1, 'Y', 'Printed volumes', '', '', 'Active')");
+    sql(`INSERT INTO location_title (title_id, location_id) SELECT ${zt}, location_id FROM location WHERE location IN ('https://first.example.org/', 'https://second.example.org/', 'Z999 .Z4')`);
+    sql(`INSERT INTO \`rank\` (\`rank\`, title_id, subject_id, source_id, dbbysub_active, best_bet) SELECT 0, ${zt}, subject_id, 1, 1, 0 FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1`);
+    const second = sql("SELECT location_id FROM location WHERE location = 'https://second.example.org/'");
+    sql(`UPDATE title SET primary_location_id = ${second} WHERE title_id = ${zt}`);
+    try { for (const f of fs.readdirSync(path.join(ROOT, 'assets/cache')).filter(x => /^sp-finder-/.test(x))) fs.unlinkSync(path.join(ROOT, 'assets/cache', f)); } catch (e) { /* no cache */ }
+    const fz = await (await anon.request.get(B + '/subjects/databases.php?q=Zeta+Multi')).text();
+    const cz = ((await (await anon.request.get(B + '/subjects/databases.php?letter=Z')).text()).split('item_listing')[1] || '').split('</table>')[0];
+    const go = await anon.request.get(`${B}/subjects/record.php?id=${zt}`, { maxRedirects: 0 });
+    const dz = await (await anon.request.get(`${B}/subjects/record.php?id=${zt}&view=details`)).text();
+    ok('databases: one entry per record, every location listed', (fz.match(/class="sp-finder__item"/g) || []).length === 1 && /Also available/.test(fz) && /first\.example\.org/.test(fz) && /Z999 \.Z4/.test(fz)
+      && (cz.match(/Zeta Multi Database/g) || []).length === 1 && /Also available:/.test(cz), `finder entries: ${(fz.match(/class="sp-finder__item"/g) || []).length}; classic: ${(cz.match(/Zeta Multi Database/g) || []).length}`);
+    ok('databases: the record opens its main link; the details page lists the others', go.headers().location === 'https://second.example.org/' && /Printed volumes/.test(dz) && /loc=\d+/.test(dz), go.headers().location || '');
+
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
     ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
@@ -159,11 +212,89 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('OAI: unpublished guides hidden', gp.includes(pub[1]) && (!hid[1] || (!gh.includes(hid[1]) && !lr.includes(hid[1]))), `published "${pub[1]}" shown; unpublished "${hid[1] || '-'}" hidden`);
     ok('OAI: no PHP errors or server paths', ![gp, gh, gm, lr].some(t => /Warning|Notice|Fatal error|\/var\/www|Stack trace/.test(t)), '4 responses');
 
-    // TalkBack mail: From is the site, Reply-To the visitor
-    await anon.request.post(B + '/subjects/talkback.php', { form: { the_suggestion: 'Security test ' + Date.now(), email_suggestion: 'visitor@example.org', name: 'visitor@example.org' } });
+    // TalkBack in a browser (4.8.6: the built-in check runs in the page); mail: From is the site, Reply-To the visitor
+    sql('DELETE FROM rate_limit'); sql('DELETE FROM sp_form_event');
+    const tbq = 'Security test ' + Date.now();
+    const tp = await anon.newPage();
+    await tp.goto(B + '/subjects/talkback.php');
+    await tp.fill('#tb_comment', tbq); await tp.fill('#tb_email', 'visitor@example.org');
+    await sleep(4500);
+    await Promise.all([tp.waitForLoadState('domcontentloaded'), tp.click('button[name=submit_comment]')]);
+    ok('form security: TalkBack sent from a browser passes the built-in check', /Thank you for your feedback/.test(await tp.textContent('body')) && sql(`SELECT display FROM talkback WHERE question = '${tbq}'`) === 'No');
+    await tp.close();
     const tm = await waitMail(/Reply-To:.*visitor@example\.org/i, 5000) || mails.find(m => /talkback|comment/i.test(m)) || '';
     const from = (tm.match(/^From: (.*)$/mi) || [, ''])[1];
     ok('TalkBack mail sender', tm && !/visitor@example\.org/.test(from), `From: ${from || '(no mail)'}`);
+
+    // form security (4.8.6): what scripts send without the page is refused or held
+    const tbCount = () => +sql('SELECT COUNT(*) FROM talkback');
+    const fgToken = async page => { const h = await (await anon.request.get(B + '/subjects/' + page)).text(); return (h.match(/name="sp_fg" value="([^"]+)"/) || [, ''])[1]; };
+    const powOf = (nonce, bits = 14) => { for (let c = 0; ; c++) { const h = crypto.createHash('sha256').update(nonce + ':' + c).digest(); if ((h.readUInt32BE(0) >>> (32 - bits)) === 0) return String(c); } };
+    const tbPost = form => anon.request.post(B + '/subjects/talkback.php', { form: { submit_comment: '', ...form } });
+    let tb0 = tbCount();
+    await tbPost({ the_suggestion: 'no token ' + Date.now() });
+    ok('form security: a post without the form token is refused', tbCount() === tb0 && /token/.test(sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1")));
+    let t = await fgToken('talkback.php');
+    await tbPost({ the_suggestion: 'too fast', sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) });
+    ok('form security: a form sent within seconds is refused', tbCount() === tb0 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'too_fast');
+    t = await fgToken('talkback.php'); await sleep(4300);
+    await tbPost({ the_suggestion: 'trap', sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]), sp_website: 'https://spam.example' });
+    ok('form security: a filled trap field is refused', tbCount() === tb0 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'trap');
+    t = await fgToken('talkback.php'); await sleep(4300);
+    const forged = t.replace(/\.[0-9a-f]{32}$/, '.' + '0'.repeat(32));
+    await tbPost({ the_suggestion: 'forged', sp_fg: forged, sp_fg_pow: powOf(t.split('.')[2]) });
+    await tbPost({ the_suggestion: 'bad answer', sp_fg: t, sp_fg_pow: '1' });
+    ok('form security: a forged token or a wrong check answer is refused', tbCount() === tb0, sql("SELECT GROUP_CONCAT(reason) FROM (SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 2) x"));
+    sql('DELETE FROM rate_limit');
+    t = await fgToken('talkback.php'); await sleep(4300);
+    const good = { the_suggestion: 'replay ' + Date.now(), sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) };
+    await tbPost(good); await tbPost(good);
+    ok('form security: a form token works once', tbCount() === tb0 + 1 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'reused');
+    const m0 = mails.length;
+    t = await fgToken('talkback.php'); await sleep(4300);
+    const spamQ = 'cheap pills http://a.example http://b.example http://c.example ' + Date.now();
+    await tbPost({ the_suggestion: spamQ, sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) });
+    await sleep(1500);
+    ok('form security: a doubtful question is held, not mailed', sql(`SELECT display FROM talkback WHERE question LIKE 'cheap pills%${spamQ.slice(-13)}'`) === 'Spam' && !mails.slice(m0).some(m => /cheap pills/.test(m)));
+    for (let i = 0; i < 6; i++) { t = await fgToken('talkback.php'); await tbPost({ the_suggestion: 'flood', sp_fg: t, sp_fg_pow: powOf(t.split('.')[2]) }); }
+    ok('form security: refused attempts are counted', +sql("SELECT COUNT(*) FROM sp_form_event WHERE form = 'talkback'") >= 6);
+    const sv = await admin.newPage();
+    await sv.goto(B + '/control/talkback/index.php');
+    const spamLink = await sv.locator('a[href="index.php?filter=spam"]').count();
+    const listed = (await sv.textContent('body')).includes(spamQ.slice(-13));
+    await sv.goto(B + '/control/talkback/index.php?filter=spam');
+    const id = sql(`SELECT talkback_id FROM talkback WHERE display = 'Spam' ORDER BY talkback_id DESC LIMIT 1`);
+    await sv.check(`#tb-${id}`);
+    await Promise.all([sv.waitForLoadState('domcontentloaded'), sv.click('button[name=spam_action][value=approve]')]);
+    ok('form security: staff see held questions apart and can approve them', spamLink === 1 && !listed && sql(`SELECT display FROM talkback WHERE talkback_id = ${id}`) === 'No');
+    // the e-resource request form: too fast is refused
+    const rq = await anon.newPage();
+    await rq.goto(B + '/subjects/request.php');
+    await rq.fill('#r_title', 'Quick DB'); await rq.fill('#r_name', 'Bot'); await rq.fill('#r_email', 'bot@example.org');
+    await Promise.all([rq.waitForLoadState('domcontentloaded'), rq.click('form.sp-request-form button[type=submit]')]);
+    ok('form security: e-resource request sent within seconds is refused', /very quick/.test(await rq.textContent('main')));
+    await rq.close();
+    // Admin → Form Security: the secret key is stored encrypted; the service's host is allowed only when a form uses it
+    await sv.goto(B + '/control/admin/form_security.php');
+    await sv.selectOption('#f-forms-captcha_service', 'turnstile');
+    await sv.fill('#f-forms-captcha_site_key', '1x00000000000000000000AA');
+    await sv.fill('#f-captcha-secret', 'test-secret-value-123');
+    await sv.selectOption('#f-forms-talkback-challenge', 'turnstile');
+    await Promise.all([sv.waitForLoadState('domcontentloaded'), sv.click('button[name=save]')]);
+    const stored = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'forms.captcha_secret'");
+    const tbHead = await anon.request.get(B + '/subjects/talkback.php');
+    const cspT = tbHead.headers()['content-security-policy'] || '';
+    const tbHtml = await tbHead.text();
+    ok('form security: secret key stored encrypted', /saved/i.test(await sv.textContent('body')) && /^"e1:/.test(stored) && !stored.includes('test-secret-value'));
+    ok('form security: the chosen service is loaded and allowed by the CSP', /challenges\.cloudflare\.com/.test(cspT) && /class="cf-turnstile"/.test(tbHtml));
+    t = (tbHtml.match(/name="sp_fg" value="([^"]+)"/) || [, ''])[1]; await sleep(4300); tb0 = tbCount();
+    sql('DELETE FROM rate_limit');
+    await tbPost({ the_suggestion: 'no captcha answer', sp_fg: t });
+    ok('form security: a missing service answer is refused (fails closed)', tbCount() === tb0 && sql("SELECT reason FROM sp_form_event ORDER BY event_id DESC LIMIT 1") === 'challenge');
+    sql("DELETE FROM sp_setting WHERE setting_key LIKE 'forms.%'"); sql('DELETE FROM rate_limit');
+    const cspAfter = (await anon.request.get(B + '/subjects/talkback.php')).headers()['content-security-policy'] || '';
+    ok('form security: no outside host in the CSP when no form uses a service', !/cloudflare|hcaptcha|recaptcha/.test(cspAfter));
+    await sv.close();
 
     // usage recording switch, then the beacon rate limit
     const UA = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140 Safari/537.36' };

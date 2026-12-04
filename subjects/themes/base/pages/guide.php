@@ -172,6 +172,31 @@ $tracking_image = "<img style=\"display: none;\" src=\"" . $PublicPath . "track.
 
 print $tracking_image;
 print $social_and_search;
+
+// 4.8.6: where the guide belongs (its parent guides), the guides in its group, and "Copy link"
+if ( ! ( isset( $header_type ) && in_array( $header_type, sp_minimal_header_types(), true ) ) ) {
+	$sp_e       = fn( $v ) => htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF-8' );
+	$sp_parents = \SubjectsPlus\Core\HomeData::parentsOf( (int) $this_id );
+	$sp_kids    = \SubjectsPlus\Core\HomeData::childrenOf( (int) $this_id );
+	$sp_band    = '';
+	if ( $sp_parents ) {
+		$sp_links = array();
+		foreach ( $sp_parents as $sp_p ) {
+			$sp_links[] = '<a href="' . $sp_e( $sp_p['url'] ) . '">' . $sp_e( $sp_p['title'] ) . '</a>';
+		}
+		$sp_band .= '<nav class="sp-guide-band__part" aria-label="' . $sp_e( sp__( 'Part of' ) ) . '"><span>' . $sp_e( sp__( 'Part of' ) ) . '</span> ' . implode( ', ', $sp_links ) . '</nav>';
+	}
+	$sp_band .= '<p class="sp-guide-band__actions"><button type="button" class="sp-linkbutton" data-sp-copy-link data-sp-done="' . $sp_e( sp__( 'Link copied' ) ) . '">' . $sp_e( sp__( 'Copy link' ) ) . '</button>'
+		. '<span class="sp-visually-hidden" role="status" data-sp-copy-status></span></p>';
+	print '<div class="sp-guide-band">' . $sp_band . '</div>';
+	if ( $sp_kids ) {
+		print '<nav class="sp-guide-kids" aria-labelledby="sp-guide-kids-h"><h2 id="sp-guide-kids-h">' . $sp_e( sp__( 'Guides in this group' ) ) . '</h2><ul>';
+		foreach ( $sp_kids as $sp_k ) {
+			print '<li><a href="' . $sp_e( $sp_k['url'] ) . '">' . $sp_e( $sp_k['title'] ) . '</a></li>';
+		}
+		print '</ul></nav>';
+	}
+}
 ?>
 
 <!--Minimal header for header types in sp_minimal_header_types()-->

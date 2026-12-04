@@ -55,18 +55,115 @@
     });
   }
 
+  /* ── parent guides (4.8.6): the name opens the guide, the "N guides" button shows or hides its child guides ── */
+  function setGroup(btn, open) {
+    var list = document.getElementById(btn.getAttribute('aria-controls'));
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (list) { list.hidden = !open; }
+  }
+  function initGroups() {
+    $all('[data-sp-group-toggle]').forEach(function (btn) {
+      if (btn.getAttribute('data-sp-ready')) { return; }
+      btn.setAttribute('data-sp-ready', '1');
+      setGroup(btn, false);
+      btn.addEventListener('click', function () { setGroup(btn, btn.getAttribute('aria-expanded') !== 'true'); });
+    });
+  }
+
   function initExpandAll(btn) {
     var scope = btn.closest('[data-sp-tabs], .sp-az') || document;
-    var groups = $all('.sp-guide-group details', scope);
+    var groups = $all('[data-sp-group-toggle]', scope);
     if (!groups.length) { return; }
     btn.hidden = false;
     var collapsed = txt('expand_all', 'Expand all'), expanded = txt('collapse_all', 'Collapse all');
     btn.addEventListener('click', function () {
       var open = btn.getAttribute('aria-pressed') !== 'true';
-      groups.forEach(function (d) { d.open = open; });
+      groups.forEach(function (g) { setGroup(g, open); });
       btn.setAttribute('aria-pressed', open ? 'true' : 'false');
       btn.textContent = open ? expanded : collapsed;
     });
+  }
+
+  /* ── "Continue where you left off" (4.8.6): the last guides opened, in this browser only ── */
+  var RECENT = 'sp-recent-guides';
+  function readRecent() { try { var v = JSON.parse(window.localStorage.getItem(RECENT) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function rememberGuide() {
+    var h = document.querySelector('h1'), title = h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+    var url = location.pathname + location.search;
+    if (!title || title.length > 200) { return; }
+    var list = readRecent().filter(function (x) { return x && x.u !== url; });
+    list.unshift({ t: title, u: url });
+    try { window.localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 5))); } catch (e) { /* storage off: nothing to keep */ }
+  }
+  function initRecent(box) {
+    var list = readRecent().filter(function (x) { return x && typeof x.t === 'string' && typeof x.u === 'string' && x.u.charAt(0) === '/' && x.u.charAt(1) !== '/'; });
+    if (!list.length) { return; }
+    var ul = box.querySelector('ul');
+    list.slice(0, 4).forEach(function (x) {
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = x.u; a.textContent = x.t; li.appendChild(a); ul.appendChild(li);
+    });
+    box.hidden = false;
+    var clear = box.querySelector('[data-sp-recent-clear]');
+    if (clear) { clear.addEventListener('click', function () { try { window.localStorage.removeItem(RECENT); } catch (e) { /* ignore */ } box.hidden = true; }); }
+  }
+
+  /* ── "Copy link" on guide pages (4.8.6) ── */
+  function initCopyLink(btn) {
+    var status = btn.parentNode.querySelector('[data-sp-copy-status]');
+    btn.addEventListener('click', function () {
+      var url = location.href.split('#')[0], done = function () {
+        var label = btn.textContent;
+        btn.textContent = btn.getAttribute('data-sp-done') || 'Link copied';
+        if (status) { status.textContent = btn.textContent; }
+        setTimeout(function () { btn.textContent = label; if (status) { status.textContent = ''; } }, 2500);
+      };
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(url).then(done, function () { fallback(url); done(); }); } else { fallback(url); done(); }
+    });
+    function fallback(url) {
+      var i = document.createElement('textarea');
+      i.value = url; i.setAttribute('readonly', ''); i.style.position = 'fixed'; i.style.opacity = '0';
+      document.body.appendChild(i); i.select();
+      try { document.execCommand('copy'); } catch (e) { /* the browser refused: the address bar still has it */ }
+      document.body.removeChild(i);
+    }
+  }
+
+  /* ── FAQ page (4.8.6): narrow the questions as you type ── */
+  function initFaqFilter(box) {
+    var input = box.querySelector('input'), status = box.querySelector('[role="status"]');
+    var items = $all('.sp-faq'), index = $all('.sp-faq-index li');
+    if (!input || !items.length) { return; }
+    box.hidden = false;
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      items.forEach(function (it, i) {
+        var hit = !q || it.textContent.toLowerCase().indexOf(q) !== -1;
+        it.hidden = !hit; if (index[i]) { index[i].hidden = !hit; }
+        if (hit) { shown++; }
+      });
+      if (status) { status.textContent = q ? shown + ' / ' + items.length : ''; }
+    });
+  }
+
+  /* ── "Back to top" on long pages (4.8.6) ── */
+  function initBackToTop() {
+    if (document.documentElement.scrollHeight < window.innerHeight * 3) { return; }
+    var a = document.createElement('a');
+    a.href = '#'; a.className = 'sp-back-to-top'; a.textContent = txt('back_to_top', 'Back to top');
+    a.hidden = true;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      var target = document.getElementById('main') || document.querySelector('main, h1');
+      if (target) { if (!target.hasAttribute('tabindex')) { target.setAttribute('tabindex', '-1'); } target.focus({ preventScroll: true }); }
+    });
+    document.body.appendChild(a);
+    var tick = false;
+    window.addEventListener('scroll', function () {
+      if (tick) { return; } tick = true;
+      window.requestAnimationFrame(function () { a.hidden = window.scrollY < window.innerHeight * 1.5; tick = false; });
+    }, { passive: true });
   }
 
   /* ── A–Z filter ── */
@@ -199,7 +296,13 @@
 
   ready(function () {
     $all('[data-sp-tabs]').forEach(initTabs);
+    initGroups();
     $all('[data-sp-expand-all]').forEach(initExpandAll);
+    $all('[data-sp-recent]').forEach(initRecent);
+    if (document.body.classList.contains('sp-page-guide')) { rememberGuide(); }
+    $all('[data-sp-copy-link]').forEach(initCopyLink);
+    $all('[data-sp-faq-filter]').forEach(initFaqFilter);
+    initBackToTop();
     $all('[data-sp-filter]').forEach(initFilter);
     initMega();
     initDrawer();

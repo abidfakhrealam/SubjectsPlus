@@ -80,9 +80,10 @@ final class DatabaseFinder {
 		}
 		$ttl  = (int) ( $GLOBALS['sp_finder_cache_seconds'] ?? 60 );
 		$file = self::cacheFile();
+		$fp   = $ttl > 0 ? self::fingerprint() : '';
 		if ( $ttl > 0 && is_file( $file ) && time() - (int) @filemtime( $file ) < $ttl ) {
 			$c = json_decode( (string) @file_get_contents( $file ), true );
-			if ( is_array( $c ) && ( $c['day'] ?? '' ) === date( 'Y-m-d' ) && is_array( $c['records'] ?? null ) ) {
+			if ( is_array( $c ) && ( $c['day'] ?? '' ) === date( 'Y-m-d' ) && ( $c['fp'] ?? '' ) === $fp && is_array( $c['records'] ?? null ) ) {
 				$out = array();
 				foreach ( $c['records'] as $r ) { // JSON turns integer keys of subjects/types into strings; that is fine for lookups
 					$out[ (int) $r['id'] ] = $r;
@@ -96,7 +97,7 @@ final class DatabaseFinder {
 			$dir = dirname( $file );
 			if ( ( is_dir( $dir ) || @mkdir( $dir, 0755, true ) ) && is_writable( $dir ) ) {
 				$tmp = $file . '.' . bin2hex( random_bytes( 4 ) );
-				if ( @file_put_contents( $tmp, (string) json_encode( array( 'day' => date( 'Y-m-d' ), 'records' => array_values( $out ) ) ) ) !== false ) {
+				if ( @file_put_contents( $tmp, (string) json_encode( array( 'day' => date( 'Y-m-d' ), 'fp' => $fp, 'records' => array_values( $out ) ) ) ) !== false ) {
 					@rename( $tmp, $file );
 				}
 			}
@@ -109,6 +110,22 @@ final class DatabaseFinder {
 		return dirname( __DIR__, 3 ) . '/assets/cache/sp-finder-' . substr( hash( 'sha256', (string) ( $GLOBALS['salt'] ?? '' ) . '|' . __DIR__ ), 0, 16 ) . '.json';
 	}
 
+	/**
+	 * A cheap summary of the records and their locations (4.8.6): the cache is used only while it matches, so a
+	 * record, location or main link added outside the record editor (an import, a script) shows at once.
+	 */
+	private static function fingerprint(): string {
+		try {
+			$primary = Schema::hasColumn( 'title', 'primary_location_id' ) ? 'COALESCE(SUM(primary_location_id), 0)' : '0';
+			$r       = ( new Querier() )->getConnection()->query( "SELECT (SELECT COUNT(*) FROM location_title), (SELECT COALESCE(MAX(location_id), 0) FROM location_title),
+				(SELECT COUNT(*) FROM title), (SELECT COALESCE(MAX(title_id), 0) FROM title), (SELECT $primary FROM title)" )->fetch( PDO::FETCH_NUM );
+
+			return implode( '.', array_map( 'strval', (array) $r ) );
+		} catch ( \Throwable $e ) {
+			return '';
+		}
+	}
+
 	/** Forget the cached records (a record, its location or its subjects changed). */
 	public static function clearCache(): void {
 		self::$records = null;
@@ -116,22 +133,51 @@ final class DatabaseFinder {
 	}
 
 	private static function load(): array {
-		$db  = ( new Querier() )->getConnection();
-		$out = array();
-		$st  = $db->query( "SELECT t.title_id, t.title, t.alternate_title, t.pre, t.description, t.vendor,
-				l.location, l.access_restrictions, r.restrictions, l.ctags, l.display_note, l.helpguide, l.trial_start, l.trial_end, l.location_id
+		$db      = ( new Querier() )->getConnection();
+		$out     = array();
+		$primary = Schema::hasColumn( 'title', 'primary_location_id' ) ? 't.primary_location_id' : 'NULL';
+		$st      = $db->query( "SELECT t.title_id, t.title, t.alternate_title, t.pre, t.description, t.vendor, $primary AS primary_location,
+				l.location, l.format, f.format AS format_name, l.call_number, l.access_restrictions, r.restrictions, l.ctags, l.display_note, l.helpguide,
+				l.trial_start, l.trial_end, l.location_id
 			FROM title t
 			JOIN location_title lt ON lt.title_id = t.title_id
 			JOIN location l ON l.location_id = lt.location_id
 			LEFT JOIN restrictions r ON r.restrictions_id = l.access_restrictions
+			LEFT JOIN format f ON f.format_id = l.format
 			WHERE t.title <> '' AND l.eres_display = 'Y'
 			ORDER BY t.title_id, l.location_id" );
 		$today = date( 'Y-m-d' );
+		// 4.8.6: every location of a record that is on the A–Z list; the main one (title.primary_location_id, else the first)
+		// gives the record's link, access, tags and note, the others are listed as "Also available"
+		$locs = array();
+		$meta = array();
 		foreach ( $st->fetchAll( PDO::FETCH_ASSOC ) as $r ) {
-			$id = (int) $r['title_id'];
-			if ( isset( $out[ $id ] ) ) {
-				continue; // first location of a record, as on the A–Z list
+			$id            = (int) $r['title_id'];
+			$meta[ $id ]   = $meta[ $id ] ?? $r;
+			$locs[ $id ][] = array(
+				'id'          => (int) $r['location_id'],
+				'url'         => (string) $r['location'],
+				'format'      => (int) $r['format'],
+				'format_name' => (string) $r['format_name'],
+				'call_number' => trim( (string) $r['call_number'] ),
+				'access'      => (int) $r['access_restrictions'],
+				'access_name' => (string) $r['restrictions'],
+				'tags'        => array_values( array_filter( array_map( 'trim', explode( '|', (string) $r['ctags'] ) ) ) ),
+				'note'        => (string) $r['display_note'],
+				'help'        => (string) $r['helpguide'],
+				'trial'       => $r['trial_start'] && $r['trial_end'] && $r['trial_start'] <= $today && $today <= $r['trial_end'],
+			);
+		}
+		foreach ( $meta as $id => $r ) {
+			$all  = $locs[ $id ];
+			$main = 0;
+			foreach ( $all as $i => $l ) {
+				if ( $l['id'] === (int) $r['primary_location'] ) {
+					$main = $i;
+				}
 			}
+			$m          = $all[ $main ];
+			$others     = array_values( array_filter( $all, fn( $l ) => $l['id'] !== $m['id'] ) );
 			$title      = trim( (string) $r['title'] );
 			$out[ $id ] = array(
 				'id'          => $id,
@@ -140,14 +186,15 @@ final class DatabaseFinder {
 				'pre'         => (string) $r['pre'],
 				'description' => (string) $r['description'],
 				'vendor'      => trim( (string) $r['vendor'] ),
-				'url'         => (string) $r['location'],
-				'access'      => (int) $r['access_restrictions'],
-				'access_name' => (string) $r['restrictions'],
-				'tags'        => array_values( array_filter( array_map( 'trim', explode( '|', (string) $r['ctags'] ) ) ) ),
-				'note'        => (string) $r['display_note'],
-				'help'        => (string) $r['helpguide'],
-				'trial'       => $r['trial_start'] && $r['trial_end'] && $r['trial_start'] <= $today && $today <= $r['trial_end'],
+				'url'         => $m['url'],
+				'access'      => $m['access'],
+				'access_name' => $m['access_name'],
+				'tags'        => array_values( array_unique( array_merge( ...array_map( fn( $l ) => $l['tags'], $all ) ) ) ),
+				'note'        => $m['note'],
+				'help'        => $m['help'],
+				'trial'       => (bool) array_filter( $all, fn( $l ) => $l['trial'] ),
 				'letter'      => self::letter( $title ),
+				'locations'   => $others,
 				'subjects'    => array(),
 				'types'       => array(),
 				'best'        => array(),
@@ -179,6 +226,37 @@ final class DatabaseFinder {
 		return $out;
 	}
 
+	/** Access restriction ids of a record: its main location and the others. */
+	private static function accessIds( array $r ): array {
+		return array_merge( array( (int) $r['access'] ), array_map( fn( $l ) => (int) $l['access'], $r['locations'] ?? array() ) );
+	}
+
+	/**
+	 * A short label for a location of a record with several (4.8.6): "Print · Call number QA76 · Sign in". The
+	 * display note is shown beside it by the page.
+	 */
+	public static function locationLabel( array $l ): string {
+		$parts = array();
+		if ( $l['format_name'] !== '' ) {
+			$parts[] = $l['format_name'];
+		}
+		// a print location keeps its call number in the location field ("Location (Enter Call Number)")
+		$call = $l['call_number'] !== '' ? $l['call_number'] : ( $l['url'] !== '' && ! preg_match( '#^https?://#i', html_entity_decode( $l['url'], ENT_QUOTES, 'UTF-8' ) ) ? $l['url'] : '' );
+		if ( $call !== '' ) {
+			$parts[] = sprintf( sp__( 'Call number %s' ), html_entity_decode( $call, ENT_QUOTES, 'UTF-8' ) );
+		}
+		if ( $l['access_name'] !== '' ) {
+			$parts[] = sp__( self::accessLabel( $l['access'], $l['access_name'] ) );
+		}
+
+		return implode( ' · ', $parts );
+	}
+
+	/** One record with all its displayed locations, for the details page (record.php?id=…&view=details). */
+	public static function record( int $id ): ?array {
+		return self::records()[ $id ] ?? null;
+	}
+
 	public static function letter( string $title ): string {
 		$c = strtoupper( (string) mb_substr( ltrim( $title ), 0, 1 ) );
 		if ( $c !== '' && ctype_digit( $c ) ) {
@@ -197,8 +275,8 @@ final class DatabaseFinder {
 		if ( $skip !== 'type' && $f['type'] && ! array_intersect( $f['type'], array_keys( $r['types'] ) ) ) {
 			return false;
 		}
-		if ( $skip !== 'access' && $f['access'] && ! in_array( $r['access'], $f['access'], true ) ) {
-			return false;
+		if ( $skip !== 'access' && $f['access'] && ! array_intersect( self::accessIds( $r ), $f['access'] ) ) {
+			return false; // 4.8.6: any of the record's locations
 		}
 		if ( $skip !== 'feature' && $f['feature'] && array_diff( $f['feature'], $r['tags'] ) ) {
 			return false; // features: all of the chosen ones
@@ -246,8 +324,16 @@ final class DatabaseFinder {
 					$facets['type'][ $id ] = array( $name, ( $facets['type'][ $id ][1] ?? 0 ) + 1 );
 				}
 			}
-			if ( self::passes( $r, $f, 'access' ) && $r['access_name'] !== '' ) {
-				$facets['access'][ $r['access'] ] = array( self::accessLabel( $r['access'], $r['access_name'] ), ( $facets['access'][ $r['access'] ][1] ?? 0 ) + 1 );
+			if ( self::passes( $r, $f, 'access' ) ) {
+				$names = array( $r['access'] => $r['access_name'] );
+				foreach ( $r['locations'] ?? array() as $l ) {
+					$names[ $l['access'] ] = $l['access_name'];
+				}
+				foreach ( $names as $aid => $aname ) {
+					if ( $aname !== '' ) {
+						$facets['access'][ $aid ] = array( self::accessLabel( (int) $aid, $aname ), ( $facets['access'][ $aid ][1] ?? 0 ) + 1 );
+					}
+				}
 			}
 			if ( self::passes( $r, $f, 'feature' ) ) {
 				foreach ( $r['tags'] as $t ) {
