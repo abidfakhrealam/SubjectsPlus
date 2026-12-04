@@ -31,6 +31,7 @@ class BuildNav {
 		$guideTools = array(
 			array( $t( 'Link Checker' ), $c . 'guides/link_checker.php', 'records', $t( 'Find broken links in a guide' ) ),
 			array( $t( 'Guide Health' ), $c . 'guides/guide_health.php', 'records', $t( 'Reviews and accessibility' ) ),
+			array( $t( 'Reading Lists' ), $c . 'guides/reading_lists.php', 'records', $t( 'Course reading lists with availability' ) ),
 		);
 		if ( ! empty( $stats_enabled ) ) {
 			$guideTools[] = array( $t( 'Guide Statistics' ), $c . 'guides/stats.php', 'records', $t( 'Views per guide and tab' ) );
@@ -66,6 +67,7 @@ class BuildNav {
 				array( 'title' => $t( 'Settings' ), 'links' => array(
 					array( $t( 'Manage Guides' ), $c . 'admin/manage_guides.php', 'admin', $t( 'Owners, types and visibility' ) ),
 					array( $t( 'Guide Collections' ), $c . 'admin/guide_collections.php', 'admin', $t( 'Groups of guides' ) ),
+					array( $t( 'Reading List Setup' ), $c . 'admin/reading_lists.php', 'admin', $t( 'Koha and Alma connections' ) ),
 				) ),
 			) ),
 			'faq'      => array( 'label' => $t( 'FAQs' ), 'url' => $c . 'faq/', 'perm' => 'faq', 'sub' => 'faq', 'groups' => array(
@@ -80,6 +82,15 @@ class BuildNav {
 				) ),
 			) ),
 			'talkback' => array( 'label' => $t( 'TalkBack' ), 'url' => $c . 'talkback/', 'perm' => 'talkback', 'sub' => 'talkback', 'groups' => array() ),
+			'chat'     => array( 'label' => $t( 'Chat' ), 'url' => $c . 'chat/', 'perm' => 'talkback', 'sub' => 'chat', 'groups' => array(
+				array( 'title' => $t( 'Chat' ), 'links' => array(
+					array( $t( 'Console' ), $c . 'chat/', 'talkback', $t( 'Answer visitors live' ) ),
+					array( $t( 'History' ), $c . 'chat/index.php?view=history', 'talkback', $t( 'Finished chats' ) ),
+				) ),
+				array( 'title' => $t( 'Settings' ), 'links' => array(
+					array( $t( 'Chat Setup' ), $c . 'admin/chat.php', 'admin', $t( 'Built-in chat, LibChat, WhatsApp, Teams' ) ),
+				) ),
+			) ),
 			'videos'   => array( 'label' => $t( 'Videos' ), 'url' => $c . 'videos/', 'perm' => 'videos', 'sub' => 'videos', 'groups' => array(
 				array( 'title' => $t( 'Videos' ), 'links' => array(
 					array( $t( 'List Current' ), $c . 'videos/', 'videos', '' ),
@@ -93,6 +104,7 @@ class BuildNav {
 					array( $t( 'Themes' ), $c . 'admin/themes.php', 'admin', $t( 'Look of the public site' ) ),
 					array( $t( 'Plugins' ), $c . 'admin/plugins.php', 'admin', '' ),
 					array( $t( 'Events' ), $c . 'admin/events.php', 'admin', $t( 'Workshops and sessions' ) ),
+					array( $t( 'Chat Setup' ), $c . 'admin/chat.php', 'admin', $t( '“Ask a librarian” button' ) ),
 					array( $t( 'Config Site' ), $c . 'edit-config.php', 'admin', $t( 'Advanced settings' ) ),
 				) ),
 				array( 'title' => $t( 'People' ), 'links' => array(
@@ -129,6 +141,14 @@ class BuildNav {
 	 */
 	public static function visibleMenus(): array {
 		$menus    = self::menus();
+		// the Chat section only while the built-in chat is used (4.8.8)
+		try {
+			if ( LiveChat::mode() !== 'builtin' ) {
+				unset( $menus['chat'] );
+			}
+		} catch ( \Throwable $e ) {
+			unset( $menus['chat'] );
+		}
 		$orphaned = array();
 		foreach ( $menus as $key => &$m ) {
 			if ( $key === 'admin' ) {

@@ -578,6 +578,82 @@ function sp_migrations() {
 				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 			),
 		),
+		'2027_04_01_reading_lists' => array(
+			'Course reading lists (Koha, Alma/Leganto or CSV) with cached availability',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_reading_list` (
+					`list_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`title` VARCHAR(200) NOT NULL,
+					`course_code` VARCHAR(60) NOT NULL DEFAULT '',
+					`term` VARCHAR(60) NOT NULL DEFAULT '',
+					`instructor` VARCHAR(150) NOT NULL DEFAULT '',
+					`source` VARCHAR(10) NOT NULL DEFAULT 'csv',
+					`external_id` VARCHAR(100) NOT NULL DEFAULT '',
+					`visible` TINYINT(1) NOT NULL DEFAULT 1,
+					`created_by` INT NOT NULL DEFAULT 0,
+					`updated_at` DATETIME NOT NULL,
+					`synced_at` DATETIME NULL DEFAULT NULL,
+					PRIMARY KEY (`list_id`),
+					KEY `idx_reading_list_course` (`course_code`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+				"CREATE TABLE IF NOT EXISTS `sp_reading_item` (
+					`item_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`list_id` INT UNSIGNED NOT NULL,
+					`position` INT NOT NULL DEFAULT 0,
+					`section` VARCHAR(150) NOT NULL DEFAULT '',
+					`title` VARCHAR(500) NOT NULL,
+					`author` VARCHAR(300) NOT NULL DEFAULT '',
+					`year` VARCHAR(20) NOT NULL DEFAULT '',
+					`isbn` VARCHAR(20) NOT NULL DEFAULT '',
+					`record_id` VARCHAR(40) NOT NULL DEFAULT '',
+					`url` VARCHAR(1000) NOT NULL DEFAULT '',
+					`note` VARCHAR(500) NOT NULL DEFAULT '',
+					`required` TINYINT(1) NOT NULL DEFAULT 0,
+					`avail_status` VARCHAR(12) NOT NULL DEFAULT '',
+					`avail_text` VARCHAR(200) NOT NULL DEFAULT '',
+					`avail_checked_at` DATETIME NULL DEFAULT NULL,
+					PRIMARY KEY (`item_id`),
+					KEY `idx_reading_item_list` (`list_id`, `position`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
+		'2027_04_02_chat' => array(
+			'"Ask a librarian" chat: conversations, messages and who is answering',
+			array(
+				"CREATE TABLE IF NOT EXISTS `sp_chat_session` (
+					`session_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`token_hash` CHAR(64) NOT NULL,
+					`visitor_name` VARCHAR(60) NOT NULL DEFAULT '',
+					`visitor_email` VARCHAR(254) NOT NULL DEFAULT '',
+					`page` VARCHAR(300) NOT NULL DEFAULT '',
+					`status` VARCHAR(10) NOT NULL DEFAULT 'waiting',
+					`staff_id` INT NOT NULL DEFAULT 0,
+					`created_at` DATETIME NOT NULL,
+					`visitor_seen_at` DATETIME NOT NULL,
+					`closed_at` DATETIME NULL DEFAULT NULL,
+					`rating` TINYINT NOT NULL DEFAULT 0,
+					PRIMARY KEY (`session_id`),
+					KEY `idx_chat_session_status` (`status`, `created_at`),
+					KEY `idx_chat_session_created` (`created_at`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+				"CREATE TABLE IF NOT EXISTS `sp_chat_message` (
+					`message_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+					`session_id` INT UNSIGNED NOT NULL,
+					`sender` VARCHAR(8) NOT NULL,
+					`staff_id` INT NOT NULL DEFAULT 0,
+					`body` TEXT NOT NULL,
+					`created_at` DATETIME NOT NULL,
+					PRIMARY KEY (`message_id`),
+					KEY `idx_chat_message_session` (`session_id`, `message_id`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+				"CREATE TABLE IF NOT EXISTS `sp_chat_agent` (
+					`staff_id` INT NOT NULL,
+					`available` TINYINT(1) NOT NULL DEFAULT 0,
+					`seen_at` DATETIME NOT NULL,
+					PRIMARY KEY (`staff_id`)
+				) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+			),
+		),
 	);
 	return $migrations;
 }
