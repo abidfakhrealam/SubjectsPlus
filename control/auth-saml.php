@@ -48,7 +48,13 @@ if ( stripos( $attr, 'HTTP_' ) === 0 || ! preg_match( '/^[A-Za-z0-9_.:-]+$/', $a
 $raw   = $_SERVER[ $attr ] ?? ( $_SERVER[ 'REDIRECT_' . $attr ] ?? '' );
 $email = trim( explode( ';', (string) $raw )[0] );
 
-$msg = sp_external_login( $email, $p );
+// 4.8.8: groups for Admin → Single Sign-On Roles ('groups_attribute', e.g. isMemberOf) and the name for new accounts
+$sp_sv  = function ( string $a ) {
+	return preg_match( '/^[A-Za-z0-9_.:-]+$/', $a ) && stripos( $a, 'HTTP_' ) !== 0 ? trim( explode( ';', (string) ( $_SERVER[ $a ] ?? ( $_SERVER[ 'REDIRECT_' . $a ] ?? '' ) ) )[0] ) : '';
+};
+$attrs = array( 'groups' => \SubjectsPlus\Control\SsoRoles::groupsFromServer( $p, $_SERVER ),
+	'given' => $sp_sv( (string) ( $p['given_attribute'] ?? 'givenName' ) ), 'family' => $sp_sv( (string) ( $p['family_attribute'] ?? 'sn' ) ) );
+$msg = sp_external_login( $email, $p, $attrs );
 if ( $msg === 'success' ) {
 	unset( $_SESSION['sp_auth_pending'] );
 	header( 'Location: ' . sp_after_login_url() );

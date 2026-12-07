@@ -9,9 +9,9 @@ On a Linux server where SubjectsPlus runs from one folder (for example `/var/www
 below, and undoes them if a database update fails:
 ```sh
 # a site on 4.8.6 does not have the script yet: take it from the release
-curl -fsSL -o /tmp/upgrade.sh https://raw.githubusercontent.com/abidfakhrealam/SubjectsPlus/v4.8.7/tools/upgrade.sh
+curl -fsSL -o /tmp/upgrade.sh https://raw.githubusercontent.com/abidfakhrealam/SubjectsPlus/v4.8.8/tools/upgrade.sh
 sudo bash /tmp/upgrade.sh check   --site /var/www/sp            # what would happen; changes nothing
-sudo bash /tmp/upgrade.sh upgrade 4.8.7 --site /var/www/sp      # backup, download, check, copy, swap, update
+sudo bash /tmp/upgrade.sh upgrade 4.8.8 --site /var/www/sp      # backup, download, check, copy, swap, update
 sudo systemctl reload apache2                                    # or php8.3-fpm
 sudo bash /var/www/sp/tools/upgrade.sh rollback --site /var/www/sp   # only if you want the old version back
 ```
@@ -164,6 +164,34 @@ running anything and tells you which table/column it is. If you see it from your
    under Institution. The free-text hours of 4.8.6 keep working while no weekday is filled in.
 26. **4.8.7: staff page.** It opens on the new directory (`staff.php`); the old tables are `staff.php?letter=A-Z` and
    the other tabs. Links to `staff.php?letter=…` keep working.
+27. **4.8.8: guide tabs.** Public guides no longer use jQuery UI's tabs. Custom scripts in guide boxes that call
+   `$('#tabs').tabs('select', n)` keep working; scripts that read jQuery UI's own tab events or classes beyond
+   `.ui-tabs-active` should listen to the `sp:tabchange` event on `#tabs` instead.
+28. **4.8.8: backups.** Add the nightly backup (as root), then check *Admin → Site Health*:
+   `30 2 * * * root bash /var/www/sp/tools/backup.sh --site /var/www/sp >> /var/log/subjectsplus-backup.log 2>&1`
+   in `/etc/cron.d/subjectsplus-backup`. Copy backups off the server with `--copy-to user@host:/path/`.
+29. **4.8.8: release check.** Site Health and Admin → Upgrade ask GitHub for the newest release twice a day. Set
+   `$sp_no_update_check = TRUE;` in config.php on servers without internet access.
+30. **4.8.8: reading lists.** Apply the database updates, then *Admin → Reading List Setup*: switch them on and
+   connect Koha and/or Alma ("Save and test the connections"). Koha's public API is usually off: in Koha set
+   `RESTOAuth2ClientCredentials` to Enable, give a staff user only the *catalogue* permission and create an API key
+   for them (*Patrons → that user → More → Manage API keys*). Keep availability fresh for all lists with
+   `*/30 * * * * www-data php /var/www/sp/tools/reading-lists.php refresh` in `/etc/cron.d/subjectsplus-readinglists`.
+31. **4.8.8: chat.** Off until you choose a mode in *Admin → Chat Setup*. With the built-in chat, staff with the
+   TalkBack permission answer under *Chat*; mention the chat (name and email are optional, conversations are kept
+   90 days) in your privacy notice. LibChat's servers are allowed by the Content-Security-Policy only while LibChat
+   is chosen.
+32. **4.8.8: study tools.** The citation helper and "Save for offline" are on after the upgrade (Admin → Study Tools).
+   Offline reading needs the site on https (or localhost). The citation helper asks api.crossref.org and
+   openlibrary.org from the server: allow them if outbound traffic is filtered.
+33. **4.8.8: Content Health.** Guides → Content Health. For a monthly email to guide owners add
+   `0 7 1-7 * 1 www-data php /var/www/sp/tools/content-health.php --email-owners` to cron.
+34. **4.8.8: alerts and single sign-on roles.** Add the alert recipients under Admin → Alerts (nothing is sent
+   until then; database link alerts follow the link checker run by the daily task). For group mapping add
+   `'groups_claim'` (OpenID Connect) or `'groups_attribute'` (SAML) to the provider in config.php, then map groups
+   under Admin → Single Sign-On Roles. Nothing changes for anyone until a group is mapped.
+35. **4.8.8: sign-in page.** After 3 failed attempts from one address the sign-in form asks for the built-in robot
+   check (JavaScript needed) — Admin → Form Security → Sign-in page; scripts that sign in should use an API client.
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides

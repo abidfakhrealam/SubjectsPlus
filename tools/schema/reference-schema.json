@@ -877,6 +877,13 @@
                     "default": "0",
                     "auto": false,
                     "charset": null
+                },
+                "alerted_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
                 }
             },
             "indexes": {
@@ -1749,6 +1756,175 @@
             ],
             "indexes": []
         },
+        "sp_chat_agent": {
+            "columns": {
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "available": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "seen_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "primary": [
+                "staff_id"
+            ],
+            "indexes": []
+        },
+        "sp_chat_message": {
+            "columns": {
+                "message_id": {
+                    "type": "bigint unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "session_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "sender": {
+                    "type": "varchar(8)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "body": {
+                    "type": "text",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:session_id,message_id": true
+            },
+            "primary": [
+                "message_id"
+            ]
+        },
+        "sp_chat_session": {
+            "columns": {
+                "session_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "token_hash": {
+                    "type": "char(64)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "visitor_name": {
+                    "type": "varchar(60)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "visitor_email": {
+                    "type": "varchar(254)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "page": {
+                    "type": "varchar(300)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "status": {
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "default": "waiting",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "staff_id": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "visitor_seen_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "closed_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "rating": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:created_at": true,
+                "key:status,created_at": true
+            },
+            "primary": [
+                "session_id"
+            ]
+        },
         "sp_event": {
             "columns": {
                 "event_id": {
@@ -2262,6 +2438,208 @@
             ],
             "indexes": []
         },
+        "sp_reading_item": {
+            "columns": {
+                "item_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "list_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "position": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "section": {
+                    "type": "varchar(150)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "title": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "author": {
+                    "type": "varchar(300)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "year": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "isbn": {
+                    "type": "varchar(20)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "record_id": {
+                    "type": "varchar(40)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "url": {
+                    "type": "varchar(1000)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "note": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "required": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "avail_status": {
+                    "type": "varchar(12)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "avail_text": {
+                    "type": "varchar(200)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "avail_checked_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:list_id,position": true
+            },
+            "primary": [
+                "item_id"
+            ]
+        },
+        "sp_reading_list": {
+            "columns": {
+                "list_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "title": {
+                    "type": "varchar(200)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "course_code": {
+                    "type": "varchar(60)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "term": {
+                    "type": "varchar(60)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "instructor": {
+                    "type": "varchar(150)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "source": {
+                    "type": "varchar(10)",
+                    "nullable": false,
+                    "default": "csv",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "external_id": {
+                    "type": "varchar(100)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "visible": {
+                    "type": "tinyint",
+                    "nullable": false,
+                    "default": "1",
+                    "auto": false,
+                    "charset": null
+                },
+                "created_by": {
+                    "type": "int",
+                    "nullable": false,
+                    "default": "0",
+                    "auto": false,
+                    "charset": null
+                },
+                "updated_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                },
+                "synced_at": {
+                    "type": "datetime",
+                    "nullable": true,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:course_code": true
+            },
+            "primary": [
+                "list_id"
+            ]
+        },
         "sp_recovery_code": {
             "columns": {
                 "code_id": {
@@ -2448,6 +2826,58 @@
                 "setting_key"
             ],
             "indexes": []
+        },
+        "sp_sso_group": {
+            "columns": {
+                "map_id": {
+                    "type": "int unsigned",
+                    "nullable": false,
+                    "default": null,
+                    "auto": true,
+                    "charset": null
+                },
+                "provider": {
+                    "type": "varchar(40)",
+                    "nullable": false,
+                    "default": "*",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "group_value": {
+                    "type": "varchar(255)",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "perms": {
+                    "type": "varchar(500)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "note": {
+                    "type": "varchar(200)",
+                    "nullable": false,
+                    "default": "",
+                    "auto": false,
+                    "charset": "utf8mb4"
+                },
+                "created_at": {
+                    "type": "datetime",
+                    "nullable": false,
+                    "default": null,
+                    "auto": false,
+                    "charset": null
+                }
+            },
+            "indexes": {
+                "key:group_value": true
+            },
+            "primary": [
+                "map_id"
+            ]
         },
         "sp_state": {
             "columns": {

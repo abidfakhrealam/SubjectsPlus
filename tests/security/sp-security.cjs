@@ -11,7 +11,7 @@
  * catches the site's mail. Use a test installation only.
  */
 const { chromium } = require('playwright');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const crypto = require('crypto');
 const net = require('net');
 const fs = require('fs');
@@ -59,7 +59,8 @@ async function signIn(browser, [email, pass]) {
   const p = await ctx.newPage();
   await p.goto(B + '/control/login.php');
   await p.fill('input[name=username]', email); await p.fill('input[name=password]', pass);
-  await Promise.all([p.waitForLoadState('domcontentloaded'), p.click('form[action="login.php"] button[type=submit]')]);
+  await p.click('form[action="login.php"] button[type=submit]');
+  await p.waitForURL(u => !/login\.php/.test(u.toString()), { timeout: 15000 }).catch(() => {}); // 4.8.8: the robot check may run first
   if (/login\.php/.test(p.url())) throw new Error('could not sign in as ' + email);
   ctx.csrf = await p.locator('meta[name=sp-csrf]').getAttribute('content');
   await p.close();
@@ -251,9 +252,469 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('staff directory: a card per person, the filter hides the others', cards >= 1 && hiddenAll === 0 && await sd.isVisible('[data-sp-staffdir-none]'));
     await sd.close(); await fr.close();
 
+    // 4.8.8: accessible guide tabs (no jQuery UI tabs), "On this tab", Site Health backups, Admin → Upgrade
+    const gid = sql("SELECT subject_id FROM subject WHERE shortform = 'general'");
+    sql(`DELETE FROM tab WHERE subject_id = ${gid} AND label LIKE 'Zeta %'`);
+    const ti = +sql(`SELECT COALESCE(MAX(tab_index), -1) + 1 FROM tab WHERE subject_id = ${gid}`); // tab_index must follow on
+    sql(`INSERT INTO tab (subject_id, label, tab_index, external_url, visibility, parent, children, extra) VALUES (${gid}, 'Zeta One', ${ti}, '', 1, '', '', ''), (${gid}, 'Zeta Two', ${ti + 1}, '', 1, '', '', ''), (${gid}, 'Zeta Site', ${ti + 2}, 'https://example.org/', 1, '', '', '')`);
+    sql(`INSERT INTO section (section_index, layout, tab_id) SELECT 0, '4-4-4', tab_id FROM tab WHERE subject_id = ${gid} AND label = 'Zeta One'`);
+    const zsec = sql(`SELECT s.section_id FROM section s JOIN tab t USING (tab_id) WHERE t.subject_id = ${gid} AND t.label = 'Zeta One'`);
+    for (const b of ['Zeta box A', 'Zeta box B', 'Zeta box C', 'Zeta box D']) {
+      sql(`INSERT INTO pluslet (title, body, local_file, clone, type, extra, hide_titlebar, collapse_body, titlebar_styling, favorite_box, master, target_blank_links) VALUES ('${b}', '<p>${b} text</p>', '', 0, 'Basic', '', 0, 0, '', 0, 0, 0)`);
+      sql(`INSERT INTO pluslet_section (pluslet_id, section_id, pcolumn, prow) SELECT MAX(pluslet_id), ${zsec}, 0, 1 FROM pluslet WHERE title = '${b}'`);
+    }
+    sql("UPDATE sp_setting SET setting_value = '\"atlas\"' WHERE setting_key = 'theme.active'");
+    const tp2 = await anon.newPage();
+    await tp2.goto(B + '/subjects/guide.php?subject=general');
+    const idxOne = await tp2.evaluate(() => [...document.querySelectorAll('[role=tab]')].findIndex(a => a.textContent.trim() === 'Zeta One'));
+    const aria = await tp2.evaluate(() => ({ list: !!document.querySelector('[role=tablist]'), tabs: document.querySelectorAll('[role=tab]').length, panels: document.querySelectorAll('[role=tabpanel]').length,
+      oneInTabOrder: [...document.querySelectorAll('[role=tab]')].filter(a => a.tabIndex === 0).length, jqueryUiTabs: document.getElementById('tabs').classList.contains('ui-widget-content') }));
+    await tp2.click(`[role=tab] >> nth=${idxOne}`);
+    const tocOk = await tp2.locator('.sp-guide-toc li').count();
+    await tp2.keyboard.press('ArrowRight');
+    const afterKey = await tp2.evaluate(() => [document.activeElement.textContent.trim(), document.activeElement.getAttribute('aria-selected'), location.hash]);
+    ok('guide tabs: ARIA tabs with one tab in the Tab order and arrow keys, without jQuery UI tabs', aria.list && aria.tabs >= 4 && aria.panels === aria.tabs && aria.oneInTabOrder === 1 && !aria.jqueryUiTabs
+      && afterKey[0] === 'Zeta Two' && afterKey[1] === 'true' && /^#tab-\d+$/.test(afterKey[2]), JSON.stringify([aria, afterKey]));
+    ok('guide tabs: "On this tab" lists the boxes of a long tab', tocOk === 4, String(tocOk));
+    await tp2.goto(`${B}/subjects/guide.php?subject=general#tab-${idxOne}`);
+    ok('guide tabs: #tab-N opens that tab', await tp2.evaluate(i => document.querySelectorAll('[role=tab]')[i].getAttribute('aria-selected'), idxOne) === 'true');
+    await tp2.close();
+    sql(`DELETE ps FROM pluslet_section ps WHERE ps.section_id = ${zsec}`); sql("DELETE FROM pluslet WHERE title LIKE 'Zeta box %'");
+    sql(`DELETE FROM section WHERE section_id = ${zsec}`); sql(`DELETE FROM tab WHERE subject_id = ${gid} AND label LIKE 'Zeta %'`);
+    sql("UPDATE sp_setting SET setting_value = '\"mosaic\"' WHERE setting_key = 'theme.active'");
+    const hp = await admin.newPage();
+    await hp.goto(B + '/control/admin/health.php');
+    const healthText = await hp.textContent('body');
+    ok('Site Health: shows the last scheduled backup (or how to set it up)', /Last backup|Scheduled backups/.test(healthText));
+    await hp.goto(B + '/control/admin/upgrade.php');
+    ok('Admin → Upgrade still opens', /Upgrade to SubjectsPlus/.test(await hp.textContent('body')));
+    await hp.close();
+
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
     ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
+
+    // 4.8.8 wave 2: course reading lists (Koha, Alma/Leganto, CSV) against a pretend catalogue on 127.0.0.1:8099
+    {
+      const MOCK = +(process.env.SP_TEST_MOCK_PORT || 8099);
+      const mock = spawn('php', ['-S', `127.0.0.1:${MOCK}`, '-t', require('os').tmpdir(), path.join(__dirname, '..', 'fixtures', 'mock-catalogue.php')], { stdio: 'ignore' });
+      await sleep(800);
+      config({ sp_alma_api_host: `http://127.0.0.1:${MOCK}` });
+      sql('DELETE FROM sp_reading_item'); sql('DELETE FROM sp_reading_list'); sql("DELETE FROM sp_state WHERE name LIKE 'readinglists.%'");
+      try {
+        const rp = await admin.newPage();
+        const staffDenied = (await staff.request.get(B + '/control/admin/reading_lists.php', { maxRedirects: 0 })).status();
+        await rp.goto(B + '/control/admin/reading_lists.php');
+        await rp.check('#f-readinglists-enabled');
+        await rp.fill('#f-readinglists-koha_url', `http://127.0.0.1:${MOCK}`);
+        await rp.selectOption('#f-readinglists-koha_auth', 'oauth');
+        await rp.fill('#f-readinglists-koha_user', 'sp-test');
+        await rp.fill('#f-koha-secret', 'sp-secret');
+        await rp.fill('#f-alma-key', 'alma-test-key');
+        await rp.fill('#f-readinglists-alma_link', 'https://primo.example.edu/discovery/fulldisplay?docid=alma{mms_id}&vid=INST:VIEW');
+        await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button[name=test]')]);
+        const rtext = await rp.textContent('main, body');
+        ok('reading lists: settings saved, Koha (OAuth2 client) and Alma connections tested', /Koha: Connected to Koha/.test(rtext) && /Alma: Connected to Alma/.test(rtext) && staffDenied !== 200, `staff ${staffDenied}`);
+        const ks = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'readinglists.koha_secret'"), ak = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'readinglists.alma_key'");
+        ok('reading lists: the Koha secret and the Alma key are stored encrypted', /^"e1:/.test(ks) && !ks.includes('sp-secret') && /^"e1:/.test(ak) && !ak.includes('alma-test-key'));
+
+        // a list made by hand, titles from Koha (record number and ISBN), a CSV file
+        await rp.goto(B + '/control/guides/reading_lists.php');
+        await rp.fill('#rl-title', 'Economics 100 test list'); await rp.fill('#rl-course_code', 'ECO100');
+        await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button:has-text("Create list")')]);
+        const lid = +new URL(rp.url()).searchParams.get('list');
+        await rp.fill('#rl-koha', '101\n9780306406157\n103\n999');
+        await rp.fill('#rl-koha-section', 'Week 1');
+        await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button:has-text("Look up and add")')]);
+        const kt = await rp.textContent('body');
+        ok('reading lists: titles looked up in Koha by record number and ISBN, with availability', /3 titles added from Koha/.test(kt) && /Not found in Koha: 999/.test(kt) && /1 of 2 available · 330 MAN/.test(kt)
+          && /None available · 1 on loan/.test(kt) && /Library use only/.test(kt) && sql(`SELECT record_id FROM sp_reading_item WHERE list_id = ${lid} AND isbn = '9780306406157'`) === '102');
+        await rp.setInputFiles('#rl-csv', { name: 'list.csv', mimeType: 'text/csv', buffer: Buffer.from('title;author;record_id;section;required;url\n"Evil <img src=x onerror=alert(1)>";Someone;104;Week 2;yes;javascript:alert(1)\n;no title;;;;\n') });
+        await rp.selectOption('#rl-mode', 'append');
+        await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button:has-text("Upload")')]);
+        ok('reading lists: CSV upload (semicolons, markup removed, rows without a title skipped, no javascript: links)', /1 titles imported/.test(await rp.textContent('body')) && /Row 3 has no title/.test(await rp.textContent('body'))
+          && sql(`SELECT url FROM sp_reading_item WHERE list_id = ${lid} AND record_id = '104'`) === '' && sql(`SELECT required FROM sp_reading_item WHERE list_id = ${lid} AND record_id = '104'`) === '1');
+
+        // Alma / Leganto course import
+        await rp.goto(B + '/control/guides/reading_lists.php');
+        await rp.fill('#rl-code', 'ECO101');
+        await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button:has-text("Find the course")')]);
+        await Promise.all([rp.waitForLoadState('domcontentloaded'), rp.click('button:has-text("Import")')]);
+        const aid = +new URL(rp.url()).searchParams.get('list');
+        const at = await rp.textContent('body');
+        ok('reading lists: a course imported from Alma/Leganto with sections and availability', /2 titles imported from Alma/.test(at) && /2 of 3 available · Main Library 338.5 VAR/.test(at) && /Available online/.test(at)
+          && sql(`SELECT CONCAT(course_code, '|', term, '|', instructor, '|', source) FROM sp_reading_list WHERE list_id = ${aid}`) === 'ECO101|Autumn|Asha Rao|alma');
+        await rp.close();
+
+        // public pages
+        const pp = await anon.newPage();
+        await pp.goto(B + '/subjects/reading-list.php?q=ECO1');
+        const idx = await pp.locator('.sp-reading-lists__item').count();
+        await pp.goto(`${B}/subjects/reading-list.php?list=${lid}`);
+        const imgs = await pp.locator('.sp-reading-list img').count();
+        const evilText = (await pp.locator('.sp-reading-item__title', { hasText: 'Evil' }).textContent()).trim();
+        const badges = await pp.locator('.sp-avail').allTextContents();
+        ok('reading lists: public page lists the courses and shows a list, titles as text only', idx === 2 && imgs === 0 && evilText === 'Evil' && badges.some(b => /1 of 2 available/.test(b))
+          && await pp.locator('.sp-badge--required').count() === 1, JSON.stringify(badges));
+        await pp.goto(`${B}/subjects/reading-list.php?list=${aid}`);
+        ok('reading lists: Alma titles link to the discovery page', await pp.locator('a[href="https://primo.example.edu/discovery/fulldisplay?docid=alma991000001&vid=INST:VIEW"]').count() === 1);
+        // out-of-date availability is brought up to date by the page
+        sql(`UPDATE sp_reading_item SET avail_status = '', avail_text = '', avail_checked_at = NULL WHERE list_id = ${lid} AND record_id = '101'`); sql('DELETE FROM rate_limit');
+        const stale = /data-sp-reading-list="\d+" data-stale="1"/.test(await (await anon.request.get(`${B}/subjects/reading-list.php?list=${lid}`)).text()) ? '1' : '';
+        await pp.goto(`${B}/subjects/reading-list.php?list=${lid}`);
+        const fresh = await pp.waitForFunction(() => [...document.querySelectorAll('.sp-avail')].some(b => /1 of 2 available/.test(b.textContent)), null, { timeout: 8000 }).then(() => true, () => false);
+        ok('reading lists: availability older than the cache time is checked again from the page', stale === '1' && fresh);
+        sql(`UPDATE sp_reading_list SET visible = 0 WHERE list_id = ${aid}`);
+        const hiddenSt = (await anon.request.get(`${B}/subjects/reading-list.php?list=${aid}`)).status();
+        const hiddenJson = (await anon.request.get(`${B}/subjects/reading-list.php?list=${aid}&format=json`)).status();
+        ok('reading lists: a hidden list is not shown', hiddenSt === 404 && hiddenJson === 404, `${hiddenSt} ${hiddenJson}`);
+        // in a guide: the Reading List box
+        const gid2 = sql("SELECT subject_id FROM subject WHERE shortform = 'general'");
+        const tab0 = sql(`SELECT tab_id FROM tab WHERE subject_id = ${gid2} ORDER BY tab_index LIMIT 1`);
+        const sec0 = sql(`SELECT section_id FROM section WHERE tab_id = ${tab0} ORDER BY section_index LIMIT 1`);
+        sql(`INSERT INTO pluslet (title, body, local_file, clone, type, extra, hide_titlebar, collapse_body, titlebar_styling, favorite_box, master, target_blank_links) VALUES ('Course readings box', '', '', 0, 'ReadingList', '{"list":"${lid}"}', 0, 0, '', 0, 0, 0)`);
+        sql(`INSERT INTO pluslet_section (pluslet_id, section_id, pcolumn, prow) SELECT MAX(pluslet_id), ${sec0}, 0, 0 FROM pluslet WHERE title = 'Course readings box'`);
+        await pp.goto(B + '/subjects/guide.php?subject=general');
+        ok('reading lists: the Reading List box shows the list in a guide', await pp.locator('.type-readinglist .sp-reading-item').count() === 4 && await pp.locator('.type-readinglist a:has-text("Open the whole list")').count() === 1);
+        const ep = await admin.newPage();
+        await ep.goto(`${B}/control/guides/guide.php?subject_id=${gid2}`);
+        ok('reading lists: the box is offered in the guide editor', await ep.locator('#pluslet-id-ReadingList').count() === 1);
+        await ep.close(); await pp.close();
+        sql("DELETE ps FROM pluslet_section ps JOIN pluslet p USING (pluslet_id) WHERE p.title = 'Course readings box'"); sql("DELETE FROM pluslet WHERE title = 'Course readings box'");
+      } finally {
+        mock.kill();
+      }
+    }
+
+    // 4.8.8 wave 2: "Ask a librarian" chat
+    {
+      sql("DELETE FROM sp_chat_message"); sql("DELETE FROM sp_chat_session"); sql("DELETE FROM sp_chat_agent"); sql('DELETE FROM rate_limit');
+      const cp = await admin.newPage();
+      await cp.goto(B + '/control/admin/chat.php');
+      await cp.selectOption('#f-chat-mode', 'builtin');
+      await cp.selectOption('#f-chat-hours', 'staff');
+      await cp.fill('#f-chat-whatsapp', '+91 98765 43210');
+      await cp.fill('#f-chat-teams', 'https://evil.example/teams');
+      await Promise.all([cp.waitForLoadState('domcontentloaded'), cp.click('button[name=save]')]);
+      const refused = /A Teams link starting with/.test(await cp.textContent('body'));
+      await cp.fill('#f-chat-teams', 'https://teams.microsoft.com/l/chat/0/0?users=library@example.edu');
+      await Promise.all([cp.waitForLoadState('domcontentloaded'), cp.click('button[name=save]')]);
+      ok('chat: setup saved, a link that is not a Teams link refused', refused && /Chat setup saved/.test(await cp.textContent('body')));
+
+      const vp = await anon.newPage();
+      await vp.goto(B + '/subjects/');
+      await vp.click('.sp-chat-launch');
+      await vp.waitForSelector('.sp-chat-panel__text');
+      const offline = await vp.textContent('.sp-chat-panel');
+      const wa = await vp.getAttribute('.sp-chat-link--whatsapp', 'href'), teams = await vp.getAttribute('.sp-chat-link--teams', 'href');
+      ok('chat: nobody available → offline text with the WhatsApp and Teams links', /Nobody is available/.test(offline) && wa === 'https://wa.me/919876543210' && /^https:\/\/teams\.microsoft\.com\//.test(teams) && await vp.locator('#sp-chat-question').count() === 0);
+
+      // a librarian becomes available in the console
+      const staffChat = (await staff.request.get(B + '/control/chat/api.php?action=state', { maxRedirects: 0 })).status();
+      await cp.goto(B + '/control/chat/');
+      await cp.check('#sp-chat-available');
+      await cp.waitForFunction(() => /1 person available/.test(document.getElementById('sp-chat-presence').textContent), null, { timeout: 8000 });
+      ok('chat: only staff with the TalkBack permission use the console; the Chat menu is shown', staffChat === 403 && await cp.locator('.sp-staff-nav a[href$="chat/"]').count() >= 1, `staff ${staffChat}`);
+
+      await vp.reload();
+      await vp.click('.sp-chat-launch');
+      await vp.waitForSelector('#sp-chat-question');
+      await vp.fill('#sp-chat-name', 'Ravi');
+      await vp.fill('#sp-chat-question', 'Where are <img src=x onerror="window.__xss=1"> economics books?');
+      await vp.click('.sp-chat-start button[type=submit]');
+      await vp.waitForSelector('.sp-chat-log .sp-chat-msg--visitor');
+      const tokenStored = await vp.evaluate(() => JSON.parse(sessionStorage.getItem('sp-chat-session') || '{}').token || '');
+      ok('chat: a visitor starts a chat; only a hash of its key is stored', tokenStored.length === 64 && sql('SELECT token_hash FROM sp_chat_session') === crypto.createHash('sha256').update(tokenStored).digest('hex'));
+
+      await cp.waitForSelector('.sp-chat-queue__item--waiting', { timeout: 8000 });
+      await cp.click('.sp-chat-queue__item--waiting');
+      await cp.waitForSelector('#sp-chat-log .sp-chat-msg--visitor');
+      const staffSees = await cp.evaluate(() => [document.querySelectorAll('#sp-chat-log img').length, document.querySelector('#sp-chat-log .sp-chat-msg--visitor .sp-chat-msg__body').textContent]);
+      await cp.fill('#sp-chat-text', 'Hello Ravi, see https://example.org/economics for the shelves.');
+      await cp.click('#sp-chat-reply button[type=submit]');
+      await vp.waitForSelector('.sp-chat-msg--staff', { timeout: 10000 });
+      const vis = await vp.evaluate(() => ({ img: document.querySelectorAll('.sp-chat-panel img').length, xss: !!window.__xss, link: (document.querySelector('.sp-chat-msg--staff a') || {}).rel || '', who: document.querySelector('.sp-chat-msg--staff .sp-chat-msg__meta').textContent }));
+      ok('chat: the librarian answers, the visitor sees it; messages are text only', staffSees[0] === 0 && /<img src=x/.test(staffSees[1]) && vis.img === 0 && !vis.xss && /noopener/.test(vis.link) && /\S+ · \d\d:\d\d/.test(vis.who) && sql("SELECT status FROM sp_chat_session") === 'active', JSON.stringify([staffSees, vis]));
+
+      // on to another page of the site: the chat goes on
+      await vp.goto(B + '/subjects/databases.php');
+      await vp.click('.sp-chat-launch');
+      await vp.waitForSelector('.sp-chat-msg--staff', { timeout: 8000 });
+      await vp.fill('#sp-chat-message', 'Thanks!');
+      await vp.press('#sp-chat-message', 'Enter');
+      await cp.waitForFunction(() => /Thanks!/.test(document.getElementById('sp-chat-log').textContent), null, { timeout: 10000 });
+      ok('chat: the chat goes on across pages', true);
+
+      cp.once('dialog', d => d.accept());
+      await cp.click('#sp-chat-end');
+      await vp.waitForSelector('.sp-chat-star', { timeout: 12000 });
+      await vp.click('.sp-chat-star >> nth=4');
+      await vp.waitForSelector('.sp-chat-rate >> text=Thank you');
+      ok('chat: the librarian ends the chat, the visitor rates it', sql('SELECT CONCAT(status, rating) FROM sp_chat_session') === 'closed5');
+      await cp.goto(B + '/control/chat/index.php?view=history');
+      ok('chat: History lists the chat with its rating', /Ravi/.test(await cp.textContent('body')) && /5\/5/.test(await cp.textContent('body')));
+
+      // the endpoint: same site only, its own header, the key, the hourly limit
+      const ep = B + '/subjects/chat.php';
+      const sid = sql('SELECT session_id FROM sp_chat_session');
+      const cross = (await anon.request.post(ep, { headers: { Origin: 'https://evil.example', 'X-Requested-With': 'sp-chat' }, form: { action: 'start', question: 'x' } })).status();
+      const noHdr = (await anon.request.post(ep, { headers: { Origin: B }, form: { action: 'start', question: 'x' } })).status();
+      const badKey = (await anon.request.get(`${ep}?action=poll&session=${sid}&after=0`, { headers: { 'X-Chat-Token': 'a'.repeat(64) } })).status();
+      const trap = (await anon.request.post(ep, { headers: { Origin: B, 'X-Requested-With': 'sp-chat' }, form: { action: 'start', question: 'hello', sp_website: 'http://spam.example' } })).status();
+      sql("INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('chat.per_hour', '2', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = '2'"); sql('DELETE FROM rate_limit');
+      const starts = [];
+      for (let i = 0; i < 3; i++) starts.push((await anon.request.post(ep, { headers: { Origin: B, 'X-Requested-With': 'sp-chat' }, form: { action: 'start', question: 'question ' + i } })).status());
+      ok('chat: other sites, requests without the header, wrong keys, the hidden field and too many chats are refused', cross === 403 && noHdr === 403 && badKey === 404 && trap === 400 && starts.join() === '200,200,429', JSON.stringify([cross, noHdr, badKey, trap, starts]));
+      sql("DELETE FROM sp_setting WHERE setting_key = 'chat.per_hour'");
+
+      // opening hours: chat follows them (chat.hours = library)
+      sql("INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('chat.hours', '\"library\"', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = '\"library\"'");
+      for (const d of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) sql(`INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('hours.${d}', '"closed"', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = '"closed"'`);
+      const closedSt = await (await anon.request.get(ep + '?action=status')).json();
+      sql("DELETE FROM sp_setting WHERE setting_key LIKE 'hours.%'");
+      const openSt = await (await anon.request.get(ep + '?action=status')).json();
+      ok('chat: offered only during opening hours (when set)', closedSt.online === false && openSt.online === true, JSON.stringify([closedSt, openSt]));
+
+      // LibChat: its widget in the panel, its servers allowed by the Content-Security-Policy
+      sql("UPDATE sp_setting SET setting_value = '\"libchat\"' WHERE setting_key = 'chat.mode'");
+      sql("INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('chat.libchat_script', '\"https://example.libanswers.com/load_chat.php?hash=abc123\"', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = '\"https://example.libanswers.com/load_chat.php?hash=abc123\"'");
+      const lr = await anon.request.get(B + '/subjects/');
+      const cspH = lr.headers()['content-security-policy'] || '';
+      await vp.evaluate(() => sessionStorage.clear());
+      await vp.goto(B + '/subjects/');
+      await vp.click('.sp-chat-launch');
+      ok('chat: LibChat mode loads its widget into the panel and allows its servers', /script-src[^;]*https:\/\/example\.libanswers\.com/.test(cspH) && await vp.locator('#libchat_abc123').count() === 1
+        && await vp.locator('script[src^="https://example.libanswers.com/load_chat.php"]').count() === 1, cspH.slice(0, 200));
+      sql("UPDATE sp_setting SET setting_value = '\"off\"' WHERE setting_key = 'chat.mode'");
+      ok('chat: switched off → no button', !/sp-chat-config/.test(await (await anon.request.get(B + '/subjects/')).text()));
+      await vp.close(); await cp.close();
+      sql("DELETE FROM sp_setting WHERE setting_key LIKE 'chat.%'"); sql('DELETE FROM sp_chat_agent'); sql('DELETE FROM rate_limit');
+    }
+
+    // 4.8.8 waves 3 and 4: a pretend Crossref, Open Library and alert webhook on the mock catalogue
+    const MOCK2 = +(process.env.SP_TEST_MOCK_PORT || 8099);
+    const mock2 = spawn('php', ['-S', `127.0.0.1:${MOCK2}`, '-t', require('os').tmpdir(), path.join(__dirname, '..', 'fixtures', 'mock-catalogue.php')], { stdio: 'ignore' });
+    const hookLog = path.join(require('os').tmpdir(), 'sp-mock-hook.log');
+    for (const f of [hookLog, path.join(require('os').tmpdir(), 'sp-mock-catalogue.log')]) { try { fs.unlinkSync(f); } catch (e) { /* none yet */ } }
+    await sleep(800);
+    config({ sp_crossref_api: `http://127.0.0.1:${MOCK2}`, sp_openlibrary_api: `http://127.0.0.1:${MOCK2}`, sp_alerts_allow_http_webhook: true });
+    // a wrong password through the sign-in form (with its session token); returns the page
+    const failLogin = async (ctx, email) => {
+      const html = await (await ctx.request.get(B + '/control/login.php')).text();
+      const tok = (/name="sp_login_csrf" value="([^"]+)"/.exec(html) || [])[1] || '';
+      return (await ctx.request.post(B + '/control/login.php', { form: { username: email, password: 'wrong', thecount: '1', sp_login_csrf: tok } })).text();
+    };
+    const setS = (k, v) => sql(`INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('${k}', '${JSON.stringify(v).replace(/'/g, "''")}', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`);
+    try {
+      // ---- citation helper
+      sql("DELETE FROM sp_state WHERE name LIKE 'cite.%'"); sql('DELETE FROM rate_limit');
+      const cp = await anon.newPage();
+      await cp.goto(B + '/subjects/cite.php?q=' + encodeURIComponent('https://doi.org/10.1234/ABC.2021'));
+      const apa = (await cp.locator('#sp-cite-apa').innerHTML()).trim();
+      const copyShown = await cp.locator('.sp-cite__copy').first().isVisible();
+      ok('citation helper: a DOI (Crossref) in APA, with copy buttons', apa === 'Garcia, M., &amp; Lee, K. S. (2021). Deep learning for libraries. <i>Library Journal</i>, <i>12</i>(4), 101–115. https://doi.org/10.1234/abc.2021' && copyShown, apa);
+      const ieee = await cp.locator('#sp-cite-ieee').textContent();
+      ok('citation helper: the same work in MLA, Chicago, Harvard and IEEE', /“Deep learning for libraries\.” Library Journal, vol\. 12, no\. 4, 2021, pp\. 101–115\./.test(await cp.locator('#sp-cite-mla').textContent())
+        && /Garcia, Maria, and Kim S\. Lee\. 2021\./.test(await cp.locator('#sp-cite-chicago').textContent()) && /Garcia, M\. and Lee, K\. S\. \(2021\) ‘Deep/.test(await cp.locator('#sp-cite-harvard').textContent())
+        && /M\. Garcia and K\. S\. Lee, “Deep learning for libraries,” Library Journal, vol\. 12, no\. 4, pp\. 101–115, 2021, doi: 10\.1234\/abc\.2021\./.test(ieee), ieee);
+      const ris = await anon.request.get(B + '/subjects/cite.php?q=10.1234/abc.2021&export=ris');
+      const bib = await (await anon.request.get(B + '/subjects/cite.php?q=10.1234/abc.2021&export=bibtex')).text();
+      ok('citation helper: RIS and BibTeX for reference managers, the look-up kept', /research-info-systems/.test(ris.headers()['content-type']) && /TY {2}- JOUR[\s\S]*AU {2}- Garcia, Maria[\s\S]*SP {2}- 101[\s\S]*EP {2}- 115/.test(await ris.text())
+        && /@article\{Garcia2021,[\s\S]*pages = \{101--115\}/.test(bib) && fs.readFileSync(path.join(require('os').tmpdir(), 'sp-mock-catalogue.log'), 'utf8').split('\n').filter(l => /\/works\//.test(l)).length === 1);
+      await cp.goto(B + '/subjects/cite.php?q=9780141036144');
+      const ol = await cp.locator('#sp-cite-apa').textContent();
+      await cp.goto(B + '/subjects/cite.php?q=978-0-306-40615-7');
+      const kohaBook = await cp.locator('#sp-cite-apa').textContent();
+      ok('citation helper: ISBNs from the Koha catalogue, then Open Library', ol === 'Orwell, G. (2008). Nineteen eighty-four. Penguin.' && /^Smith, A\. \(1776\)\. The wealth of nations\./.test(kohaBook), `${ol} | ${kohaBook}`);
+      await cp.goto(B + '/subjects/cite.php?mode=manual&type=web&title=' + encodeURIComponent('<img src=x onerror=alert(1)> Page') + '&url=javascript:alert(1)&container=Site');
+      ok('citation helper: typed details are text only, no javascript: links', await cp.locator('.sp-cite img, .sp-cite a[href^="javascript"]').count() === 0 && /Page/.test(await cp.locator('#sp-cite-apa').textContent()));
+      await cp.goto(B + '/subjects/cite.php?q=hello');
+      ok('citation helper: something that is not a DOI or ISBN is explained', /Enter a DOI/.test(await cp.locator('.sp-cite__error').textContent()));
+      await cp.close();
+
+      // ---- Content Health
+      sql("INSERT INTO faq (question, answer, keywords) VALUES ('Content health test question', '', 'x')");
+      const hp = await staff.newPage();
+      await hp.goto(B + '/control/guides/content_health.php');
+      const cards = await hp.locator('.sp-health-card').count();
+      const faqRow = await hp.locator('tr', { hasText: 'Content health test question' }).textContent().catch(() => '');
+      const csv = await (await staff.request.get(B + '/control/guides/content_health.php?download=1&area=faqs')).text();
+      ok('Content Health: scores for five areas, an FAQ without an answer listed, CSV', cards === 5 && /Problem/.test(faqRow) && /No answer/.test(faqRow) && /^﻿?Area,Item,Severity,Issue/.test(csv) && /Content health test question/.test(csv), faqRow);
+      await hp.close();
+      const ap = await admin.newPage();
+      const gid = sql("SELECT subject_id FROM subject WHERE shortform = 'general'");
+      const owner = sql(`SELECT s.email FROM staff_subject ss JOIN staff s USING (staff_id) WHERE ss.subject_id = ${gid} AND s.active = 1 LIMIT 1`);
+      sql(`UPDATE subject SET last_modified = '2019-01-01 00:00:00' WHERE subject_id = ${gid}`);
+      await ap.goto(B + '/control/guides/content_health.php?area=guides');
+      const stale = await ap.locator('tr', { hasText: 'Not changed for more than 12 months' }).count();
+      mails.length = 0;
+      await Promise.all([ap.waitForLoadState('domcontentloaded'), ap.click('button:has-text("Email the guide owners now")')]);
+      const ownerMail = owner ? await waitMail(new RegExp('To:[^\\n]*' + owner.replace(/[.@]/g, '\\$&') + '[\\s\\S]*Content Health', 'i')) : '';
+      ok('Content Health: out-of-date guides found, owners emailed their own list', stale >= 1 && (!owner || /Not changed for more than 12 months/.test(ownerMail.replace(/=\r?\n/g, ''))), owner);
+      sql(`UPDATE subject SET last_modified = NOW() WHERE subject_id = ${gid}`); sql("DELETE FROM faq WHERE question = 'Content health test question'");
+
+      // ---- guides readable offline
+      const octx = await browser.newContext(); watch(octx);
+      const op = await octx.newPage();
+      await op.goto(B + '/subjects/guide.php?subject=general');
+      await op.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 10000 }).catch(() => {});
+      if (!(await op.evaluate(() => !!navigator.serviceWorker.controller))) await op.reload();
+      await op.click('.sp-offline-save__btn');
+      await op.waitForFunction(() => /Saved/.test(document.querySelector('.sp-offline-save__status').textContent), null, { timeout: 15000 });
+      const guideTitle = await op.title();
+      await octx.setOffline(true);
+      await op.goto(B + '/subjects/guide.php?subject=general').catch(() => {});
+      const offTitle = await op.title();
+      const offNote = await op.locator('.sp-offline-note').count();
+      await op.goto(B + '/subjects/faq.php').catch(() => {});
+      await op.waitForSelector('#sp-offline-list li', { timeout: 8000 }).catch(() => {});
+      const listed = await op.locator('#sp-offline-list a').allTextContents();
+      await octx.setOffline(false);
+      ok('offline guides: a saved guide opens without a connection; other pages show the guides on this device', offTitle === guideTitle && offNote === 1 && listed.some(t => t === guideTitle), JSON.stringify([guideTitle, offTitle, offNote, listed]));
+      await octx.close();
+      setS('offline.enabled', false);
+      ok('offline guides: switched off → the page removes the service worker', /data-sp-offline[^>]*data-off="1"/.test(await (await anon.request.get(B + '/subjects/guide.php?subject=general')).text()));
+      sql("DELETE FROM sp_setting WHERE setting_key = 'offline.enabled'");
+
+      // ---- Citation Helper box in a guide
+      const tab1 = sql(`SELECT tab_id FROM tab WHERE subject_id = ${gid} ORDER BY tab_index LIMIT 1`);
+      const sec1 = sql(`SELECT section_id FROM section WHERE tab_id = ${tab1} ORDER BY section_index LIMIT 1`);
+      sql("INSERT INTO pluslet (title, body, local_file, clone, type, extra, hide_titlebar, collapse_body, titlebar_styling, favorite_box, master, target_blank_links) VALUES ('Cite box test', '', '', 0, 'CitationHelper', '', 0, 0, '', 0, 0, 0)");
+      sql(`INSERT INTO pluslet_section (pluslet_id, section_id, pcolumn, prow) SELECT MAX(pluslet_id), ${sec1}, 0, 0 FROM pluslet WHERE title = 'Cite box test'`);
+      const gp = await anon.newPage();
+      await gp.goto(B + '/subjects/guide.php?subject=general');
+      await gp.fill('.type-citationhelper input[name=q]', '10.1234/abc.2021');
+      await Promise.all([gp.waitForLoadState('domcontentloaded'), gp.click('.type-citationhelper button[type=submit]')]);
+      ok('citation helper: the guide box opens the reference', /cite\.php\?q=/.test(gp.url()) && /Deep learning for libraries/.test(await gp.locator('#sp-cite-apa').textContent()));
+      await gp.close();
+      sql("DELETE ps FROM pluslet_section ps JOIN pluslet p USING (pluslet_id) WHERE p.title = 'Cite box test'"); sql("DELETE FROM pluslet WHERE title = 'Cite box test'");
+
+      // ---- analytics by subject
+      sql("DELETE FROM stats WHERE page_title = 'perf-subject-test'");
+      sql("INSERT IGNORE INTO discipline (discipline, sort) VALUES ('Economics test subject', 99)");
+      const did = sql("SELECT discipline_id FROM discipline WHERE discipline = 'Economics test subject'");
+      sql(`INSERT IGNORE INTO subject_discipline (subject_id, discipline_id) VALUES (${gid}, ${did})`);
+      const now = Math.floor(Date.now() / 1000);
+      for (const ev of ['view', 'view', 'view', 'tab_click', 'link']) sql(`INSERT INTO stats (date, page_title, subject_short_form, event_type, link_url) VALUES (${now}, 'perf-subject-test', 'general', '${ev}', 'https://example.org/x')`);
+      await ap.goto(B + '/control/admin/stats.php?range=7');
+      const subjCells = await ap.locator('tr', { hasText: 'Economics test subject' }).first().locator('td, th').allTextContents().catch(() => []);
+      const subjRow = subjCells.map(c => c.trim()).join('|');
+      const subjCsv = await (await admin.request.get(B + '/control/admin/stats.php?range=7&export=subjects')).text();
+      await ap.click('a:has-text("Economics test subject")');
+      const drill = await ap.locator('tr', { hasText: sql(`SELECT subject FROM subject WHERE subject_id = ${gid}`).replace(/&amp;/g, '&') }).count();
+      ok('analytics by subject: guides, views, tab and link clicks per subject area', subjRow === 'Economics test subject|1|3|1|1|0|0', subjRow);
+      ok('analytics by subject: CSV export and drill-down', /subject_id,subject,guides,views/.test(subjCsv) && /Economics test subject/.test(subjCsv) && drill >= 1, subjCsv.slice(0, 120));
+      sql("DELETE FROM stats WHERE page_title = 'perf-subject-test'"); sql(`DELETE FROM subject_discipline WHERE discipline_id = ${did}`); sql(`DELETE FROM discipline WHERE discipline_id = ${did}`);
+
+      // ---- bulk database import from vendor files
+      sql("DELETE l, lt FROM location l JOIN location_title lt USING (location_id) JOIN title t ON t.title_id = lt.title_id WHERE t.title LIKE 'Vendor import test %'"); sql("DELETE FROM title WHERE title LIKE 'Vendor import test %'");
+      const vp = await admin.newPage();
+      await vp.goto(B + '/control/records/import_export.php?tab=vendor');
+      await vp.setInputFiles('#ie-file-vendor', { name: 'az_export.csv', mimeType: 'text/csv', buffer: Buffer.from(
+        'ID,Name,URL,Description,Vendor,Subjects,Alt Names\n1,Vendor import test Alpha,https://alpha.example.com/db,"Full text of <b>news</b>",Alpha Corp,General,Alpha Plus\n'
+        + '2,Vendor import test Beta,https://ezproxy.example.edu/login?url=https://beta.example.com/,Beta database,Beta Inc,Nothing Matching,\n2,Vendor import test Beta,https://ezproxy.example.edu/login?url=https://beta.example.com/,dup,,,\n') });
+      await Promise.all([vp.waitForLoadState('domcontentloaded'), vp.click('form:has(#ie-file-vendor) button[type=submit]')]);
+      const prev = await vp.textContent('body');
+      await Promise.all([vp.waitForLoadState('domcontentloaded'), vp.click('button:has-text("Import")')]);
+      const alpha = sql("SELECT CONCAT(t.vendor, '|', l.location, '|', t.alternate_title) FROM title t JOIN location_title lt USING (title_id) JOIN location l USING (location_id) WHERE t.title = 'Vendor import test Alpha'");
+      const beta = sql("SELECT l.location FROM title t JOIN location_title lt USING (title_id) JOIN location l USING (location_id) WHERE t.title = 'Vendor import test Beta'");
+      ok('vendor import: an A–Z export (LibGuides style) adds databases with vendor, alternate title and the target of proxy links', /Import 2 row/.test(prev) && alpha === 'Alpha Corp|https://alpha.example.com/db|Alpha Plus' && beta === 'https://beta.example.com/', `${alpha} | ${beta}`);
+      const marc = '<?xml version="1.0"?><collection xmlns="http://www.loc.gov/MARC21/slim"><record><datafield tag="245" ind1="0" ind2="0"><subfield code="a">Vendor import test Gamma :</subfield><subfield code="b">a MARC database</subfield></datafield>'
+        + '<datafield tag="856" ind1="4" ind2="0"><subfield code="u">https://gamma.example.org/</subfield></datafield><datafield tag="520" ind1=" " ind2=" "><subfield code="a">Gamma covers everything.</subfield></datafield><datafield tag="710" ind1="2" ind2=" "><subfield code="a">Gamma Publishing</subfield></datafield></record></collection>';
+      await vp.goto(B + '/control/records/import_export.php?tab=vendor');
+      await vp.setInputFiles('#ie-file-vendor', { name: 'dbs.xml', mimeType: 'application/xml', buffer: Buffer.from(marc) });
+      await Promise.all([vp.waitForLoadState('domcontentloaded'), vp.click('form:has(#ie-file-vendor) button[type=submit]')]);
+      await Promise.all([vp.waitForLoadState('domcontentloaded'), vp.click('button:has-text("Import")')]);
+      ok('vendor import: MARCXML records of databases', sql("SELECT CONCAT(t.title, '|', t.vendor) FROM title t WHERE t.title LIKE 'Vendor import test Gamma%'") === 'Vendor import test Gamma: a MARC database|Gamma Publishing');
+      await vp.close();
+
+      // ---- alerts: settings, failed sign-ins, the webhook; database link alerts
+      setS('alerts.audit_to', 'alerts@library.edu'); setS('alerts.settings', true); setS('alerts.failed_threshold', 3); setS('alerts.webhook', `http://127.0.0.1:${MOCK2}/hook`);
+      sql('DELETE FROM rate_limit'); mails.length = 0;
+      await ap.goto(B + '/control/admin/study_tools.php');
+      await Promise.all([ap.waitForLoadState('domcontentloaded'), ap.click('button[name=save]')]);
+      const setMail = await waitMail(/Settings, themes, plugins and upgrades/);
+      for (let i = 0; i < 3; i++) await failLogin(anon, 'nobody' + i + '@library.edu');
+      const failMail = await waitMail(/Many failed sign-ins/);
+      await sleep(500);
+      const hook = fs.existsSync(hookLog) ? fs.readFileSync(hookLog, 'utf8') : '';
+      ok('alerts: settings changes and failed sign-ins are emailed and posted to the webhook', /To:[^\n]*alerts@library\.edu/i.test(setMail) && /failed or blocked sign-ins/.test(failMail.replace(/=\r?\n/g, '')) && /"text":"\[[^\]]*\] \*Settings/.test(hook), hook.slice(0, 200));
+      sql('DELETE FROM login_attempt');
+      // a broken database link: reported once, then "working again"
+      const rid = sql("SELECT title_id FROM title WHERE title = 'Vendor import test Alpha'");
+      const h = crypto.createHash('sha1').update('https://alpha.example.com/db').digest('hex');
+      sql(`INSERT INTO link_check (url_hash, url, status, result, message, fail_count, first_failed_at, checked_at) VALUES ('${h}', 'https://alpha.example.com/db', 404, 'broken', 'Not Found', 2, NOW(), NOW()) ON DUPLICATE KEY UPDATE status = 404, result = 'broken', fail_count = 2, alerted_at = NULL`);
+      sql(`INSERT IGNORE INTO link_check_source (url_hash, source_type, source_id, detail) VALUES ('${h}', 'record', ${rid}, 'URL')`);
+      mails.length = 0; sql('DELETE FROM rate_limit');
+      // run asynchronously: the test's mail server must be able to answer meanwhile
+      const helperAsync = args => new Promise((res, rej) => require('child_process').execFile(PREFIX[0], [...PREFIX.slice(1), HELPER, ROOT, ...args], { encoding: 'utf8' }, (err, out) => err ? rej(err) : res(out.trim())));
+      const first = await helperAsync(['link-alerts']), again = await helperAsync(['link-alerts']);
+      const linkMail = await waitMail(/Database links: 1 broken/);
+      sql(`UPDATE link_check SET result = 'ok', status = 200, fail_count = 0 WHERE url_hash = '${h}'`);
+      const fixedRun = await helperAsync(['link-alerts']);
+      await ap.goto(B + '/control/admin/alerts.php');
+      ok('alerts: a broken database link is reported once, and again when it works', first === '1 0' && again === '0 0' && fixedRun === '0 1' && /Broken: Vendor import test Alpha/.test(linkMail.replace(/=\r?\n/g, '')), `${first}/${again}/${fixedRun}`);
+      sql(`DELETE FROM link_check_source WHERE url_hash = '${h}'`); sql(`DELETE FROM link_check WHERE url_hash = '${h}'`);
+      sql("DELETE l, lt FROM location l JOIN location_title lt USING (location_id) JOIN title t ON t.title_id = lt.title_id WHERE t.title LIKE 'Vendor import test %'"); sql("DELETE FROM title WHERE title LIKE 'Vendor import test %'");
+      sql("DELETE FROM sp_setting WHERE setting_key LIKE 'alerts.%'");
+
+      // ---- single sign-on groups → permissions
+      sql("DELETE FROM sp_sso_group"); sql("DELETE FROM staff WHERE email IN ('sso.new@library.edu', 'sso.none@library.edu')"); sql('DELETE FROM login_attempt');
+      await ap.goto(B + '/control/admin/sso_roles.php');
+      await ap.fill('#sso-g-new', 'Library-Staff'); await ap.check('#sso-new-talkback'); await ap.check('#sso-new-faq');
+      await Promise.all([ap.waitForLoadState('domcontentloaded'), ap.click('button:has-text("Add the mapping")')]);
+      await ap.fill('#sso-g-new', 'library-admins'); await ap.check('#sso-new-records');
+      await Promise.all([ap.waitForLoadState('domcontentloaded'), ap.click('button:has-text("Add the mapping")')]);
+      await ap.fill('#sso-try-g', 'LIBRARY-STAFF\nsomething-else');
+      await Promise.all([ap.waitForLoadState('domcontentloaded'), ap.click('button:has-text("Show the permissions")')]);
+      const tryIt = await ap.textContent('.sp-sso-result');
+      const noProv = helper(['sso-groups', 'sso.new@library.edu', 'library-staff']);
+      setS('sso.provision', true);
+      const prov = helper(['sso-groups', 'sso.new@library.edu', 'library-staff', 'Nia', 'New']);
+      const add = helper(['sso-groups', STAFF[0], 'library-admins']);
+      const staffBefore = sql(`SELECT ptags FROM staff WHERE email = '${STAFF[0]}'`);
+      setS('sso.sync', 'exact');
+      const exact = helper(['sso-groups', STAFF[0], 'library-staff']);
+      setS('sso.require_group', true);
+      const none = helper(['sso-groups', STAFF[0], 'students']);
+      const newName = sql("SELECT CONCAT(fname, ' ', lname, '|', active) FROM staff WHERE email = 'sso.new@library.edu'");
+      const ssoAudit = +sql("SELECT COUNT(*) FROM audit_log WHERE action IN ('sso.provision', 'sso.roles') AND created_at > NOW() - INTERVAL 5 MINUTE");
+      ok('single sign-on roles: groups map to permissions (add or exact), accounts created, others refused', /talkback, faq/.test(tryIt) && noProv === 'refused\t(no account)'
+        && prov === 'signed-in\ttalkback|faq' && newName === 'Nia New|1' && /records/.test(add) && exact === 'signed-in\tfaq|talkback' && /^refused/.test(none) && ssoAudit >= 2,
+        JSON.stringify([tryIt, noProv, prov, add, staffBefore, exact, none, newName, ssoAudit]));
+      sql(`UPDATE staff SET ptags = '${staffBefore.replace(/'/g, "''")}' WHERE email = '${STAFF[0]}'`);
+      sql("DELETE FROM sp_sso_group"); sql("DELETE FROM staff WHERE email = 'sso.new@library.edu'"); sql("DELETE FROM sp_setting WHERE setting_key LIKE 'sso.%'");
+      await ap.close();
+
+      // ---- sign-in page protection
+      sql('DELETE FROM login_attempt'); sql('DELETE FROM rate_limit');
+      const lctx = await browser.newContext(); watch(lctx);
+      const lp = await lctx.newPage();
+      await lp.goto(B + '/control/login.php');
+      await lp.fill('input[name=username]', ADMIN[0]); await lp.fill('input[name=password]', ADMIN[1]);
+      await lp.evaluate(() => { document.querySelector('input[name=sp_website]').value = 'http://spam.example'; });
+      await Promise.all([lp.waitForLoadState('domcontentloaded'), lp.click('form[action="login.php"] button[type=submit]')]);
+      const trapped = /login\.php/.test(lp.url()) && /could not be checked/.test(await lp.textContent('body'));
+      for (let i = 0; i < 3; i++) await failLogin(lctx, 'nobody@library.edu');
+      await lp.goto(B + '/control/login.php');
+      const powField = await lp.locator('form[action="login.php"] input[name=sp_fg_pow]').count();
+      const csrfTok = await lp.getAttribute('input[name=sp_login_csrf]', 'value');
+      const noPow = await (await lctx.request.post(B + '/control/login.php', { form: { username: ADMIN[0], password: ADMIN[1], thecount: '1', sp_login_csrf: csrfTok } })).text();
+      await lp.goto(B + '/control/login.php');
+      await lp.fill('input[name=username]', ADMIN[0]); await lp.fill('input[name=password]', ADMIN[1]);
+      await lp.click('form[action="login.php"] button[type=submit]');
+      await lp.waitForURL(u => !/login\.php/.test(u.toString()), { timeout: 15000 }).catch(() => {});
+      ok('sign-in protection: hidden field refused; after 3 failures a robot check, which a browser passes', trapped && powField === 1 && /needs JavaScript/.test(noPow) && !/login\.php/.test(lp.url()), `${trapped} ${powField} ${lp.url()}`);
+      await lctx.close();
+      sql('DELETE FROM login_attempt'); sql('DELETE FROM rate_limit');
+      setS('signin.per_hour', 5);
+      const codes = [];
+      for (let i = 0; i < 6; i++) codes.push(/Too many sign-in attempts from your network/.test(await failLogin(anon, 'x' + i + '@library.edu')));
+      ok('sign-in protection: attempts per address per hour', codes.slice(0, 5).every(c => !c) && codes[5] === true, JSON.stringify(codes));
+      sql("DELETE FROM sp_setting WHERE setting_key LIKE 'signin.%'"); sql('DELETE FROM login_attempt'); sql('DELETE FROM rate_limit');
+    } finally {
+      mock2.kill();
+    }
 
     // OAI-PMH: published guides only, no PHP errors
     const pub = sql("SELECT subject_id, subject FROM subject WHERE active = 1 ORDER BY subject_id LIMIT 1").split('\t');

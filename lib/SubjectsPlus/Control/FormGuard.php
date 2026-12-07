@@ -57,7 +57,11 @@ final class FormGuard {
 
 	/** The service's secret key, stored encrypted ("e1:…"). */
 	public static function secret(): string {
-		$v = (string) Settings::get( 'forms.captcha_secret', '' );
+		return self::decryptSecret( (string) Settings::get( 'forms.captcha_secret', '' ) );
+	}
+
+	/** Read a value written by encryptSecret() (also used for the reading-list connector keys, 4.8.8). */
+	public static function decryptSecret( string $v ): string {
 		if ( strpos( $v, 'e1:' ) !== 0 ) {
 			return $v;
 		}
@@ -102,8 +106,11 @@ final class FormGuard {
 	}
 
 	/** Hidden fields (and the challenge widget or script) to print inside a form. */
-	public static function fields( string $form ): string {
+	public static function fields( string $form, ?string $challenge = null ): string {
 		$c   = self::config( $form );
+		if ( $challenge !== null ) { // the sign-in page (4.8.8) has its own settings
+			$c['challenge'] = $challenge;
+		}
 		$tok = self::token( $form );
 		$e   = fn( $s ) => Html::e( (string) $s );
 		$out = '<input type="hidden" name="sp_fg" value="' . $e( $tok ) . '">'
@@ -133,6 +140,7 @@ final class FormGuard {
 		foreach ( array_keys( self::FORMS ) as $f ) {
 			$used = $used || in_array( self::config( $f )['challenge'], self::SERVICES, true );
 		}
+		$used = $used || in_array( LoginGuard::config()['challenge'], self::SERVICES, true ); // 4.8.8: the sign-in page
 		if ( ! $used ) {
 			return array();
 		}
@@ -223,6 +231,18 @@ final class FormGuard {
 		return $form === 'talkback' && Settings::get( 'forms.doubtful', 'hold' ) === 'hold' ? 'hold' : 'refuse';
 	}
 
+	/** Is this a valid, unexpired token of the form? Returns its nonce, or '' (4.8.8, used by LoginGuard). */
+	public static function tokenNonce( string $form, string $tok, ?int $now = null ): string {
+		$parts = explode( '.', $tok );
+		if ( count( $parts ) !== 4 || $parts[0] !== $form || ! ctype_digit( $parts[1] )
+			|| ! hash_equals( substr( hash_hmac( 'sha256', $parts[0] . '.' . $parts[1] . '.' . $parts[2], self::key( 'token' ) ), 0, 32 ), $parts[3] ) ) {
+			return '';
+		}
+		$age = ( $now ?? time() ) - (int) $parts[1];
+
+		return $age > self::MAX_AGE || $age < -60 ? '' : $parts[2];
+	}
+
 	public static function links( string $text ): int {
 		return (int) preg_match_all( '~(https?://|www\.|\[url|<a\s)~i', $text );
 	}
@@ -239,7 +259,7 @@ final class FormGuard {
 	}
 
 	/** Ask the service whether the answer is valid. Any error counts as "no". */
-	private static function serviceOk( string $service, array $post, string $ip, string $form ): bool {
+	public static function serviceOk( string $service, array $post, string $ip, string $form ): bool {
 		$field = array( 'turnstile' => 'cf-turnstile-response', 'hcaptcha' => 'h-captcha-response', 'recaptcha' => 'g-recaptcha-response' )[ $service ];
 		$resp  = is_string( $post[ $field ] ?? null ) ? $post[ $field ] : '';
 		if ( $resp === '' || strlen( $resp ) > 4096 ) {
@@ -263,7 +283,7 @@ final class FormGuard {
 
 	// ------------------------------------------------------------------ counts for Admin → Security → Forms
 
-	private static function log( string $form, string $verdict, string $reason ): void {
+	public static function log( string $form, string $verdict, string $reason ): void {
 		if ( $verdict === 'ok' || ! Schema::hasTable( 'sp_form_event' ) ) {
 			return;
 		}

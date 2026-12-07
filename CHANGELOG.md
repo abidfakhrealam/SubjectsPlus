@@ -1,5 +1,118 @@
 # Changelog
 
+## 4.8.8 — 2026-12-04
+
+Accessible guide tabs with "On this tab", scheduled backups, Site Health checks for backups, the certificate and
+the newest release, the themes brought up to date, **course reading lists** (Koha, Alma/Leganto or CSV, with live
+availability), an **"Ask a librarian" chat** (built in, or LibChat, with WhatsApp and Teams links), a **citation
+helper**, **guides readable offline**, the **Content Health** report, **usage by subject**, **bulk database import
+from vendor files**, **single sign-on group → permission mapping**, **alerts** (audit events and broken database
+links), **spam protection on the sign-in page** and a **performance budget in CI**.
+**Four database updates** (`tools/migrate.php`, or Admin → Database Updates): `2027_04_01_reading_lists` (tables
+`sp_reading_list`, `sp_reading_item`), `2027_04_02_chat` (tables `sp_chat_session`, `sp_chat_message`,
+`sp_chat_agent`), `2027_05_01_sso_groups` (table `sp_sso_group`) and `2027_05_02_link_alerts` (column
+`link_check.alerted_at`). None changes existing data. See UPGRADE.md (items 27–35 of section 4).
+
+### Guide pages
+- **Accessible tabs without jQuery UI**: WAI-ARIA tabs (one tab in the Tab order, arrow keys, Home/End, Up/Down for
+  side tabs), external-address tabs open their page, `#tab-N` links open a tab and stay in the address. Older guide
+  scripts keep working through a small compatibility layer.
+- **"On this tab"**: a list of the boxes of a long tab (four boxes or more), and a thin reading-progress bar on long
+  tabs. Themes whose guide layout already has "On this page" keep that. Printing shows every tab, without either.
+- Find in this guide, "Part of" and "Copy link" share one row. The find box has a label and its own id: it shared
+  the header search's id, so the header search received the guide's suggestions.
+
+### Backups and Site Health
+- **`tools/backup.sh`**: database and the site's own files with checksums, 7 daily and 4 weekly backups kept by
+  default, optional copy with rsync. One cron line runs it nightly.
+- **Admin → Site Health** shows the last backup (and how to set it up), the days left on the HTTPS certificate and
+  whether a newer release exists (checked with GitHub at most twice a day; `$sp_no_update_check = TRUE` turns it off).
+- **Admin → Upgrade** shows the newest release, its notes and the exact `tools/upgrade.sh` commands.
+
+### Themes
+- Mosaic, Atlas, Ledger and Commons style the guide tabs, "On this tab", the staff directory, the hours band,
+  "Continue where you left off" and the feedback buttons in their own manner. All themes: balanced headings,
+  anchors that stay clear of the top of the page, gentle hover on cards (none with reduced motion).
+
+### Course reading lists
+- **Guides → Reading Lists**: a list per course (code, term, teacher) with sections, essential titles and notes for
+  students. Titles come from **Alma / Leganto** (import a course by its code; its reading lists and sections come
+  along, and can be imported again), from **Koha** (record numbers or ISBNs), from a **CSV file** (comma, semicolon
+  or tab; downloadable again) or are typed in.
+- **Availability next to every title**: "2 of 3 available · call number", "None available · 1 on loan", "Library use
+  only", "Available online". Kept with the title and checked again after 30 minutes (adjustable): by the page itself,
+  a few titles at a time, and for all lists by `php tools/reading-lists.php refresh` from cron.
+- Shown with the new **Reading List** guide box and on `subjects/reading-list.php` (all courses, searchable).
+- **Admin → Reading List Setup** connects Koha (API client with OAuth2, user name and password, or the public API)
+  and Alma (API key and region, link to your discovery page), with a connection test. The Koha secret and the Alma
+  key are stored encrypted.
+
+### "Ask a librarian" chat
+- **Built-in chat**: a button on every public page. A visitor asks a question; staff with the TalkBack permission
+  answer under **Chat** (queue, conversation, new-chat tone and optional desktop notification). Offered while
+  someone is marked available and, by default, while the library is open (the 4.8.7 opening hours). The chat goes on
+  across the pages of the visitor's tab; the visitor can rate it at the end. History with ratings for staff.
+- **Springshare LibChat** in the same panel instead (its servers are added to the Content-Security-Policy), or only
+  **WhatsApp and Microsoft Teams** links, which also appear under the other modes.
+- Messages are plain text. The visitor's key to a chat is random and only its hash is stored; other sites,
+  requests without the widget's header and a hidden trap field are refused, with limits per address and per chat.
+  Conversations are deleted after 90 days (adjustable). **Admin → Chat Setup.**
+
+### Citation helper, offline guides, Content Health
+- **Citation helper** (`subjects/cite.php` and the **Citation Helper** guide box): paste a DOI or an ISBN, or type the
+  details, and get the reference in **APA 7, MLA 9, Chicago (author-date), Harvard and IEEE**, with copy buttons and
+  **RIS / BibTeX** downloads for Zotero, Mendeley and EndNote. DOIs come from Crossref; ISBNs from your Koha catalogue
+  (when reading lists are connected), then Open Library. Look-ups are made by the server and kept 30 days.
+- **Guides readable offline**: "Save for offline" on guide pages keeps the guide (all its tabs) on the visitor's
+  device; the last guides opened are kept too. Without a connection the saved copy opens, and other pages show
+  *Guides on this device*. A service worker for the public pages only (`subjects/sp-sw.js`), network first, so
+  nobody sees an old copy while online. Admin → Study Tools.
+- **Content Health** (Guides → Content Health, `tools/content-health.php`): one list of what needs attention —
+  guides without an owner, with broken links, overdue reviews, not changed for 12 months, accessibility problems,
+  empty boxes, no description or no views; A–Z databases with broken links, ended trials still shown, no subject or
+  description; FAQs without an answer; TalkBack questions waiting more than a week; empty reading lists — with a
+  score per area, filters, "Only my guides", CSV, and an email to each guide owner with their own list.
+
+### Analytics, imports, sign-in and alerts
+- **Usage by subject** (Admin → Usage Statistics): views, tab clicks, link clicks and database clicks per subject
+  area, the use of each subject's databases wherever they were clicked, and the guides of one subject; CSV for each.
+- **Bulk database import from vendor files** (Records → Import & Export → Vendor database lists): LibGuides / LibApps
+  A–Z exports, EBSCOadmin, ProQuest, Gale and other platform lists (CSV or Excel), Alma electronic collection
+  exports, and **MARC records** of databases (.mrc, MARCXML). Same check-then-import as the other imports; existing
+  databases are matched by link; access-proxy login links are stored as the plain address.
+- **Single sign-on roles** (Admin → Single Sign-On Roles): groups sent by Microsoft Entra ID, Google or Shibboleth
+  (`groups_claim` / `groups_attribute` in `$sp_auth_providers`) map to permissions, added or set exactly at each
+  sign-on; optionally accounts are created for people in a mapped group, and only mapped groups may sign in. The
+  last administrator never loses admin rights this way. "Try it" shows the permissions for a list of groups.
+- **Alerts** (Admin → Alerts): email and/or a Slack, Teams or Google Chat webhook when permissions or accounts change,
+  failed sign-ins pile up, settings, themes or plugins change, or things are deleted for good — and after each link
+  check, one message listing the **A–Z databases whose link broke or works again** (each reported once). Account
+  creation and deletion are now in the audit log.
+- **Sign-in page protection** (Admin → Form Security → Sign-in page): a hidden field robots fill in, a limit of
+  attempts per network address per hour, and after repeated failures from one address a robot check (the built-in
+  check, or Turnstile / hCaptcha / reCAPTCHA) on the password and library-card forms.
+- **Performance budget in CI** (`tests/perf/sp-perf.cjs`, `tests/perf/budget.json`): server time, page weight,
+  JavaScript, CSS and requests of the main public and staff pages, checked on every push.
+
+### Security
+- **PHPMailer 7.5.0** (was 6.12.0): fixes the advisories published on 2026-12-04 (header injection through the
+  Priority, MIME type and DKIM properties, address injection with SMTPUTF8, a ReDoS in html2text(), unescaped
+  backslashes in attachment names, and more), all fixed only in the 7.x series. SubjectsPlus uses no feature that
+  changed between 6 and 7; mail was tested again (password reset, alerts, Content Health, link alerts).
+
+### Testing
+- The security suite (138 checks) adds the guide tabs (ARIA roles, one tab in the Tab order, arrow keys, `#tab-N`,
+  "On this tab"), Site Health backups, Admin → Upgrade, reading lists against a pretend Koha and Alma
+  (`tests/fixtures/mock-catalogue.php`: connection test, encrypted keys, Koha and CSV import, Alma course import,
+  availability, the guide box, hidden lists) and the chat (offline links, console, a whole conversation across
+  pages, text-only messages, rating, origin and key checks, limits, opening hours, LibChat and its policy).
+  Wave 3 and 4 checks use a pretend Crossref, Open Library and webhook: references in five styles, RIS/BibTeX,
+  ISBNs from Koha and Open Library, the guide box, offline reading of a saved guide, Content Health and its owner
+  emails, usage by subject with CSV, vendor and MARC imports, alerts by email and webhook, database link alerts,
+  single sign-on group mapping (add, exact, new accounts, refusal) and the sign-in protection.
+  The accessibility suite adds the reading-list, citation and offline pages, the chat panel and the new staff pages.
+  `tools/backup.sh` was tested with retention.
+
 ## 4.8.7 — 2026-12-04
 
 Visitor feedback on FAQs, "Did you mean …?" and a report of searches that find nothing, real opening hours with

@@ -2,7 +2,7 @@
 # the front-end bundles, package SubjectsPlus-<version>.zip / .tar.gz with SHA256SUMS.txt, sign them
 # (GitHub build-provenance attestation, Sigstore) and publish them as a GitHub release.
 #
-# Verify a download:  gh attestation verify SubjectsPlus-4.8.7.zip --repo <owner>/SubjectsPlus
+# Verify a download:  gh attestation verify SubjectsPlus-4.8.8.zip --repo <owner>/SubjectsPlus
 #                     sha256sum -c SHA256SUMS.txt
 name: release
 

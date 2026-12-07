@@ -12,7 +12,7 @@ const ADMIN = [process.env.SP_ADMIN_EMAIL || 'admin@library.edu', process.env.SP
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext(); const p = await c.newPage();
   await p.goto(B + '/control/login.php'); await p.fill('input[name=username]', ADMIN[0]); await p.fill('input[name=password]', ADMIN[1]);
-  await Promise.all([p.waitForLoadState('domcontentloaded'), p.click('form[action="login.php"] button[type=submit]')]);
+  await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {}), p.click('form[action="login.php"] button[type=submit]')]); // the sign-in robot check (4.8.8) may run first
   const seen = new Set(), queue = [B + '/control/'], bad = {}; let n = 0;
   while (queue.length && n < 120) {
     const u = queue.shift(); if (seen.has(u)) continue; seen.add(u); n++;

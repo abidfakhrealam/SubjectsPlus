@@ -19,6 +19,10 @@ if ( ! function_exists( 'sp_boot' ) ) {
 		}
 		$done = true;
 		sp_apply_timezone();
+		// the "Ask a librarian" chat button of public pages (4.8.8)
+		Hooks::addAction( 'public.footer_scripts', function () { echo sp_chat_widget(); }, 20 );
+		// guides readable offline (4.8.8)
+		Hooks::addAction( 'public.footer_scripts', function () { echo sp_offline_script(); }, 21 );
 		try {
 			PluginManager::boot();
 		} catch ( \Throwable $e ) {
@@ -318,5 +322,84 @@ if ( ! function_exists( 'sp_section_head' ) ) {
 		}
 
 		return $out . '</header>';
+	}
+}
+
+if ( ! function_exists( 'sp_chat_widget' ) ) {
+	/**
+	 * "Ask a librarian" button and panel on public pages (4.8.8), printed by the public.footer_scripts action of
+	 * every theme footer. Empty when chat is off (Admin → Chat setup). The panel is filled by
+	 * assets/js/public/sp-chat.js; texts and settings are in a JSON block (no inline script).
+	 */
+	function sp_chat_widget(): string {
+		if ( empty( $GLOBALS['hname'] ) || ! class_exists( \SubjectsPlus\Control\LiveChat::class ) ) {
+			return '';
+		}
+		try {
+			$mode = \SubjectsPlus\Control\LiveChat::mode();
+		} catch ( \Throwable $e ) {
+			return '';
+		}
+		if ( $mode === 'off' ) {
+			return '';
+		}
+		$t   = function ( string $s ): string { return function_exists( 'sp__' ) ? sp__( $s ) : $s; };
+		$cfg = array(
+			'mode'      => $mode,
+			'endpoint'  => rtrim( (string) ( parse_url( sp_base_url(), PHP_URL_PATH ) ?: '/' ), '/' ) . '/subjects/chat.php', // a path: works behind proxies and other host names
+			'title'     => (string) Settings::get( 'chat.title', 'Ask a librarian' ),
+			'welcome'   => (string) Settings::get( 'chat.welcome', '' ),
+			'offline'   => (string) Settings::get( 'chat.offline', '' ),
+			'askEmail'  => (bool) Settings::get( 'chat.ask_email', true ),
+			'links'     => \SubjectsPlus\Control\LiveChat::links(),
+			'libchat'   => $mode === 'libchat' ? \SubjectsPlus\Control\LiveChat::libchatScript() : '',
+			'libchatId' => $mode === 'libchat' ? 'libchat_' . \SubjectsPlus\Control\LiveChat::libchatHash() : '',
+			'text'      => array(
+				'close' => $t( 'Close' ), 'name' => $t( 'Your name (optional)' ), 'email' => $t( 'Email (optional, if we need to reply later)' ),
+				'question' => $t( 'Your question' ), 'start' => $t( 'Start chat' ), 'send' => $t( 'Send' ), 'message' => $t( 'Your message' ),
+				'end' => $t( 'End chat' ), 'endConfirm' => $t( 'End this chat?' ), 'waiting' => $t( 'Waiting for a librarian…' ),
+				'connected' => $t( 'A librarian has joined.' ), 'ended' => $t( 'The chat has ended.' ), 'rate' => $t( 'How helpful was this chat?' ),
+				'thanks' => $t( 'Thank you!' ), 'online' => $t( 'Librarians are online' ), 'offlineTitle' => $t( 'Offline' ),
+				'other' => $t( 'Other ways to reach us' ), 'whatsapp' => $t( 'WhatsApp' ), 'teams' => $t( 'Microsoft Teams' ),
+				'you' => $t( 'You' ), 'librarian' => $t( 'Librarian' ), 'busy' => $t( 'Too many chats from your connection. Please try again later.' ),
+				'error' => $t( 'Something went wrong. Please try again.' ), 'newChat' => $t( 'Start a new chat' ), 'inProgress' => $t( 'Chat in progress' ),
+				'stars' => $t( '%d of 5' ), 'loading' => $t( 'Loading…' ),
+			),
+		);
+
+		return '<div id="sp-chat" class="sp-chat" hidden></div>'
+			. '<script type="application/json" id="sp-chat-config">' . json_encode( $cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE ) . '</script>'
+			. '<script src="' . Html::e( (string) ( $GLOBALS['AssetPath'] ?? sp_base_url() . 'assets/' ) ) . 'js/public/sp-chat.js?v=' . Html::e( \SubjectsPlus\Core\Version::current() ) . '" defer></script>';
+	}
+}
+
+if ( ! function_exists( 'sp_offline_script' ) ) {
+	/**
+	 * Guides readable offline (4.8.8): the script that registers the service worker (subjects/sp-sw.js) and adds
+	 * "Save for offline" to guide pages. When the feature is switched off it is still printed, with data-off, so
+	 * browsers that registered the worker earlier remove it and what it stored.
+	 */
+	function sp_offline_script(): string {
+		if ( empty( $GLOBALS['hname'] ) ) {
+			return '';
+		}
+		try {
+			$on     = (bool) Settings::get( 'offline.enabled', true );
+			$recent = (int) Settings::get( 'offline.recent', 10 );
+		} catch ( \Throwable $e ) {
+			return '';
+		}
+		$t     = function ( string $s ): string { return function_exists( 'sp__' ) ? sp__( $s ) : $s; };
+		$scope = rtrim( (string) ( parse_url( sp_base_url(), PHP_URL_PATH ) ?: '/' ), '/' ) . '/subjects/';
+		$text  = array(
+			'save' => $t( 'Save for offline' ), 'remove' => $t( 'Remove offline copy' ), 'saving' => $t( 'Saving…' ),
+			'saved' => $t( 'Saved: this guide can be read without a connection on this device.' ), 'removed' => $t( 'Removed from this device.' ),
+			'failed' => $t( 'Could not save. Please try again.' ), 'offline' => $t( 'You are offline. Saved guides can still be read.' ), 'onDevice' => $t( 'Guides on this device' ),
+			'removeShort' => $t( 'Remove' ), 'recent' => $t( 'recently opened' ),
+		);
+
+		return '<script src="' . Html::e( (string) ( $GLOBALS['AssetPath'] ?? sp_base_url() . 'assets/' ) ) . 'js/public/sp-offline.js?v=' . Html::e( \SubjectsPlus\Core\Version::current() ) . '" defer data-sp-offline'
+			. ' data-sw="' . Html::e( $scope . 'sp-sw.js?recent=' . max( 0, min( 50, $recent ) ) ) . '" data-scope="' . Html::e( $scope ) . '"'
+			. ( $on ? '' : ' data-off="1"' ) . ' data-text="' . Html::e( (string) json_encode( $text, JSON_UNESCAPED_UNICODE ) ) . '"></script>';
 	}
 }

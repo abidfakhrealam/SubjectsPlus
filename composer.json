@@ -1,7 +1,7 @@
 {
     "name": "subjectsplus/subjectsplus",
     "description": "SubjectsPlus: research guides, A-Z database list, staff directory, FAQs, events and TalkBack for libraries of any kind",
-    "version": "4.8.7",
+    "version": "4.8.8",
     "homepage": "https://github.com/subjectsplus/SubjectsPlus",
     "keywords": [
         "library",
@@ -31,7 +31,7 @@
         "ext-pdo_mysql": "*",
         "ezyang/htmlpurifier": "^4.18",
         "jumbojett/openid-connect-php": "^1.0",
-        "phpmailer/phpmailer": "^6.9",
+        "phpmailer/phpmailer": "^7.5",
         "phpseclib/phpseclib": "^3.0"
     },
     "autoload": {

@@ -14,3 +14,13 @@
 .sp-finder__best { border-color: #fed7aa; background: #fff7ed; }
 .sp-finder__best h2 { color: #7c2d12; }
 .sp-public .pluslet { border-radius: var(--sp-radius-lg); }
+
+/* 4.8.8: the newer parts in Atlas's rounded, search-first style */
+.sp-public #tabs .ui-tabs-nav { border-bottom: 0; gap: var(--sp-space-2); }
+.sp-public #tabs .ui-tabs-nav li a { border-radius: 999px; border: 1px solid var(--sp-color-border); background: var(--sp-color-surface); }
+.sp-public #tabs .ui-tabs-nav li.ui-tabs-active a { background: var(--sp-color-primary); border-color: var(--sp-color-primary); color: #ffffff; box-shadow: none; }
+.sp-staffdir__card, .sp-guide-toc, .sp-home-band, .sp-recent { border-radius: var(--sp-radius-lg); }
+.sp-staffdir__avatar { border-radius: 14px; }
+.sp-home-band { background: var(--sp-color-primary); color: #ffffff; }
+.sp-home-band a, .sp-home-band .sp-meta, .sp-home-band summary { color: #ffffff; }
+.sp-home-band__dot { box-shadow: 0 0 0 3px rgba(255,255,255,.35); }

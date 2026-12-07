@@ -1038,6 +1038,7 @@ class Staff {
 			////////////////////
 
 			$updateChangeTable = changeMe( "staff", "delete", $this->_staff_id, $this->_title, $_SESSION['staff_id'] );
+			AuditLog::add( 'user.delete', 'staff', (string) $this->_staff_id, 'Staff account deleted' ); // 4.8.8: Admin → Alerts
 
 			$this->_message = _( "Thy will be done.  Note that any subject guides associated with this user are now orphans.  Pity the orphans." );
 
@@ -1129,6 +1130,9 @@ class Staff {
 
 
 		$this->_staff_id = $db->last_id();
+		if ( $this->_staff_id ) {
+			AuditLog::add( 'user.create', 'staff', (string) $this->_staff_id, 'Staff account created: ' . mb_substr( (string) $this->_email, 0, 200 ), array( 'ptags' => (string) $this->_ptags ) ); // 4.8.8
+		}
 
 		/////////////////////
 		// insert into staff_department

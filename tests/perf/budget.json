@@ -1,0 +1,17 @@
+{
+  "_about": "Performance budget checked by tests/perf/sp-perf.cjs in CI (4.8.8). Times are the median of 5 loads on the CI runner, in milliseconds; sizes in kilobytes as sent (compressed when the server compresses). Raise a limit only with a reason in the commit message.",
+  "defaults": { "server_ms": 600, "html_kb": 150, "js_kb": 400, "css_kb": 250, "requests": 40, "dom_ready_ms": 2500 },
+  "pages": {
+    "/subjects/": {},
+    "/subjects/guide.php?subject=general": { "server_ms": 700 },
+    "/subjects/databases.php": { "server_ms": 800, "html_kb": 400 },
+    "/subjects/search.php?searchterm=library": { "server_ms": 900 },
+    "/subjects/faq.php": {},
+    "/subjects/staff.php": {},
+    "/subjects/cite.php": {},
+    "/subjects/reading-list.php": {},
+    "/control/": { "staff": true, "server_ms": 900, "js_kb": 1400, "css_kb": 400, "requests": 60 },
+    "/control/guides/": { "staff": true, "server_ms": 900, "js_kb": 1400, "css_kb": 400, "requests": 60 },
+    "/control/records/": { "staff": true, "server_ms": 1000, "js_kb": 1400, "css_kb": 400, "requests": 60 }
+  }
+}

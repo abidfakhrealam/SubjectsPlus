@@ -100,6 +100,10 @@ jobs:
           SP_BASE: http://localhost
           SP_ROOT: /var/www/html
         run: node tests/a11y/sp-a11y.cjs
+      - name: Performance budget (server time, page weight, requests; tests/perf/budget.json)
+        env:
+          SP_BASE: http://localhost
+        run: node tests/perf/sp-perf.cjs --json=tests/e2e/results/perf.json
       - name: Every theme looked at (screenshots of every theme's pages on desktop and phone, saved with the results)
         env:
           SP_BASE: http://localhost

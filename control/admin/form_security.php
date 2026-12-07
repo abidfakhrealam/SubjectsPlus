@@ -23,7 +23,7 @@ if ( ! \SubjectsPlus\Core\Db::hasTable( 'sp_setting' ) ) {
 	if ( ! sp_csrf_valid( $_POST['sp_csrf'] ?? '' ) ) {
 		$notice = sp_admin_notice( 'Your session has expired. Reload the page and try again.', 'error' );
 	} else {
-		$keys  = array_values( array_diff( sp_admin_keys( array( 'forms' ) ), array( 'forms.captcha_secret' ) ) );
+		$keys  = array_values( array_diff( sp_admin_keys( array( 'forms', 'signin' ) ), array( 'forms.captcha_secret' ) ) );
 		$input = sp_admin_posted_settings( $keys );
 		// the secret: an empty box keeps the saved one; it is stored encrypted
 		$secret = trim( (string) ( $_POST['captcha_secret'] ?? '' ) );
@@ -96,6 +96,15 @@ foreach ( FormGuard::FORMS as $f => $label ) {
 	}
 	$out .= '</div></section>';
 }
+// 4.8.8: the staff sign-in page
+$sp_lg = \SubjectsPlus\Control\LoginGuard::counts();
+$out  .= '<section class="sp-admin-section" aria-labelledby="h-fs-signin"><h2 id="h-fs-signin">Sign-in page</h2><p class="sp-help">Protects control/login.php (and library-card sign-in) from robots, on top of the limit of failed attempts per account. '
+	. 'People only see the check after repeated failures from their address. Refused in the last 7 days: ' . (int) array_sum( $sp_lg ) . ( $sp_lg ? ' (' . sp_h( implode( ', ', array_map( fn( $k, $v ) => "$k: $v", array_keys( $sp_lg ), $sp_lg ) ) ) . ')' : '' ) . '.</p><div class="sp-form-grid">'
+	. sp_admin_field( 'signin.trap', $values['signin.trap'], $errors )
+	. sp_admin_field( 'signin.challenge', $values['signin.challenge'], $errors, 'An outside service works only when it is set up below.' )
+	. sp_admin_field( 'signin.challenge_after', $values['signin.challenge_after'], $errors )
+	. sp_admin_field( 'signin.per_hour', $values['signin.per_hour'], $errors, 'Counts every attempt, right or wrong, from one network address.' )
+	. '</div></section>';
 $out .= '<section class="sp-admin-section" aria-labelledby="h-fs-doubt"><h2 id="h-fs-doubt">Doubtful questions</h2><div class="sp-form-grid">'
 	. sp_admin_field( 'forms.doubtful', $values['forms.doubtful'], $errors, 'Only TalkBack can hold a message; the other forms always refuse.' ) . '</div></section>';
 

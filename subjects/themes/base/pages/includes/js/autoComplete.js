@@ -22,7 +22,8 @@ var autoComplete = {
 			 autoCompletePath : "/includes/autocomplete_data.php?collection=guide&subject_id="
 		},
 		activateAutoComplete : function() {
-			  $('#sp_search').autocomplete({
+			  // 4.8.8: the guide's own box (#sp_guide_find); #sp_search is the site search in the header
+			  $('#sp_guide_find').autocomplete({
 
 				     minLength	: 3,
 				     source		: autoComplete.settings.subjectsUrl + autoComplete.settings.autoCompletePath + autoComplete.settings.subjectId,
