@@ -1,5 +1,34 @@
 # Changelog
 
+## 4.8.9 — 2026-12-08
+
+A new built-in theme, **Verdigris**, with two page structures any theme can choose: the **toolbar** header and the
+**discovery** homepage. No database updates. See UPGRADE.md (item 36 of section 4).
+
+### Verdigris theme
+- Plum, verdigris and saffron on a cool linen page; Source Serif 4 headings, IBM Plex Sans text and IBM Plex Mono
+  figures (all served from `assets/fonts/`, IBM Plex Mono added in this release). A shelf of book spines under the
+  header and over the footer, folded corners on guide cards, a saffron line under the current tab.
+- Sparse like the other built-in themes: `theme.json`, `css/theme.css` and a preview; every page comes from `base`.
+  Checked with axe-core on the public pages in the standard, dark and high-contrast displays, on desktop and phone.
+
+### Page structures (theme.json "layout")
+- **`header: toolbar`**: a thin bar with today's opening hours ("Open now · until 22:00", from Institution Settings →
+  Opening hours), *Ask a librarian* (opens the chat panel when chat is on, otherwise TalkBack), the language and
+  display menus and *Staff sign-in*; then the name with the site search, then the menu.
+- **`home: discovery`**: a band with the search and a *Search in* menu (everything, guides, databases, FAQs),
+  shortcuts (most viewed guides, else Quick links, else the newest guides) and tiles with the number of guides,
+  databases, librarians, collections and FAQs; an opening-hours tile with the week and the announcement; guides by
+  type as cards; four large links (Databases, Librarians, Collections, Workshops and events); new resources,
+  recently updated guides and librarians; a help band with recent FAQs and answered TalkBack questions.
+- `/` moves to the page's search box on pages that mark it (`data-sp-slash`), unless the visitor is typing.
+
+### Other changes
+- The header search form is labelled *Search the site*, so pages with their own search form no longer have two
+  unnamed search landmarks (also in the Splux header).
+- `HomeData::counts()`, `HomeData::faqs()` and `HomeData::answeredTalkback()` for homepage layouts (TalkBack: only
+  questions shown publicly, as plain text).
+
 ## 4.8.8 — 2026-12-04
 
 Accessible guide tabs with "On this tab", scheduled backups, Site Health checks for backups, the certificate and

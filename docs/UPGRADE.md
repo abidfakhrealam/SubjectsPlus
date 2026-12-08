@@ -192,6 +192,11 @@ running anything and tells you which table/column it is. If you see it from your
    under Admin → Single Sign-On Roles. Nothing changes for anyone until a group is mapped.
 35. **4.8.8: sign-in page.** After 3 failed attempts from one address the sign-in form asks for the built-in robot
    check (JavaScript needed) — Admin → Form Security → Sign-in page; scripts that sign in should use an API client.
+36. **4.8.9: Verdigris.** A sixth built-in theme in *Admin → Themes* (preview it first). Its toolbar shows "Open now"
+   only when *Institution Settings → Opening hours* are filled in, and *Ask a librarian* opens the chat when a chat
+   mode is chosen (otherwise it links to TalkBack). Your own themes can use the same structures with
+   `"layout": { "header": "toolbar", "home": "discovery" }`. A theme of your own in a folder called
+   `subjects/themes/verdigris/` would be overwritten by the upgrade: rename it first.
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides

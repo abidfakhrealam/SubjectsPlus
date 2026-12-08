@@ -47,7 +47,7 @@ checks to do on your servers: [docs/VERIFICATION-CHECKLISTS.md](docs/VERIFICATIO
 - Optional strict Content-Security-Policy; signed release archives (build-provenance attestation + SBOM)
 
 **Public site and appearance**
-- Five themes (Mosaic, Atlas, Ledger, Commons, Splux) on one token-based theme system, Theme Manager with
+- Six themes (Mosaic, Atlas, Ledger, Commons, Verdigris, Splux) on one token-based theme system, Theme Manager with
   preview, customisation, import/export; visitors can switch to dark or high-contrast display with any theme
 - Guide collections (themed pages, homepage section, search), Databases page with filters and best bets,
   search results grouped by type, two-factor sign-in for staff
