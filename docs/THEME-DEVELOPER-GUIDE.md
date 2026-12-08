@@ -66,8 +66,8 @@ part (say `includes/footer.php`) without copying the pages that use it. `php too
 my-library` turns a full theme into a sparse one: it deletes the copies you never changed and keeps the rest.
 
 **Fonts.** Don't load fonts from other servers. Put `.woff2` files in your theme (or use the ones in
-`assets/fonts/`, which the Atlas, Ledger, Commons, Mosaic and Verdigris themes use: Inter, IBM Plex Sans, IBM Plex
-Mono, Source Serif 4, Figtree, all under the SIL Open Font License) and declare them with `@font-face` in `css/theme.css`.
+`assets/fonts/`, which the Atlas, Ledger, Commons, Mosaic, Verdigris and JGU themes use: Inter, IBM Plex Sans, IBM
+Plex Mono, Source Serif 4, Figtree, Open Sans, all under the SIL Open Font License) and declare them with `@font-face` in `css/theme.css`.
 
 **After an upgrade.** Fixes reach `subjects/themes/base/` and the built-in themes. Your theme keeps the
 copies it has (all of them for a full theme, only the ones you added for a sparse one), so run:

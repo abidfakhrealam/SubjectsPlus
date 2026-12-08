@@ -197,6 +197,13 @@ running anything and tells you which table/column it is. If you see it from your
    mode is chosen (otherwise it links to TalkBack). Your own themes can use the same structures with
    `"layout": { "header": "toolbar", "home": "discovery" }`. A theme of your own in a folder called
    `subjects/themes/verdigris/` would be overwritten by the upgrade: rename it first.
+37. **4.8.9: JGU.** A built-in theme with the Global Library look of O.P. Jindal Global University. Coming from the
+   old SubjectsPlus 4.6 `jgu` theme (`$subjects_theme = "jgu"` in config.php, with `header_jgu.php`,
+   `footer_jgu.php` and an edited `sp-lux-default.css`): those files are not used any more. Choose JGU in
+   *Admin → Themes*, then *Import* `subjects/themes/jgu/settings/jgu-settings.json` (logo, menu, footer links), and
+   fill in *Institution Settings* (institution and library name, address). Before upgrading, move an old
+   `subjects/themes/jgu/` folder out of the way (and remove backup copies such as `*.php_ORG` or
+   `config.php_ORIGINAL` from the web folders: a web server sends them as plain text).
 
 ## 5. Notes for specific sites
 - **University of Miami sites** (header types `um`, `um-new`, `chc`, `med`, UM search box, UM LibGuides

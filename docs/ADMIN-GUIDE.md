@@ -34,7 +34,9 @@ nobody. `php tools/editor-content-report.php` lists the content that opens in HT
 
 Themes (4.8.5): Mosaic (the default: search, tasks and the subject index together), Atlas (search first), Ledger
 (editorial index), Commons (task hub), Verdigris (4.8.9: discovery band with section tiles, toolbar with hours and
-Ask a librarian) and Splux. The older built-in themes were removed in 4.8.5.
+Ask a librarian), JGU (4.8.9: the Global Library look of O.P. Jindal Global University; import
+`subjects/themes/jgu/settings/jgu-settings.json` in *Admin → Themes* for its logo, menu and footer links) and Splux.
+The older built-in themes were removed in 4.8.5.
 
 ## Guide collections (4.8.5)
 *Admin → Guide Collections*: sets of guides for a course, a program or a group of readers. Each has a name, a short
