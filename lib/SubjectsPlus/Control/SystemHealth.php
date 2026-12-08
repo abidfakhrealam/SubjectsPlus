@@ -108,7 +108,7 @@ class SystemHealth {
 		}
 		if ( $orphans ) {
 			$c[] = array( 'Themes', 'Themes that extend a removed theme', 'warn', implode( ', ', $orphans ),
-				'They now build on base only. Set "extends" in their theme.json to mosaic, atlas, ledger, commons or base.' );
+				'They now build on base only. Set "extends" in their theme.json to mosaic, atlas, ledger, commons, verdigris or base.' );
 		}
 		$saved = (string) \SubjectsPlus\Core\Settings::get( 'theme.active', '' );
 		if ( in_array( $saved, \SubjectsPlus\Core\ThemeManager::RETIRED, true ) ) {
