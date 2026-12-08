@@ -24,7 +24,7 @@ namespace SubjectsPlus\Core;
 final class ThemeManager {
 	public const DEFAULT_THEME = 'mosaic';
 	public const FALLBACK      = 'base';
-	public const BUILTIN       = array( 'mosaic', 'atlas', 'ledger', 'commons', 'splux' );
+	public const BUILTIN       = array( 'mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'splux' );
 	/** Built-in themes removed in 4.8.5. A site whose active theme was one of them gets the default theme. */
 	public const RETIRED       = array( 'modern-academic', 'minimal-professional', 'contemporary-library', 'dark', 'high-contrast',
 		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento' );
@@ -35,8 +35,8 @@ final class ThemeManager {
 	 * base) and in control/includes/layout.php. The first value is the default.
 	 */
 	public const LAYOUTS = array(
-		'header'  => array( 'standard', 'logo-bar', 'utility', 'split', 'slim', 'rail', 'masthead', 'compact' ),
-		'home'    => array( 'standard', 'tabs-sidebar', 'tabs-tips', 'browse-experts', 'feature', 'dashboard', 'cards', 'az-index', 'bento', 'search-first', 'index', 'tasks', 'mosaic' ),
+		'header'  => array( 'standard', 'logo-bar', 'utility', 'split', 'slim', 'rail', 'masthead', 'compact', 'toolbar' ),
+		'home'    => array( 'standard', 'tabs-sidebar', 'tabs-tips', 'browse-experts', 'feature', 'dashboard', 'cards', 'az-index', 'bento', 'search-first', 'index', 'tasks', 'mosaic', 'discovery' ),
 		'listing' => array( 'standard', 'sidebar', 'tips', 'feature', 'rail', 'facets', 'index', 'tiles' ),
 		'guide'   => array( 'standard', 'tabs', 'letterhead', 'minimal', 'toc', 'cards', 'accordion', 'masonry' ),
 		'footer'  => array( 'standard', 'columns', 'wide', 'split', 'band', 'slim', 'line', 'tiles' ),

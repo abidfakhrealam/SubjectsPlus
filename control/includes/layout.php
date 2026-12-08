@@ -149,6 +149,39 @@ if ( ! function_exists( 'sp_layout' ) ) {
 	}
 
 	/**
+	 * The thin bar of the "toolbar" header (4.8.9): opening hours today (Admin → Institution Settings → Hours), a link to
+	 * ask a librarian (opens the chat panel when chat is on, otherwise TalkBack), the language and display menus, and the
+	 * staff sign-in. Hours are left out when none are set.
+	 */
+	function sp_toolbar( string $publicPath, string $tools ): string {
+		$base  = rtrim( $publicPath, '/' ) . '/';
+		$hours = '';
+		try {
+			$now = \SubjectsPlus\Core\Hours::status();
+		} catch ( \Throwable $e ) {
+			$now = null;
+		}
+		if ( $now !== null ) {
+			$news  = (string) Settings::get( 'home.news_url', '' );
+			$line  = '<span class="sp-toolbar__dot' . ( $now[0] ? '' : ' sp-toolbar__dot--closed' ) . '" aria-hidden="true"></span>' . Html::e( $now[1] );
+			$hours = '<p class="sp-toolbar__hours">' . ( $news !== '' && Settings::validUrl( $news, true ) ? '<a href="' . Html::e( $news ) . '">' . $line . '</a>' : $line ) . '</p>';
+		}
+		$chat = false;
+		if ( ! empty( $GLOBALS['hname'] ) && class_exists( \SubjectsPlus\Control\LiveChat::class ) ) {
+			try {
+				$chat = \SubjectsPlus\Control\LiveChat::mode() !== 'off';
+			} catch ( \Throwable $e ) {
+				$chat = false;
+			}
+		}
+		$ask   = '<a class="sp-toolbar__link sp-toolbar__ask" href="' . Html::e( $base . 'talkback.php' ) . '"' . ( $chat ? ' data-sp-chat-open' : '' ) . '>' . Html::e( sp_lt( 'Ask a librarian' ) ) . '</a>';
+		$staff = '<a class="sp-toolbar__link sp-toolbar__staff" href="' . Html::e( sp_base_url() . 'control/' ) . '">' . Html::e( sp_lt( 'Staff sign-in' ) ) . '</a>';
+
+		return '<div class="sp-toolbar"><div class="sp-container sp-toolbar__inner">' . $hours
+			. '<div class="sp-toolbar__tools">' . $ask . $tools . $staff . '</div></div></div>';
+	}
+
+	/**
 	 * The <header> for the active layout. $searchForm is the site search form (may be '');
 	 * $legacy is the older theme.header_layout setting (standard / centered / compact), still
 	 * honoured by the standard header.
@@ -198,6 +231,11 @@ if ( ! function_exists( 'sp_layout' ) ) {
 			case 'masthead': // centred name with a text menu underneath
 				return '<header class="' . Html::e( $cls ) . '" id="header">' . $c . $brand . '</div>' . $nav
 					. '<div class="sp-container sp-masthead__tools"><div class="sp-header-tools">' . $searchForm . $tools . '</div></div></header>';
+
+			case 'toolbar': // 4.8.9 (Verdigris): a thin bar (hours today, ask a librarian, display, staff sign-in), brand + search, menu
+				$search = str_replace( 'id="sp_search"', 'id="sp_search" data-sp-slash', $searchForm );
+				return '<header class="' . Html::e( $cls ) . '" id="header">' . sp_toolbar( $publicPath, $tools )
+					. $c . $brand . ( $search !== '' ? '<div class="sp-header-tools">' . $search . '</div>' : '' ) . '</div>' . $nav . '</header>';
 
 			case 'compact': // one row: brand, menu, tools
 				return '<header class="' . Html::e( $cls ) . '" id="header">' . $c . $brand . $nav . '<div class="sp-header-tools">' . $tools . '</div></div>'
