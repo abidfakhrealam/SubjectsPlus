@@ -12,3 +12,4 @@ npm, and the font's licence (`OFL.txt`, SIL Open Font License 1.1).
 | `ibm-plex-sans/` | IBM Plex Sans 400, 500, 600 | Ledger, Verdigris |
 | `ibm-plex-mono/` | IBM Plex Mono 400, 600 | Verdigris |
 | `figtree/` | Figtree 400, 600, 800 | Commons |
+| `open-sans/` | Open Sans 400, 600, 700 | JGU |

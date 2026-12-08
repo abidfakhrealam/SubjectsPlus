@@ -24,7 +24,7 @@ namespace SubjectsPlus\Core;
 final class ThemeManager {
 	public const DEFAULT_THEME = 'mosaic';
 	public const FALLBACK      = 'base';
-	public const BUILTIN       = array( 'mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'splux' );
+	public const BUILTIN       = array( 'mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'jgu', 'splux' );
 	/** Built-in themes removed in 4.8.5. A site whose active theme was one of them gets the default theme. */
 	public const RETIRED       = array( 'modern-academic', 'minimal-professional', 'contemporary-library', 'dark', 'high-contrast',
 		'campus-mega', 'health-sciences', 'feature-hero', 'navigator', 'discovery', 'directory', 'bento' );
