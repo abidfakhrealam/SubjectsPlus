@@ -153,7 +153,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     sql("INSERT INTO subject (subject, active, shortform, type, description) VALUES ('Zeta Parent Studies', 1, 'sec-parent', 'Subject', 'Parent guide'), ('Zeta Kid Alpha', 1, 'sec-kid-a', 'Subject', ''), ('Zeta Kid Beta', 1, 'sec-kid-b', 'Subject', '')");
     sql("INSERT INTO subject_subject (subject_parent, subject_child) SELECT p.subject_id, c.subject_id FROM subject p, subject c WHERE p.shortform = 'sec-parent' AND c.shortform IN ('sec-kid-a', 'sec-kid-b')");
     const pcBad = [];
-    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris']) {
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'jgu']) {
       sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
       const h = await (await anon.request.get(B + '/subjects/')).text();
       const panel = (h.split('id="sp-guides-subject"')[1] || '').split('role="tabpanel"')[0].split('</section>')[0];
@@ -292,7 +292,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
 
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
-    ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
+    ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'jgu', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
 
     // 4.8.9: Verdigris — the "toolbar" header and the "discovery" homepage
     {
@@ -327,6 +327,39 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
         askChat !== null && panel && slash === 'sp-home-q' && /search\.php\?searchterm=zeta&category=records/.test(vp.url()), JSON.stringify([askChat, panel, slash, vp.url().slice(-50)]));
       await vp.close();
       sql("DELETE FROM faq WHERE question LIKE 'Zeta FAQ%'"); sql("DELETE FROM talkback WHERE question LIKE 'Zeta %'");
+      for (const k of keys) { if (saved[k]) set(k, saved[k]); else sql(`DELETE FROM sp_setting WHERE setting_key = '${k}'`); }
+    }
+
+    // 4.8.9: JGU — the Global Library look; logo, menu and footer links come from the settings file it ships with
+    {
+      const set = (k, v) => sql(`INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('${k}', '${v.replace(/'/g, "''")}', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`);
+      const keys = ['theme.active', 'brand.logo_url', 'brand.logo_alt', 'brand.home_url', 'nav.items', 'nav.footer_links', 'nav.quick_links', 'footer.copyright', 'footer.show_powered_by'];
+      const saved = {}; for (const k of keys) saved[k] = sql(`SELECT setting_value FROM sp_setting WHERE setting_key = '${k}'`);
+      const ip = await admin.newPage();
+      await ip.goto(B + '/control/admin/themes.php');
+      await ip.setInputFiles('#f-import', path.join(ROOT, 'subjects/themes/jgu/settings/jgu-settings.json'));
+      await Promise.all([ip.waitForNavigation(), ip.click('button[name="import"]')]);
+      const imported = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'") === '"jgu"';
+      await ip.close();
+      const h = await (await anon.request.get(B + '/subjects/')).text();
+      ok('JGU: the bundled settings file imports in Theme Manager and switches the theme on', imported && /data-sp-layout-header="logo-bar"/.test(h) && /data-sp-layout-home="tabs-sidebar"/.test(h));
+      ok('JGU: logo, menu and quick links come from settings; "Powered by" hidden as the file asks',
+        /<img class="sp-brand__logo" src="\/subjects\/themes\/jgu\/images\/jgu-logo\.webp" alt="Global Library, O\.P\. Jindal Global University: Research Guides">/.test(h)
+        && />A-Z List of Databases</.test(h) && /href="https:\/\/pure\.jgu\.edu\.in\/">Publications Repository \(PURE\)/.test(h) && !/Powered by/.test(h));
+      const assets = await Promise.all(['/subjects/themes/jgu/images/jgu-logo.webp', '/subjects/themes/jgu/css/theme.css', '/assets/fonts/open-sans/open-sans-latin-400-normal.woff2', '/subjects/themes/jgu/images/preview.png']
+        .map(u => anon.request.get(B + u).then(r => r.status())));
+      ok('JGU: logo, stylesheet, Open Sans (served from this site) and preview load', assets.every(x => x === 200), assets.join(','));
+      const jp = await anon.newPage();
+      await jp.goto(B + '/subjects/', { waitUntil: 'networkidle' });
+      const look = await jp.evaluate(() => {
+        const cs = e => e ? getComputedStyle(e) : null;
+        const t = document.querySelector('.sp-brand__logo + .sp-brand__text');
+        return [cs(document.querySelector('.sp-site-header')).backgroundColor, cs(document.querySelector('.sp-header-bar')).backgroundColor,
+          cs(document.querySelector('.sp-site-footer')).backgroundColor, t ? t.getBoundingClientRect().width <= 1 && t.textContent.trim() !== '' : false, document.fonts.check('16px "Open Sans"')];
+      });
+      ok('JGU: navy logo bar, teal menu bar and footer, brand text kept for screen readers only, Open Sans in use',
+        look[0] === 'rgb(6, 51, 109)' && look[1] === 'rgb(51, 92, 103)' && look[2] === 'rgb(51, 92, 103)' && look[3] === true && look[4] === true, JSON.stringify(look));
+      await jp.close();
       for (const k of keys) { if (saved[k]) set(k, saved[k]); else sql(`DELETE FROM sp_setting WHERE setting_key = '${k}'`); }
     }
 
@@ -902,7 +935,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('CSP strict-styles: style-src has a nonce, style attributes stay allowed', /style-src 'self' 'nonce-[^']+'/.test(st) && /style-src-attr 'unsafe-inline'/.test(st) && !/style-src [^;]*unsafe-inline/.test(st), (st.match(/style-src[^;]*;[^;]*/) || [''])[0].slice(0, 120));
     const savedT = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
     const csp2 = [];
-    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'splux']) {
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'jgu', 'splux']) {
       sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
       for (const u of ['/subjects/', '/subjects/databases.php', '/subjects/guide.php?subject=' + encodeURIComponent(guide), '/subjects/search.php?searchterm=research', '/subjects/faq.php']) {
         const pg = await anon.newPage(); const v = []; pg.on('console', m => { if (/Content.Security.Policy/i.test(m.text())) v.push(m.text().slice(0, 140)); });
@@ -924,7 +957,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
       await sa.close();
     }
     config({ sp_csp: 'strict' });
-    ok('CSP strict-styles: no violations on public pages of six themes', csp2.length === 0, csp2.slice(0, 2).join(' | '));
+    ok('CSP strict-styles: no violations on public pages of seven themes', csp2.length === 0, csp2.slice(0, 2).join(' | '));
 
     // staff HTML cleaning (setting on)
     const dirty = '<p onclick="x()">Hi <a href="javascript:alert(1)">a</a></p><script>alert(1)</script><iframe src="https://www.youtube.com/embed/x"></iframe><iframe src="https://evil.example/"></iframe><table><tr><td>t</td></tr></table>';
