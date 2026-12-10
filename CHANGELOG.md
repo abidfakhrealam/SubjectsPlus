@@ -2,8 +2,9 @@
 
 ## 4.8.9 — 2026-12-08
 
-Two new built-in themes: **Verdigris**, with two page structures any theme can choose (the **toolbar** header and the
-**discovery** homepage), and **JGU**, the Global Library look of O.P. Jindal Global University. No database updates.
+A new built-in theme, **Verdigris**, with two page structures any theme can choose (the **toolbar** header and the
+**discovery** homepage), and an institution theme, **JGU**, the Global Library look of O.P. Jindal Global University
+(in `subjects/themes/jgu/`, not listed as built-in, so the core stays institution-neutral). No database updates.
 See UPGRADE.md (items 36 and 37 of section 4).
 
 ### Verdigris theme
