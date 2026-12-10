@@ -1,0 +1,29 @@
+{
+    "format": "subjectsplus-theme-settings",
+    "format_version": 1,
+    "exported_at": "2026-12-08T12:00:00+00:00",
+    "subjectsplus": "4.8.9",
+    "settings": {
+        "theme.active": "jgu",
+        "brand.logo_url": "/subjects/themes/jgu/images/jgu-logo.webp",
+        "brand.logo_alt": "Global Library, O.P. Jindal Global University: Research Guides",
+        "brand.home_url": "",
+        "nav.items": [
+            { "label": "Home", "url": "index.php" },
+            { "label": "A-Z List of Databases", "url": "databases.php" },
+            { "label": "FAQs", "url": "faq.php" },
+            { "label": "The Global Library", "url": "https://library.jgu.edu.in/" }
+        ],
+        "nav.footer_links": [
+            { "label": "Databases", "url": "databases.php" }
+        ],
+        "nav.quick_links": [
+            { "label": "Library", "url": "https://library.jgu.edu.in/" },
+            { "label": "Catalogue", "url": "https://books.jgu.edu.in/" },
+            { "label": "Publications Repository (PURE)", "url": "https://pure.jgu.edu.in/" },
+            { "label": "Preprint Server (Preserve)", "url": "https://preserve.jgu.edu.in/index.php/preserve" }
+        ],
+        "footer.copyright": "",
+        "footer.show_powered_by": false
+    }
+}

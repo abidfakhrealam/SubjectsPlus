@@ -69,7 +69,7 @@ if [ "$DBONLY" = 0 ]; then
     [ -e "$SITE/$p" ] && list+=("$p")
   done
   for d in "$SITE"/subjects/themes/*/; do
-    t=$(basename "$d"); case "$t" in base|mosaic|atlas|ledger|commons|splux) ;; *) list+=("subjects/themes/$t") ;; esac
+    t=$(basename "$d"); case "$t" in base|mosaic|atlas|ledger|commons|verdigris|splux) ;; *) list+=("subjects/themes/$t") ;; esac
   done
   for d in "$SITE"/plugins/*/; do [ -d "$d" ] && list+=("plugins/$(basename "$d")"); done
   tar -czf "$OUT/files.tar.gz" -C "$SITE" "${list[@]}"

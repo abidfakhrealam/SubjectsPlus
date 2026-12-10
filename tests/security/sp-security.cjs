@@ -153,14 +153,14 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     sql("INSERT INTO subject (subject, active, shortform, type, description) VALUES ('Zeta Parent Studies', 1, 'sec-parent', 'Subject', 'Parent guide'), ('Zeta Kid Alpha', 1, 'sec-kid-a', 'Subject', ''), ('Zeta Kid Beta', 1, 'sec-kid-b', 'Subject', '')");
     sql("INSERT INTO subject_subject (subject_parent, subject_child) SELECT p.subject_id, c.subject_id FROM subject p, subject c WHERE p.shortform = 'sec-parent' AND c.shortform IN ('sec-kid-a', 'sec-kid-b')");
     const pcBad = [];
-    for (const t of ['mosaic', 'atlas', 'ledger', 'commons']) {
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'jgu']) {
       sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
       const h = await (await anon.request.get(B + '/subjects/')).text();
       const panel = (h.split('id="sp-guides-subject"')[1] || '').split('role="tabpanel"')[0].split('</section>')[0];
       const kidLinks = (panel.match(/subject=sec-kid-a"/g) || []).length;
       if (kidLinks !== 1) pcBad.push(`${t}: child listed ${kidLinks} times in the Subject panel`);
       if (!/sp-kid-chips|data-sp-group-toggle/.test(panel)) pcBad.push(`${t}: no group in the Subject panel`);
-      if (t !== 'commons' && !/<a class="sp-guide-group__title" href="[^"]*sec-parent"/.test(h)) pcBad.push(`${t}: parent name is not a link`);
+      if (t !== 'commons' && t !== 'verdigris' && !/<a class="sp-guide-group__title" href="[^"]*sec-parent"/.test(h)) pcBad.push(`${t}: parent name is not a link`);
     }
     sql("UPDATE sp_setting SET setting_value = '\"mosaic\"' WHERE setting_key = 'theme.active'");
     const pg = await anon.newPage();
@@ -292,7 +292,76 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
 
     if (savedTheme) sql(`UPDATE sp_setting SET setting_value = '${savedTheme.replace(/'/g, "''")}' WHERE setting_key = 'theme.active'`);
     else sql("DELETE FROM sp_setting WHERE setting_key = 'theme.active'");
-    ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
+    ok(`all ${themes.length} themes render the public pages`, ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'jgu', 'splux'].every(x => themes.includes(x)) && bad.length === 0, bad.slice(0, 4).join('; '));
+
+    // 4.8.9: Verdigris — the "toolbar" header and the "discovery" homepage
+    {
+      const set = (k, v) => sql(`INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('${k}', '${v.replace(/'/g, "''")}', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`);
+      const keys = ['theme.active', 'chat.mode', 'home.announcement', ...['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(d => 'hours.' + d)];
+      const saved = {}; for (const k of keys) saved[k] = sql(`SELECT setting_value FROM sp_setting WHERE setting_key = '${k}'`);
+      set('theme.active', '"verdigris"'); set('chat.mode', '"off"'); set('home.announcement', '"Zeta <b>notice</b>"');
+      for (const d of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) set('hours.' + d, '"00:00-24:00"');
+      sql("INSERT INTO faq (question, answer, keywords) VALUES ('Zeta FAQ <img src=x onerror=alert(1)>', 'answer', 'zeta')");
+      sql("INSERT INTO talkback (question, q_from, date_submitted, answer, display, tbtags, cattags) VALUES ('Zeta shown <script>alert(1)</script>?', 'x', NOW(), 'Zeta answer', 'Yes', '', ''), ('Zeta hidden question?', 'x', NOW(), 'Zeta secret answer', 'No', '', '')");
+      const h = await (await anon.request.get(B + '/subjects/')).text();
+      const nDb = +sql("SELECT COUNT(DISTINCT t.title_id) FROM title t JOIN location_title lt ON lt.title_id = t.title_id JOIN location l ON l.location_id = lt.location_id WHERE l.eres_display = 'Y'");
+      const tileDb = (h.match(/<span class="sp-tiles__n">(\d+)<\/span><strong>Databases A–Z/) || [])[1];
+      ok('Verdigris: toolbar header with hours now, Ask a librarian (TalkBack while chat is off) and staff sign-in', /data-sp-layout-header="toolbar"/.test(h) && /class="sp-toolbar__hours">[^<]*<span class="sp-toolbar__dot"[^>]*><\/span>Open now/.test(h)
+        && /<a class="sp-toolbar__link sp-toolbar__ask" href="[^"]*talkback\.php">/.test(h) && /class="sp-toolbar__link sp-toolbar__staff" href="[^"]*\/control\/"/.test(h));
+      ok('Verdigris: discovery homepage with a scoped search, totals from the database, hours tile and help band', /data-sp-layout-home="discovery"/.test(h) && /<select name="category" id="sp-home-q-in">/.test(h)
+        && +tileDb === nDb && /sp-hours-tile/.test(h) && /Zeta notice/.test(h) && !/<b>notice/.test(h) && /class="sp-help-band"/.test(h), `databases tile ${tileDb}, records ${nDb}`);
+      ok('Verdigris: FAQ and TalkBack text is plain text; only TalkBack answers shown publicly appear', /Zeta FAQ/.test(h) && !/<img src=x/.test(h)
+        && /Zeta shown/.test(h) && !/<script>alert/.test(h) && !/Zeta secret answer/.test(h));
+      set('chat.mode', '"builtin"');
+      const vp = await anon.newPage();
+      await vp.goto(B + '/subjects/', { waitUntil: 'networkidle' });
+      const askChat = await vp.getAttribute('.sp-toolbar__ask', 'data-sp-chat-open');
+      await vp.click('.sp-toolbar__ask'); await vp.waitForTimeout(300);
+      const panel = await vp.isVisible('#sp-chat-panel');
+      await vp.keyboard.press('Escape'); await vp.locator('body').click({ position: { x: 3, y: 400 } });
+      await vp.keyboard.press('/');
+      const slash = await vp.evaluate(() => document.activeElement && document.activeElement.id);
+      await vp.fill('#sp-home-q', 'zeta'); await vp.selectOption('#sp-home-q-in', 'records');
+      await Promise.all([vp.waitForNavigation(), vp.press('#sp-home-q', 'Enter')]);
+      ok('Verdigris: "Ask a librarian" opens the chat panel when chat is on; "/" jumps to the search; the scope reaches search.php',
+        askChat !== null && panel && slash === 'sp-home-q' && /search\.php\?searchterm=zeta&category=records/.test(vp.url()), JSON.stringify([askChat, panel, slash, vp.url().slice(-50)]));
+      await vp.close();
+      sql("DELETE FROM faq WHERE question LIKE 'Zeta FAQ%'"); sql("DELETE FROM talkback WHERE question LIKE 'Zeta %'");
+      for (const k of keys) { if (saved[k]) set(k, saved[k]); else sql(`DELETE FROM sp_setting WHERE setting_key = '${k}'`); }
+    }
+
+    // 4.8.9: JGU — the Global Library look; logo, menu and footer links come from the settings file it ships with
+    {
+      const set = (k, v) => sql(`INSERT INTO sp_setting (setting_key, setting_value, updated_by, updated_at) VALUES ('${k}', '${v.replace(/'/g, "''")}', NULL, NOW()) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)`);
+      const keys = ['theme.active', 'brand.logo_url', 'brand.logo_alt', 'brand.home_url', 'nav.items', 'nav.footer_links', 'nav.quick_links', 'footer.copyright', 'footer.show_powered_by'];
+      const saved = {}; for (const k of keys) saved[k] = sql(`SELECT setting_value FROM sp_setting WHERE setting_key = '${k}'`);
+      const ip = await admin.newPage();
+      await ip.goto(B + '/control/admin/themes.php');
+      await ip.setInputFiles('#f-import', path.join(ROOT, 'subjects/themes/jgu/settings/jgu-settings.json'));
+      await Promise.all([ip.waitForNavigation(), ip.click('button[name="import"]')]);
+      const imported = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'") === '"jgu"';
+      await ip.close();
+      const h = await (await anon.request.get(B + '/subjects/')).text();
+      ok('JGU: the bundled settings file imports in Theme Manager and switches the theme on', imported && /data-sp-layout-header="logo-bar"/.test(h) && /data-sp-layout-home="tabs-sidebar"/.test(h));
+      ok('JGU: logo, menu and quick links come from settings; "Powered by" hidden as the file asks',
+        /<img class="sp-brand__logo" src="\/subjects\/themes\/jgu\/images\/jgu-logo\.webp" alt="Global Library, O\.P\. Jindal Global University: Research Guides">/.test(h)
+        && />A-Z List of Databases</.test(h) && /href="https:\/\/pure\.jgu\.edu\.in\/">Publications Repository \(PURE\)/.test(h) && !/Powered by/.test(h));
+      const assets = await Promise.all(['/subjects/themes/jgu/images/jgu-logo.webp', '/subjects/themes/jgu/css/theme.css', '/assets/fonts/open-sans/open-sans-latin-400-normal.woff2', '/subjects/themes/jgu/images/preview.png']
+        .map(u => anon.request.get(B + u).then(r => r.status())));
+      ok('JGU: logo, stylesheet, Open Sans (served from this site) and preview load', assets.every(x => x === 200), assets.join(','));
+      const jp = await anon.newPage();
+      await jp.goto(B + '/subjects/', { waitUntil: 'networkidle' });
+      const look = await jp.evaluate(() => {
+        const cs = e => e ? getComputedStyle(e) : null;
+        const t = document.querySelector('.sp-brand__logo + .sp-brand__text');
+        return [cs(document.querySelector('.sp-site-header')).backgroundColor, cs(document.querySelector('.sp-header-bar')).backgroundColor,
+          cs(document.querySelector('.sp-site-footer')).backgroundColor, t ? t.getBoundingClientRect().width <= 1 && t.textContent.trim() !== '' : false, document.fonts.check('16px "Open Sans"')];
+      });
+      ok('JGU: navy logo bar, teal menu bar and footer, brand text kept for screen readers only, Open Sans in use',
+        look[0] === 'rgb(6, 51, 109)' && look[1] === 'rgb(51, 92, 103)' && look[2] === 'rgb(51, 92, 103)' && look[3] === true && look[4] === true, JSON.stringify(look));
+      await jp.close();
+      for (const k of keys) { if (saved[k]) set(k, saved[k]); else sql(`DELETE FROM sp_setting WHERE setting_key = '${k}'`); }
+    }
 
     // 4.8.8 wave 2: course reading lists (Koha, Alma/Leganto, CSV) against a pretend catalogue on 127.0.0.1:8099
     {
@@ -866,7 +935,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
     ok('CSP strict-styles: style-src has a nonce, style attributes stay allowed', /style-src 'self' 'nonce-[^']+'/.test(st) && /style-src-attr 'unsafe-inline'/.test(st) && !/style-src [^;]*unsafe-inline/.test(st), (st.match(/style-src[^;]*;[^;]*/) || [''])[0].slice(0, 120));
     const savedT = sql("SELECT setting_value FROM sp_setting WHERE setting_key = 'theme.active'");
     const csp2 = [];
-    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'splux']) {
+    for (const t of ['mosaic', 'atlas', 'ledger', 'commons', 'verdigris', 'jgu', 'splux']) {
       sql(`UPDATE sp_setting SET setting_value = '"${t}"' WHERE setting_key = 'theme.active'`);
       for (const u of ['/subjects/', '/subjects/databases.php', '/subjects/guide.php?subject=' + encodeURIComponent(guide), '/subjects/search.php?searchterm=research', '/subjects/faq.php']) {
         const pg = await anon.newPage(); const v = []; pg.on('console', m => { if (/Content.Security.Policy/i.test(m.text())) v.push(m.text().slice(0, 140)); });
@@ -888,7 +957,7 @@ const H = ctx => ({ Origin: B, Referer: B + '/control/', 'X-CSRF-Token': ctx.csr
       await sa.close();
     }
     config({ sp_csp: 'strict' });
-    ok('CSP strict-styles: no violations on public pages of six themes', csp2.length === 0, csp2.slice(0, 2).join(' | '));
+    ok('CSP strict-styles: no violations on public pages of seven themes', csp2.length === 0, csp2.slice(0, 2).join(' | '));
 
     // staff HTML cleaning (setting on)
     const dirty = '<p onclick="x()">Hi <a href="javascript:alert(1)">a</a></p><script>alert(1)</script><iframe src="https://www.youtube.com/embed/x"></iframe><iframe src="https://evil.example/"></iframe><table><tr><td>t</td></tr></table>';

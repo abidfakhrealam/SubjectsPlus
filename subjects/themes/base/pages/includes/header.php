@@ -41,7 +41,7 @@ sp_do_action( 'public.head' );
 
 if ( ! isset( $noheadersearch ) ) {
 	$search_form = '
-		<form id="sp_admin_search" class="pure-form sp-search-form autoC" role="search" method="get" action="' . Html::e( getSubjectsURL() ) . 'search.php">
+		<form id="sp_admin_search" class="pure-form sp-search-form autoC" role="search" aria-label="' . Html::e( sp__( 'Search the site' ) ) . '" method="get" action="' . Html::e( getSubjectsURL() ) . 'search.php">
 			<label class="sp-visually-hidden" for="sp_search">' . Html::e( sp__( 'Search' ) ) . '</label>
 			<input type="text" placeholder="' . Html::e( sp__( 'Search guides, databases, FAQs…' ) ) . '" autocomplete="off" name="searchterm" id="sp_search" class="ui-autocomplete-input autoC">
 			<span role="status" aria-live="polite" class="ui-helper-hidden-accessible"></span>

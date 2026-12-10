@@ -1,8 +1,8 @@
 <?php return array(
     'root' => array(
         'name' => 'subjectsplus/subjectsplus',
-        'pretty_version' => '4.8.8',
-        'version' => '4.8.8.0',
+        'pretty_version' => '4.8.9',
+        'version' => '4.8.9.0',
         'reference' => null,
         'type' => 'project',
         'install_path' => __DIR__ . '/../../../',
@@ -65,8 +65,8 @@
             'dev_requirement' => false,
         ),
         'subjectsplus/subjectsplus' => array(
-            'pretty_version' => '4.8.8',
-            'version' => '4.8.8.0',
+            'pretty_version' => '4.8.9',
+            'version' => '4.8.9.0',
             'reference' => null,
             'type' => 'project',
             'install_path' => __DIR__ . '/../../../',

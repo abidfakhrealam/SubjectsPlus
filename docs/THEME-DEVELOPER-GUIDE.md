@@ -66,8 +66,8 @@ part (say `includes/footer.php`) without copying the pages that use it. `php too
 my-library` turns a full theme into a sparse one: it deletes the copies you never changed and keeps the rest.
 
 **Fonts.** Don't load fonts from other servers. Put `.woff2` files in your theme (or use the ones in
-`assets/fonts/`, which the Atlas, Ledger, Commons and Mosaic themes use: Inter, IBM Plex Sans, Source Serif 4,
-Figtree, all under the SIL Open Font License) and declare them with `@font-face` in `css/theme.css`.
+`assets/fonts/`, which the Atlas, Ledger, Commons, Mosaic and Verdigris themes use, plus Open Sans for any theme: Inter,
+IBM Plex Sans, IBM Plex Mono, Source Serif 4, Figtree, Open Sans, all under the SIL Open Font License) and declare them with `@font-face` in `css/theme.css`.
 
 **After an upgrade.** Fixes reach `subjects/themes/base/` and the built-in themes. Your theme keeps the
 copies it has (all of them for a full theme, only the ones you added for a sparse one), so run:
@@ -146,8 +146,8 @@ Leave a part out to keep the standard structure.
 
 | Part | Values (first = default) |
 |---|---|
-| `header` | `standard` · `logo-bar` (brand bar, coloured menu bar with search) · `utility` (quick-link cells, mega menus) · `split` (brand · partner area) · `slim` (off-canvas menu) · `rail` (fixed left column) · `masthead` (centred name, text menu) · `compact` (one row) |
-| `home` | `standard` · `tabs-sidebar` · `tabs-tips` · `browse-experts` · `feature` · `dashboard` · `cards` · `az-index` · `bento` · `search-first` (big search with scopes, shortcuts, subject chips) · `index` (subjects in columns by letter) · `tasks` (“What do you need to do?” cards) · `mosaic` (search, tasks and index together) |
+| `header` | `standard` · `logo-bar` (brand bar, coloured menu bar with search) · `utility` (quick-link cells, mega menus) · `split` (brand · partner area) · `slim` (off-canvas menu) · `rail` (fixed left column) · `masthead` (centred name, text menu) · `compact` (one row) · `toolbar` (4.8.9: a bar with today's hours, *Ask a librarian*, display and staff sign-in; name with search; menu) |
+| `home` | `standard` · `tabs-sidebar` · `tabs-tips` · `browse-experts` · `feature` · `dashboard` · `cards` · `az-index` · `bento` · `search-first` (big search with scopes, shortcuts, subject chips) · `index` (subjects in columns by letter) · `tasks` (“What do you need to do?” cards) · `mosaic` (search, tasks and index together) · `discovery` (4.8.9: search with a *Search in* menu and section tiles with totals, hours tile, guide cards, portals, a help band) |
 | `listing` | `standard` · `sidebar` · `tips` · `feature` · `rail` · `facets` (sidebar on the left) · `index` (one column, sticky letters) · `tiles` |
 | `guide` | `standard` · `tabs` · `letterhead` · `minimal` · `toc` (tabs as contents + “On this page”) · `cards` · `accordion` · `masonry` |
 | `footer` | `standard` · `columns` · `wide` · `split` · `band` · `slim` · `line` · `tiles` |
@@ -165,7 +165,8 @@ Unknown parts or values make the manifest invalid (the theme is not listed). `<h
 
 Optional colour tokens used by the structures (each falls back to the header / primary colours, and
 visitors who choose dark or high contrast get safe values): `--sp-color-bar-bg` / `-bar-fg` (menu bar),
-`--sp-color-band-bg` / `-band-fg` (feature bands, search heroes), `--sp-color-rail-bg` / `-rail-fg`.
+`--sp-color-band-bg` / `-band-fg` (feature bands, search heroes, the discovery band), `--sp-color-rail-bg` / `-rail-fg`;
+the toolbar uses the menu bar colours. Mark a page's own search box with `data-sp-slash` and `/` moves to it (4.8.9).
 The accessibility test checks the result on every page.
 
 Homepage data: guide types (`$guide_types`) with their public guides; a guide that has **child guides**

@@ -342,7 +342,23 @@
     });
   }
 
+  /* 4.8.9: "/" moves to the page's search box (a field marked data-sp-slash), unless the visitor is typing. */
+  function initSlash() {
+    if (!document.querySelector('[data-sp-slash]')) { return; }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) { return; }
+      var t = e.target, tag = (t && t.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) { return; }
+      var box = $all('[data-sp-slash]').filter(function (x) { return x.offsetWidth || x.offsetHeight || x.getClientRects().length; })[0];
+      if (!box) { return; }
+      e.preventDefault();
+      box.focus();
+      if (box.select) { box.select(); }
+    });
+  }
+
   ready(function () {
+    initSlash();
     $all('[data-sp-tabs]').forEach(initTabs);
     initGroups();
     $all('[data-sp-expand-all]').forEach(initExpandAll);

@@ -33,7 +33,9 @@ nobody. `php tools/editor-content-report.php` lists the content that opens in HT
   and features, each with a count; *classic* keeps the A–Z letters.
 
 Themes (4.8.5): Mosaic (the default: search, tasks and the subject index together), Atlas (search first), Ledger
-(editorial index), Commons (task hub) and Splux. The older built-in themes were removed in 4.8.5.
+(editorial index), Commons (task hub), Verdigris (4.8.9: discovery band with section tiles, toolbar with hours and
+Ask a librarian) and Splux. The older built-in themes were removed in 4.8.5. A theme made for one library can
+ship in `subjects/themes/<slug>/` with its own README and a settings file to import in *Admin → Themes*.
 
 ## Guide collections (4.8.5)
 *Admin → Guide Collections*: sets of guides for a course, a program or a group of readers. Each has a name, a short
@@ -92,7 +94,7 @@ number as the location. `record.php?id=N&view=details` is the record's own page.
 ## Homepage hours and announcement (4.8.6)
 *Institution Settings → Homepage*: *Opening hours* (free text, e.g. "8:00–22:00, Sat 10:00–18:00"),
 *Announcement* and *Link to all hours and news* appear in a band under the homepage search of Mosaic, Atlas, Ledger
-and Commons. Leave them empty to hide the band.
+and Commons, and in the hours tile of Verdigris. Leave them empty to hide the band.
 
 ## FAQ feedback (4.8.7)
 Every FAQ ends with "Was this answer helpful? Yes / No"; after "No" the visitor may say what was missing. *FAQs →

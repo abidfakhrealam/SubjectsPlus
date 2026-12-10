@@ -1,0 +1,83 @@
+/* Verdigris (4.8.9): discovery first, plum, verdigris and saffron. Fonts are served from assets/fonts (SIL Open Font License).
+   Structure: the "toolbar" header and the "discovery" homepage (base/css/layouts.css); this file adds the look:
+   a shelf of book spines under the header and over the footer, folded card corners, serif headings, mono figures. */
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../../../assets/fonts/ibm-plex-sans/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("../../../../assets/fonts/ibm-plex-sans/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../../../assets/fonts/ibm-plex-sans/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../../../assets/fonts/source-serif-4/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../../../assets/fonts/source-serif-4/source-serif-4-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../../../assets/fonts/source-serif-4/source-serif-4-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../../../assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../../../assets/fonts/ibm-plex-mono/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
+
+:root { --vg-spines: repeating-linear-gradient(90deg, #23716a 0 14px, #634a8c 14px 22px, #d9961c 22px 30px, #2a1e3d 30px 33px, #a0442d 33px 49px, #7fc0b6 49px 55px,
+  #9479b3 55px 67px, #8f5a10 67px 71px, #1a4d49 71px 88px, #e19780 88px 94px, #4d3870 94px 108px, #f0c562 108px 113px); }
+:root[data-sp-display="contrast"] { --vg-spines: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 14px); }
+
+/* type: serif headings, mono for counts and codes */
+.sp-public h1, .sp-public h2, .sp-public h3, .sp-brand__library, .sp-page-title { font-family: var(--sp-font-heading); letter-spacing: -0.01em; }
+.sp-page-title { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.sp-count, .sp-tiles__n, .sp-public code, .sp-public kbd { font-family: var(--sp-font-mono); }
+
+/* header: spine shelf under the menu; current page underlined in saffron */
+.sp-header--toolbar { border-bottom: 0; }
+.sp-header--toolbar::after { content: ""; display: block; height: 6px; background: var(--vg-spines); }
+.sp-header--toolbar .sp-site-nav { border-bottom: 0; }
+.sp-site-nav__list a { font-weight: 500; }
+.sp-site-nav__list a:hover { background: rgba(255, 255, 255, 0.08); }
+.sp-site-nav__list a[aria-current="page"] { border-bottom-width: 3px; }
+.sp-header--toolbar .sp-search-form input[type="text"] { background: rgba(255, 255, 255, 0.1); color: var(--sp-color-header-fg); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--sp-radius); }
+.sp-header--toolbar .sp-search-form input[type="text"]::placeholder { color: var(--sp-color-nav-fg); opacity: 0.8; }
+
+/* footer: the same shelf on top */
+.sp-site-footer { position: relative; padding-top: calc(var(--sp-space-6) + 6px); }
+.sp-site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--vg-spines); }
+.sp-site-footer h2 { font-family: var(--sp-font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: #f0c562; }
+
+/* hero bands: faint ruled paper and a verdigris glow */
+.sp-discovery, .sp-public .sp-page-banner, .sp-search-hero { position: relative; overflow: hidden; isolation: isolate;
+  background-image: radial-gradient(circle at 92% 0%, rgba(47, 133, 124, 0.45), transparent 45%), linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 34px; }
+.sp-discovery__kicker { color: #f0c562; }
+.sp-discovery__title { font-weight: 600; }
+.sp-tiles a { border-color: rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.05); }
+.sp-hours-tile { border-color: rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.05); }
+.sp-shortcuts a { border-color: rgba(255, 255, 255, 0.35); }
+
+/* cards: rounded, plum-tinted shadow, a folded corner */
+.sp-public .pluslet, .sp-card, .sp-guide-card { border-radius: var(--sp-radius-lg); border-color: var(--sp-color-border); }
+.sp-guide-card, .sp-portals .sp-card { overflow: hidden; transition: box-shadow var(--sp-transition), transform var(--sp-transition); }
+.sp-guide-card::before, .sp-portals .sp-card::before { content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px; border-bottom-left-radius: 5px;
+  background: linear-gradient(225deg, var(--sp-color-bg) 0 50%, #eae3f1 50% 100%); box-shadow: -1px 1px 2px rgba(34, 26, 46, 0.12); pointer-events: none; }
+.sp-guide-card:hover, .sp-portals .sp-card:hover { transform: translateY(-2px); box-shadow: var(--sp-shadow-lg); }
+.sp-guide-card__mark { background: #f5f2f8; color: var(--sp-color-primary); font-family: var(--sp-font-heading); border: 1px solid #eae3f1; }
+.sp-public .pluslet .titlebar { border-bottom: 1px solid var(--sp-color-border); }
+.sp-experts--cards .sp-expert { border-left-color: #f0c562; }
+
+/* tabs and chips: saffron marks the current one */
+.sp-typetabs--tabs .sp-typetabs__list { border-bottom-width: 1px; border-bottom-color: var(--sp-color-border); }
+.sp-public .sp-typetabs--tabs .sp-typetabs__list [role="tab"] { background: transparent; color: var(--sp-color-muted); font-weight: 600; border-bottom: 3px solid transparent; border-radius: 0; margin-bottom: -1px; }
+.sp-public .sp-typetabs--tabs .sp-typetabs__list [role="tab"][aria-selected="true"] { background: transparent; color: var(--sp-color-primary); border-bottom-color: #d9961c; }
+.sp-public .sp-typetabs--tabs .sp-typetabs__list [role="tab"][aria-selected="true"] .sp-count { background: var(--sp-color-surface-alt); color: var(--sp-color-text); border-color: var(--sp-color-border); }
+.sp-public #tabs .ui-tabs-nav li.ui-tabs-active a { box-shadow: inset 0 -3px 0 #d9961c; }
+
+/* the rest of the site */
+.sp-public .sp-button, .sp-public .pure-button { border-radius: var(--sp-radius); }
+.sp-finder__item, .sp-staffdir__card, .sp-talkback__item, .sp-guide-toc, .sp-recent, .sp-help-band { border-radius: var(--sp-radius-lg); }
+.sp-staffdir__avatar--initials { font-family: var(--sp-font-heading); }
+.sp-help-band { background: var(--sp-color-surface-alt); }
+::selection { background: #f6dc9a; color: #221a2e; }
+
+/* visitor display modes: the decorative colours follow the palette */
+:root[data-sp-display] .sp-discovery__kicker, :root[data-sp-display] .sp-site-footer h2 { color: inherit; }
+:root[data-sp-display] .sp-guide-card::before, :root[data-sp-display] .sp-portals .sp-card::before { display: none; }
+:root[data-sp-display] .sp-guide-card__mark { background: var(--sp-color-surface-alt); border-color: var(--sp-color-border); }
+:root[data-sp-display] .sp-public .sp-typetabs--tabs .sp-typetabs__list [role="tab"][aria-selected="true"],
+:root[data-sp-display] .sp-public #tabs .ui-tabs-nav li.ui-tabs-active a { border-bottom-color: currentColor; box-shadow: inset 0 -3px 0 currentColor; }
+:root[data-sp-display="contrast"] .sp-discovery, :root[data-sp-display="contrast"] .sp-public .sp-page-banner, :root[data-sp-display="contrast"] .sp-search-hero { background-image: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-sp-display]) .sp-guide-card::before, :root:not([data-sp-display]) .sp-portals .sp-card::before { display: none; }
+  :root:not([data-sp-display]) .sp-guide-card__mark { background: var(--sp-color-surface-alt); border-color: var(--sp-color-border); }
+}
+@media (prefers-reduced-motion: reduce) { .sp-guide-card, .sp-portals .sp-card { transition: none; } .sp-guide-card:hover, .sp-portals .sp-card:hover { transform: none; } }
+@media print { .sp-header--toolbar::after, .sp-site-footer::before { display: none; } }

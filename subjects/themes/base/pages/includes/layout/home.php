@@ -427,6 +427,149 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 			. '<p class="sp-meta">' . sp_home_e( 'Kept on this device only.' ) . ' <button type="button" class="sp-linkbutton" data-sp-recent-clear>' . sp_home_e( 'Clear' ) . '</button></p></section>';
 	}
 
+	/**
+	 * Site search with a "Search in" menu (4.8.9 "discovery"): the same categories as the scope chips, as a <select>
+	 * inside the search row. "/" jumps to the box (data-sp-slash, js/layouts.js).
+	 */
+	function sp_home_search_scoped( string $publicPath, string $id, string $label ): string {
+		$base = rtrim( $publicPath, '/' ) . '/';
+		$out  = '<form class="sp-home-search sp-home-search--scoped pure-form" role="search" method="get" action="' . Html::e( $base . 'search.php' ) . '">'
+		      . '<label class="sp-home-search__label" for="' . Html::e( $id ) . '">' . sp_home_e( $label ) . '</label>'
+		      . '<span class="sp-home-search__row"><input type="search" name="searchterm" id="' . Html::e( $id ) . '" data-sp-slash autocomplete="off" placeholder="' . sp_home_e( 'Course, subject, database or librarian…' ) . '">'
+		      . '<label class="sp-visually-hidden" for="' . Html::e( $id ) . '-in">' . sp_home_e( 'Search in' ) . '</label><select name="category" id="' . Html::e( $id ) . '-in">';
+		foreach ( array( 'all' => 'Everything', 'guides' => 'Guides', 'records' => 'Databases', 'faq' => 'FAQs' ) as $v => $t ) {
+			$out .= '<option value="' . $v . '">' . sp_home_e( $t ) . '</option>';
+		}
+
+		return $out . '</select><button type="submit" class="sp-button sp-button--accent">' . sp_home_e( 'Search' ) . '</button></span>'
+			. '<p class="sp-home-search__hint">' . Html::e( sprintf( sp_lt( 'Press %s anywhere to jump here.' ), '/' ) ) . '</p></form>';
+	}
+
+	/** Shortcut chips under the search (4.8.9): the most viewed guides, else the Quick links, else the newest guides. */
+	function sp_home_shortcuts( string $publicPath ): string {
+		$links = array();
+		foreach ( HomeData::popularGuides( 5 ) as $g ) {
+			$links[] = array( $g['title'], $g['url'] );
+		}
+		if ( ! $links ) {
+			foreach ( array_slice( sp_quick_links( $publicPath ), 0, 5 ) as $q ) {
+				$links[] = array( $q['label'], $q['href'] );
+			}
+		}
+		if ( ! $links ) {
+			foreach ( HomeData::newestGuides( 5 ) as $g ) {
+				$links[] = array( $g['title'], $g['url'] );
+			}
+		}
+		if ( ! $links ) {
+			return '';
+		}
+		$out = '<nav class="sp-shortcuts" aria-label="' . sp_home_e( 'Popular' ) . '"><span class="sp-shortcuts__label" aria-hidden="true">' . sp_home_e( 'Popular' ) . '</span><ul>';
+		foreach ( $links as $l ) {
+			$out .= '<li><a href="' . Html::e( $l[1] ) . '">' . Html::e( $l[0] ) . '</a></li>';
+		}
+
+		return $out . '</ul></nav>';
+	}
+
+	/** Section tiles with totals (4.8.9): guides, databases, librarians, collections, FAQs (a tile without content is left out). */
+	function sp_home_tiles( string $publicPath ): string {
+		$base  = rtrim( $publicPath, '/' ) . '/';
+		$n     = HomeData::counts();
+		$tiles = array(
+			array( $n['guides'], 'Research guides', 'Subject, course and how-to guides', '#guides' ),
+			array( $n['databases'], 'Databases A–Z', 'Filter by subject, type and access', $base . 'databases.php' ),
+			array( $n['librarians'], 'Librarians', 'Subject experts and consultations', $base . 'staff.php' ),
+			array( $n['collections'], 'Collections', 'Guides gathered around a theme', $base . 'collection.php' ),
+			array( $n['faqs'], 'Quick answers', 'Frequently asked questions', $base . 'faq.php' ),
+		);
+		$out = '<nav class="sp-tiles" aria-label="' . sp_home_e( 'Library sections' ) . '"><ul>';
+		foreach ( $tiles as $t ) {
+			if ( $t[0] < 1 ) {
+				continue;
+			}
+			$out .= '<li><a href="' . Html::e( $t[3] ) . '"><span class="sp-tiles__n">' . (int) $t[0] . '</span><strong>' . sp_home_e( $t[1] ) . '</strong><span class="sp-tiles__note">' . sp_home_e( $t[2] ) . '</span></a></li>';
+		}
+
+		return $out . '</ul></nav>';
+	}
+
+	/** Opening hours as a tile (4.8.9): now, today and the week (Institution Settings → Hours); the announcement if set. */
+	function sp_home_hours_tile(): string {
+		$s    = Settings::all();
+		$news = trim( (string) ( $s['home.announcement'] ?? '' ) );
+		$url  = trim( (string) ( $s['home.news_url'] ?? '' ) );
+		$now  = \SubjectsPlus\Core\Hours::status( null, $s );
+		if ( $now === null && $news === '' ) {
+			return '';
+		}
+		$out = '<section class="sp-hours-tile" aria-labelledby="sp-hours-h"><h2 id="sp-hours-h">' . sp_home_e( $now !== null ? 'Opening hours' : 'News' ) . '</h2>';
+		if ( $now !== null ) {
+			list( $open, $line, $today, $note ) = $now;
+			$week = '';
+			foreach ( \SubjectsPlus\Core\Hours::week( null, $s ) as $d ) {
+				$week .= '<tr><th scope="row">' . Html::e( $d[0] ) . '</th><td>' . Html::e( $d[1] ) . ( $d[2] !== '' ? ' <span class="sp-meta">' . Html::e( $d[2] ) . '</span>' : '' ) . '</td></tr>';
+			}
+			$out .= '<p class="sp-hours-tile__now"><span class="sp-hours-tile__dot' . ( $open ? '' : ' sp-hours-tile__dot--closed' ) . '" aria-hidden="true"></span><strong>' . Html::e( $line ) . '</strong></p>'
+				. '<p class="sp-meta">' . Html::e( sprintf( sp_lt( 'Today: %s' ), $today ) ) . ( $note !== '' ? ' · ' . Html::e( $note ) : '' ) . '</p>'
+				. '<details><summary>' . sp_home_e( "This week's hours" ) . '</summary><table>' . $week . '</table></details>';
+		}
+		if ( $news !== '' ) {
+			$out .= '<p class="sp-hours-tile__news">' . Html::e( $news ) . '</p>';
+		}
+		if ( $url !== '' && Settings::validUrl( $url, true ) ) {
+			$out .= '<p><a href="' . Html::e( $url ) . '">' . sp_home_e( 'Hours and news' ) . '</a></p>';
+		}
+
+		return $out . '</section>';
+	}
+
+	/** Four large links to the main pages (4.8.9 "discovery"): databases, librarians, collections (when there are any), events. */
+	function sp_home_portals( string $publicPath ): string {
+		$base = rtrim( $publicPath, '/' ) . '/';
+		$n    = HomeData::counts();
+		$list = array(
+			array( 'Databases A–Z', 'Search by discipline, vendor or type; off-campus links sign you in.', $base . 'databases.php', 'Browse the A–Z list' ),
+			array( 'Librarians', 'Find the subject librarian for your department and book a consultation.', $base . 'staff.php', 'Meet your librarian' ),
+		);
+		if ( $n['collections'] > 0 ) {
+			$list[] = array( 'Collections', 'Guides gathered around a theme, a programme or a course.', $base . 'collection.php', 'Explore collections' );
+		}
+		$list[] = array( 'Workshops and events', 'Learn a database, a citation tool or a research method.', $base . 'events.php', 'See what is coming up' );
+		$out = '<section class="sp-portals" aria-labelledby="sp-portals-h"><h2 id="sp-portals-h">' . sp_home_e( 'Explore the library' ) . '</h2><ul>';
+		foreach ( $list as $p ) {
+			$out .= '<li class="sp-card"><h3><a href="' . Html::e( $p[2] ) . '">' . sp_home_e( $p[0] ) . '</a></h3><p>' . sp_home_e( $p[1] ) . '</p><span class="sp-portals__more" aria-hidden="true">' . sp_home_e( $p[3] ) . ' →</span></li>';
+		}
+
+		return $out . '</ul></section>';
+	}
+
+	/** Help band (4.8.9 "discovery"): recent FAQs, and asking a question with recent answers from TalkBack. */
+	function sp_home_help( string $publicPath ): string {
+		$base = rtrim( $publicPath, '/' ) . '/';
+		$faqs = HomeData::faqs( 5 );
+		$out  = '<section class="sp-help-band" aria-label="' . sp_home_e( 'Help' ) . '">';
+		if ( $faqs ) {
+			$out .= '<div class="sp-help-band__faq"><h2 id="sp-help-faq-h">' . sp_home_e( 'Quick answers' ) . '</h2><ul class="sp-link-list">';
+			foreach ( $faqs as $f ) {
+				$out .= '<li><a href="' . Html::e( $f['url'] ) . '">' . Html::e( $f['question'] ) . '</a></li>';
+			}
+			$out .= '</ul><p><a href="' . Html::e( $base . 'faq.php' ) . '">' . sp_home_e( 'All FAQs' ) . ' →</a></p></div>';
+		}
+		$out .= '<div class="sp-help-band__ask sp-card"><h2 id="sp-help-ask-h">' . sp_home_e( 'Ask a librarian' ) . '</h2><p>' . sp_home_e( 'Suggest a book or database, report a broken link, or ask a question. Librarians answer on TalkBack.' ) . '</p>'
+			. '<p><a class="sp-button sp-button--accent" href="' . Html::e( $base . 'talkback.php' ) . '">' . sp_home_e( 'Ask a question' ) . '</a></p>';
+		$tb = HomeData::answeredTalkback( 2 );
+		if ( $tb ) {
+			$out .= '<h3>' . sp_home_e( 'Recently answered' ) . '</h3><ul class="sp-help-band__answers">';
+			foreach ( $tb as $t ) {
+				$out .= '<li><p class="sp-help-band__q">' . Html::e( $t['question'] ) . '</p><p class="sp-meta">' . Html::e( $t['answer'] ) . '</p></li>';
+			}
+			$out .= '</ul><p><a href="' . Html::e( $base . 'talkback.php' ) . '">' . sp_home_e( 'All questions and answers' ) . ' →</a></p>';
+		}
+
+		return $out . '</div></section>';
+	}
+
 	/** Render the homepage body for $layout ("standard" is handled by index.php itself). */
 	function sp_render_home( string $layout, string $publicPath ): string {
 		$w    = sp_home_widgets( $publicPath ); // introduction and upcoming events (Institution Settings)
@@ -505,6 +648,25 @@ if ( ! function_exists( 'sp_render_home' ) ) {
 					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_index( $publicPath, 'toggle' ) . sp_home_updated_cards() . '</div>'
 					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Highlights' ) . '">' . sp_home_new_resources( $publicPath ) . sp_home_experts( $publicPath, 'cards' ) . '</aside></div>'
 					. sp_home_collections( $publicPath ) . '<div id="guides">' . sp_home_type_tabs( 'pills', 'cards', 'All guides' ) . '</div></div>';
+
+			case 'discovery': // 4.8.9 (Verdigris): a hero with the search and section tiles, guides as cards, portals, help
+				$n     = HomeData::counts();
+				$parts = array();
+				foreach ( array( 'guides' => array( '%d research guide', '%d research guides' ), 'databases' => array( '%d database', '%d databases' ), 'librarians' => array( '%d librarian', '%d librarians' ) ) as $k => $f ) {
+					if ( $n[ $k ] > 0 ) {
+						$parts[] = sprintf( sp_lt( $n[ $k ] === 1 ? $f[0] : $f[1] ), $n[ $k ] );
+					}
+				}
+				$lede = $parts ? '<p class="sp-discovery__lede">' . Html::e( sprintf( sp_lt( 'Start with %s.' ), implode( ' · ', $parts ) ) ) . '</p>' : '';
+
+				return '<div class="sp-home sp-home--discovery"><section class="sp-discovery" aria-labelledby="sp-disc-title"><div class="sp-discovery__main">'
+					. '<p class="sp-discovery__kicker">' . Html::e( (string) Settings::get( 'institution.name', '' ) !== '' ? (string) Settings::get( 'institution.name', '' ) : $name ) . '</p><p class="sp-discovery__title" id="sp-disc-title">' . sp_home_e( 'Research guides, databases and librarian expertise' ) . '</p>' . $lede
+					. sp_home_search_scoped( $publicPath, 'sp-home-q', 'Search guides, databases and FAQs' ) . sp_home_shortcuts( $publicPath ) . '</div>'
+					. '<div class="sp-discovery__side">' . sp_home_tiles( $publicPath ) . sp_home_hours_tile() . '</div></section>' . sp_home_recent() . $w
+					. sp_home_type_tabs( 'tabs', 'cards', 'Research guides' ) . sp_home_portals( $publicPath )
+					. '<div class="sp-home__grid"><div class="sp-home__main">' . sp_home_new_resources( $publicPath ) . sp_home_updated_cards() . '</div>'
+					. '<aside class="sp-home__aside" aria-label="' . sp_home_e( 'Librarians' ) . '">' . sp_home_experts( $publicPath, 'cards' ) . '</aside></div>'
+					. sp_home_help( $publicPath ) . '</div>';
 
 			case 'bento':
 				$base  = rtrim( $publicPath, '/' ) . '/';

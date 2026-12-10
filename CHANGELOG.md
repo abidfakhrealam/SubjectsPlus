@@ -1,5 +1,50 @@
 # Changelog
 
+## 4.8.9 — 2026-12-08
+
+A new built-in theme, **Verdigris**, with two page structures any theme can choose (the **toolbar** header and the
+**discovery** homepage), and an institution theme, **JGU**, the Global Library look of O.P. Jindal Global University
+(in `subjects/themes/jgu/`, not listed as built-in, so the core stays institution-neutral). No database updates.
+See UPGRADE.md (items 36 and 37 of section 4).
+
+### Verdigris theme
+- Plum, verdigris and saffron on a cool linen page; Source Serif 4 headings, IBM Plex Sans text and IBM Plex Mono
+  figures (all served from `assets/fonts/`, IBM Plex Mono added in this release). A shelf of book spines under the
+  header and over the footer, folded corners on guide cards, a saffron line under the current tab.
+- Sparse like the other built-in themes: `theme.json`, `css/theme.css` and a preview; every page comes from `base`.
+  Checked with axe-core on the public pages in the standard, dark and high-contrast displays, on desktop and phone.
+
+### JGU theme
+- The look of the Global Library research guides at O.P. Jindal Global University (libguides.jgu.edu.in), rebuilt
+  on the 4.8 theme system: a navy logo bar with an orange rule, a teal menu bar, guide types as buttons above the
+  guides in two columns (each guide a light olive card; a guide with child guides shows their number and opens the
+  list), a crimson *New resources* box and a teal footer with a copyright strip. Open Sans, served from
+  `assets/fonts/open-sans/` (added in this release).
+- Uses existing structures only: `logo-bar` header, `tabs-sidebar` homepage, `sidebar` listings, `tabs` guides,
+  `columns` footer. Sparse: `theme.json`, `css/theme.css`, the logo and a preview; every page comes from `base`.
+- Ships `settings/jgu-settings.json` for *Admin → Themes → Import*: switches the theme on and sets the logo, the
+  menu (Home, A-Z List of Databases, FAQs, The Global Library), footer links and quick links (Library, Catalogue,
+  PURE, Preserve). The address and names stay in *Institution Settings*.
+- Dark and high-contrast displays follow the visitor's choice. Checked with axe-core on the public pages in the
+  three displays, on desktop and phone.
+
+### Page structures (theme.json "layout")
+- **`header: toolbar`**: a thin bar with today's opening hours ("Open now · until 22:00", from Institution Settings →
+  Opening hours), *Ask a librarian* (opens the chat panel when chat is on, otherwise TalkBack), the language and
+  display menus and *Staff sign-in*; then the name with the site search, then the menu.
+- **`home: discovery`**: a band with the search and a *Search in* menu (everything, guides, databases, FAQs),
+  shortcuts (most viewed guides, else Quick links, else the newest guides) and tiles with the number of guides,
+  databases, librarians, collections and FAQs; an opening-hours tile with the week and the announcement; guides by
+  type as cards; four large links (Databases, Librarians, Collections, Workshops and events); new resources,
+  recently updated guides and librarians; a help band with recent FAQs and answered TalkBack questions.
+- `/` moves to the page's search box on pages that mark it (`data-sp-slash`), unless the visitor is typing.
+
+### Other changes
+- The header search form is labelled *Search the site*, so pages with their own search form no longer have two
+  unnamed search landmarks (also in the Splux header).
+- `HomeData::counts()`, `HomeData::faqs()` and `HomeData::answeredTalkback()` for homepage layouts (TalkBack: only
+  questions shown publicly, as plain text).
+
 ## 4.8.8 — 2026-12-04
 
 Accessible guide tabs with "On this tab", scheduled backups, Site Health checks for backups, the certificate and

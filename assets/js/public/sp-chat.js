@@ -96,6 +96,13 @@
     schedule();
   }
   launch.addEventListener('click', function () { panelOpen ? closePanel(false) : openPanel(); });
+  // 4.8.9: links marked data-sp-chat-open (the "Ask a librarian" link of the toolbar header) open the panel instead of their page
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('[data-sp-chat-open]') : null;
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault();
+    if (!panelOpen) openPanel();
+  });
   close.addEventListener('click', function () { closePanel(true); });
   panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closePanel(true); } });
 

@@ -263,4 +263,81 @@ final class HomeData {
 
 		return $out;
 	}
+
+	/**
+	 * Totals for homepage tiles (4.8.9): public guides, records in the A–Z list, active librarians (staff tagged
+	 * "librarian"), published guide collections and FAQs. A table that does not exist counts 0.
+	 *
+	 * @return array{guides:int,databases:int,librarians:int,collections:int,faqs:int}
+	 */
+	public static function counts(): array {
+		if ( isset( self::$cache['counts'] ) ) {
+			return self::$cache['counts'];
+		}
+		$one = function ( string $sql ): int {
+			$r = self::rows( $sql );
+
+			return $r ? (int) array_values( $r[0] )[0] : 0;
+		};
+		$guides = 0;
+		foreach ( self::guideTypes() as $t ) {
+			$guides += $t['all'];
+		}
+
+		return self::$cache['counts'] = array(
+			'guides'      => $guides,
+			'databases'   => $one( "SELECT COUNT(DISTINCT t.title_id) FROM title t JOIN location_title lt ON lt.title_id = t.title_id JOIN location l ON l.location_id = lt.location_id WHERE l.eres_display = 'Y'" ),
+			'librarians'  => $one( "SELECT COUNT(*) FROM staff WHERE active = 1 AND ptags LIKE '%librarian%'" ),
+			'collections' => count( self::collections() ),
+			'faqs'        => Db::hasTable( 'faq' ) ? $one( 'SELECT COUNT(*) FROM faq' ) : 0,
+		);
+	}
+
+	/**
+	 * Recent FAQs for the homepage (4.8.9): newest first.
+	 *
+	 * @return list<array{question:string,url:string}>
+	 */
+	public static function faqs( int $limit = 5 ): array {
+		if ( ! Db::hasTable( 'faq' ) ) {
+			return array();
+		}
+		$subj = function_exists( 'getSubjectsURL' ) ? (string) getSubjectsURL() : '';
+		$out  = array();
+		foreach ( self::rows( 'SELECT faq_id, question FROM faq ORDER BY faq_id DESC LIMIT :n', array( ':n' => max( 1, min( 20, $limit ) ) ) ) as $r ) {
+			$q = trim( strip_tags( html_entity_decode( (string) $r['question'], ENT_QUOTES, 'UTF-8' ) ) );
+			if ( $q !== '' ) {
+				$out[] = array( 'question' => $q, 'url' => $subj . 'faq.php?faq_id=' . (int) $r['faq_id'] );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Answered TalkBack questions shown on the public TalkBack page (4.8.9), newest first; plain text, shortened.
+	 *
+	 * @return list<array{question:string,answer:string,date:string}>
+	 */
+	public static function answeredTalkback( int $limit = 3 ): array {
+		if ( ! Db::hasTable( 'talkback' ) ) {
+			return array();
+		}
+		$cut = function ( string $html, int $n ): string {
+			$t = trim( (string) preg_replace( '/\s+/u', ' ', strip_tags( html_entity_decode( $html, ENT_QUOTES, 'UTF-8' ) ) ) );
+
+			return mb_strlen( $t ) > $n ? rtrim( mb_substr( $t, 0, $n - 1 ) ) . '…' : $t;
+		};
+		$out = array();
+		foreach ( self::rows( "SELECT question, answer, date_submitted FROM talkback WHERE (display = '1' OR display = 'Yes') AND answer IS NOT NULL AND answer <> ''
+			ORDER BY date_submitted DESC LIMIT :n", array( ':n' => max( 1, min( 10, $limit ) ) ) ) as $r ) {
+			$q = $cut( (string) $r['question'], 140 );
+			$a = $cut( (string) $r['answer'], 180 );
+			if ( $q !== '' && $a !== '' ) {
+				$out[] = array( 'question' => $q, 'answer' => $a, 'date' => substr( (string) $r['date_submitted'], 0, 10 ) );
+			}
+		}
+
+		return $out;
+	}
 }
